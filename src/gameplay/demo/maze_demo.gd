@@ -12,8 +12,8 @@ extends Node2D
 	"#.#...#.#",
 	"#.#####.#",
 	"#.......#",
-	"#.##.##.#",
-	"#.#...#.#",
+	"#.......#",
+	"#.......#",
 	"#.#.#.#.#",
 	"#...#...#",
 	"#########",
@@ -24,9 +24,16 @@ extends Node2D
 ## Floor cells per run of one mess type (long enough to show colour chains).
 @export var run_length: int = 3
 
+## Power-up pickups (story-003) and the floor cell each sits on, index for index.
+## Keep them off the start cell.
+@export var power_ups: Array[PowerUpConfig] = []
+@export var power_up_cells: Array[Vector2i] = []
+
 @onready var _vacuum: Vacuum = $Vacuum
 @onready var _steering: SteeringInput = $SteeringInput
 @onready var _spawner: MessSpawner = $MessSpawner
+@onready var _powerups: PowerUpSpawner = $PowerUpSpawner
+@onready var _ring: PowerUpRing = $Vacuum/PowerUpRing
 @onready var _readout: Label = $Hud/Readout
 
 var _cleared: bool = false
@@ -37,28 +44,53 @@ func _ready() -> void:
 	_vacuum.setup(start_cell, _is_wall)
 	_steering.heading_requested.connect(_vacuum.request_heading)
 	_spawner.cell_size = cell_size
+	_powerups.cell_size = cell_size
+	_ring.cell_size = cell_size
+	_ring.effects = _powerups.effects
+	for i: int in power_ups.size():
+		_powerups.spawn(power_ups[i], power_up_cells[i])
 	var floor_index: int = 0
 	for y: int in layout.size():
 		for x: int in layout[y].length():
 			var cell: Vector2i = Vector2i(x, y)
-			if _is_wall(cell) or cell == start_cell:
+			if _is_wall(cell) or cell == start_cell or power_up_cells.has(cell):
 				continue
 			_spawner.spawn(mess_types[floori(float(floor_index) / float(run_length)) % mess_types.size()], cell)
 			floor_index += 1
-	_vacuum.cell_entered.connect(_spawner.collect_at)
+	_vacuum.cell_entered.connect(_on_cell_entered)
 	_spawner.room_cleared.connect(func() -> void: _cleared = true)
 
 
 func _process(_delta: float) -> void:
+	_vacuum.speed_multiplier = _powerups.effects.get_speed_multiplier()
 	var cleaned_percent: int = roundi(_spawner.progress.get_cleaned_fraction() * 100.0)
-	_readout.text = "Combo x%d\nCleaned %d%% (%d/%d)\nScore %d%s" % [
+	_readout.text = "Combo x%d\nCleaned %d%% (%d/%d)\nScore %d%s%s" % [
 		_spawner.combo.count,
 		cleaned_percent,
 		_spawner.progress.picked,
 		_spawner.progress.total,
 		_spawner.progress.score,
+		_active_power_ups_text(),
 		"\nROOM CLEARED!" if _cleared else "",
 	]
+
+
+## Power-ups first, so a fresh Dual Brushes pickup already sweeps the tile it was picked up on.
+func _on_cell_entered(cell: Vector2i) -> void:
+	_powerups.collect_at(cell)
+	_spawner.collect_at(cell)
+	var reach: int = _powerups.effects.get_pickup_reach()
+	if reach > 0:
+		_spawner.collect_beside(cell, _vacuum.get_heading(), reach, _is_wall)
+
+
+## One readout line listing each active power-up and its seconds left; empty when none is active.
+func _active_power_ups_text() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for config: PowerUpConfig in _powerups.effects.get_active_configs():
+		var seconds_left: float = _powerups.effects.get_remaining_fraction(config.id) * config.duration_seconds
+		parts.append("%s %.1fs" % [config.display_name, seconds_left])
+	return "" if parts.is_empty() else "\n" + "  ".join(parts)
 
 
 func _is_wall(c: Vector2i) -> bool:

@@ -13,6 +13,9 @@ var cell: Vector2i
 var heading: Vector2i = Vector2i.ZERO
 ## Fraction (0..1) of the way from `cell` to `cell + heading`. 0 means at a tile centre.
 var progress: float = 0.0
+## Multiplies the configured glide speed (1.0 = base speed). Set by power-ups
+## (story-003); the config itself is never rewritten.
+var speed_multiplier: float = 1.0
 
 var _config: MovementConfig
 var _is_wall: Callable
@@ -47,9 +50,9 @@ func get_tile_position() -> Vector2:
 	return Vector2(cell) + Vector2(heading) * progress
 
 
-## Moves the bot by `config.move_speed_tiles_per_second * delta` tiles.
+## Moves the bot by `config.move_speed_tiles_per_second * speed_multiplier * delta` tiles.
 func advance(delta: float) -> void:
-	var remaining: float = _config.move_speed_tiles_per_second * delta
+	var remaining: float = _config.move_speed_tiles_per_second * speed_multiplier * delta
 	while remaining > 0.0:
 		if progress == 0.0:
 			_steer_at_centre()

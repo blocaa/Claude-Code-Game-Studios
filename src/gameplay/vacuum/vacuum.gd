@@ -10,6 +10,9 @@ signal cell_entered(entered_cell: Vector2i)
 ## Pixel size of one maze tile.
 @export var cell_size: int = 48
 
+## Multiplies the configured glide speed (1.0 = base). Driven by active power-ups.
+var speed_multiplier: float = 1.0
+
 var _mover: GridMover
 
 
@@ -25,9 +28,16 @@ func request_heading(heading: Vector2i) -> void:
 	_mover.request_heading(heading)
 
 
+## The current four-way heading (Vector2i.ZERO when idle). At `cell_entered` it is
+## the direction the bot just travelled in.
+func get_heading() -> Vector2i:
+	return _mover.heading
+
+
 func _physics_process(delta: float) -> void:
 	if _mover == null:
 		return
+	_mover.speed_multiplier = speed_multiplier
 	_mover.advance(delta)
 	_update_position()
 

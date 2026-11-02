@@ -62,6 +62,19 @@ func collect_at(cell: Vector2i) -> void:
 	progress.record_pickup()
 
 
+## Dual Brushes sweep (story-003): picks up the mess on the tiles beside `cell`,
+## perpendicular to `heading`, up to `reach` tiles on each side. A side stops at its
+## first wall (`is_wall` takes a Vector2i and returns bool). Each item goes through
+## `collect_at`, so it scores and feeds the combo and cleaned-% exactly once.
+func collect_beside(cell: Vector2i, heading: Vector2i, reach: int, is_wall: Callable) -> void:
+	for side: Vector2i in [Vector2i(-heading.y, heading.x), Vector2i(heading.y, -heading.x)]:
+		for distance: int in range(1, reach + 1):
+			var beside: Vector2i = cell + side * distance
+			if is_wall.call(beside):
+				break
+			collect_at(beside)
+
+
 func _spawn_sparkles(at: Vector2, color: Color) -> void:
 	var sparkles: CPUParticles2D = CPUParticles2D.new()
 	sparkles.position = at

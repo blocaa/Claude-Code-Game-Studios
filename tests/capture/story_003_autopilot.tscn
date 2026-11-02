@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://tests/capture/story_003_autopilot.gd" id="1_auto"]
+[ext_resource type="PackedScene" path="res://src/gameplay/demo/maze_demo.tscn" id="2_demo"]
+[ext_resource type="Script" path="res://src/config/power_up_config.gd" id="3_pucfg"]
+
+[sub_resource type="Resource" id="Resource_wheels"]
+script = ExtResource("3_pucfg")
+id = &"super_wheels"
+display_name = "Super Wheels"
+color = Color(0.95, 0.15, 0.2, 1)
+sides = 4
+spiky = true
+radius_fraction = 0.34
+duration_seconds = 4.0
+speed_multiplier = 1.8
+pickup_reach = 0
+
+[sub_resource type="Resource" id="Resource_brushes"]
+script = ExtResource("3_pucfg")
+id = &"dual_brushes"
+display_name = "Dual Brushes"
+color = Color(0.1, 0.85, 0.95, 1)
+sides = 8
+spiky = true
+radius_fraction = 0.34
+duration_seconds = 6.0
+speed_multiplier = 1.0
+pickup_reach = 1
+
+[node name="Story003Autopilot" type="Node"]
+script = ExtResource("1_auto")
+
+[node name="MazeDemo" parent="." instance=ExtResource("2_demo")]
+power_ups = Array[ExtResource("3_pucfg")]([SubResource("Resource_wheels"), SubResource("Resource_brushes")])

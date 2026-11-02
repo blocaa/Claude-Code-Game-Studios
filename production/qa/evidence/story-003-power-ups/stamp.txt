@@ -1,0 +1,14 @@
+Reviewed-Content-Hash: src/config/power_up_config.gd cdb973fa024b6a3d103ef04a713c8b49d39883c9
+Reviewed-Content-Hash: src/config/power_ups/super_wheels.tres e3f2e35567f0245a312e3e7ead80b4b4b8c4f39c
+Reviewed-Content-Hash: src/config/power_ups/dual_brushes.tres dca806a5603a5b7e57be1b663018fbe0088fa76e
+Reviewed-Content-Hash: src/gameplay/powerups/power_up_effects.gd 9c6a35c4b6d25c5bb6c9835f197e2eede0c400b8
+Reviewed-Content-Hash: src/gameplay/powerups/power_up.gd 1d646889922cd7a66c210bc6dde1b6e4688cd3aa
+Reviewed-Content-Hash: src/gameplay/powerups/power_up_spawner.gd 3dd17c8926a38cc58ea16c0c42b5b11411f11c2e
+Reviewed-Content-Hash: src/ui/hud/power_up_ring.gd 9584bb90c8521431e03efd783046c48190e2bb77
+Reviewed-Content-Hash: src/gameplay/movement/grid_mover.gd ad8d3746262404d502bbf5a9d565ca8f1519b586
+Reviewed-Content-Hash: src/gameplay/vacuum/vacuum.gd e81e2dde5d6c1b448912232cf7b75d0731492fdd
+Reviewed-Content-Hash: src/gameplay/dirt/mess_spawner.gd 4934799ef6d121ffd839a33f6e907ea8d65c87ed
+Reviewed-Content-Hash: src/gameplay/demo/maze_demo.gd d9f347ad345f537ad7c8a5b33146e3574ce36262
+Reviewed-Content-Hash: src/gameplay/demo/maze_demo.tscn e46916cab3d9bb88daa3ec8dc78d2694999d7de0
+Reviewed-Content-Hash: tests/capture/story_003_autopilot.gd 416c35c9d23fc69afaaa94cd77ae1a4bfe2d0781
+Reviewed-Content-Hash: tests/capture/story_003_autopilot.tscn 6d608b7f6e57003bd2d926838821c446bfeddfbd
