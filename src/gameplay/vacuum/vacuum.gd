@@ -34,6 +34,16 @@ func get_heading() -> Vector2i:
 	return _mover.heading
 
 
+## True while the bot is gliding (it has a heading); false when idle or boxed in.
+func is_moving() -> bool:
+	return _mover.heading != Vector2i.ZERO
+
+
+## Position in tile units (tile centre = integer value), e.g. for overlap checks.
+func get_tile_position() -> Vector2:
+	return _mover.get_tile_position()
+
+
 func _physics_process(delta: float) -> void:
 	if _mover == null:
 		return

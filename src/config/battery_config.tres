@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BatteryConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/config/battery_config.gd" id="1_bat"]
+
+[resource]
+script = ExtResource("1_bat")
+bar_count = 5
+drain_seconds_per_bar = 30.0
+recharge_seconds_per_bar = 0.05
+catch_cost_bars = 1
+invulnerability_seconds = 2.0
+amber_at_bars = 3
+red_at_bars = 1
+blink_interval_seconds = 0.12
+blink_dim_alpha = 0.3

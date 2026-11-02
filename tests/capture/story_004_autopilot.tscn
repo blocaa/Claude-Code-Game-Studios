@@ -1,0 +1,26 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://tests/capture/story_004_autopilot.gd" id="1_auto"]
+[ext_resource type="PackedScene" path="res://src/gameplay/demo/maze_demo.tscn" id="2_demo"]
+[ext_resource type="Script" path="res://src/config/battery_config.gd" id="3_batcfg"]
+[ext_resource type="Script" path="res://src/config/power_up_config.gd" id="4_pucfg"]
+
+[sub_resource type="Resource" id="Resource_battery"]
+script = ExtResource("3_batcfg")
+bar_count = 5
+drain_seconds_per_bar = 4.0
+recharge_seconds_per_bar = 0.05
+catch_cost_bars = 1
+invulnerability_seconds = 2.0
+amber_at_bars = 3
+red_at_bars = 1
+blink_interval_seconds = 0.12
+blink_dim_alpha = 0.3
+
+[node name="Story004Autopilot" type="Node"]
+script = ExtResource("1_auto")
+
+[node name="MazeDemo" parent="." instance=ExtResource("2_demo")]
+power_ups = Array[ExtResource("4_pucfg")]([])
+power_up_cells = Array[Vector2i]([])
+battery_config = SubResource("Resource_battery")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://src/gameplay/demo/maze_demo.gd" id="1_demo"]
 [ext_resource type="PackedScene" path="res://src/gameplay/vacuum/vacuum.tscn" id="2_vac"]
@@ -18,12 +18,17 @@
 [ext_resource type="Resource" path="res://src/config/power_ups/dual_brushes.tres" id="16_brushes"]
 [ext_resource type="Script" path="res://src/gameplay/powerups/power_up_spawner.gd" id="17_pus"]
 [ext_resource type="Script" path="res://src/ui/hud/power_up_ring.gd" id="18_ring"]
+[ext_resource type="Resource" path="res://src/config/battery_config.tres" id="19_battery"]
+[ext_resource type="Script" path="res://src/gameplay/dock/dock.gd" id="20_dock"]
+[ext_resource type="PackedScene" path="res://src/gameplay/hazards/pet.tscn" id="21_pet"]
+[ext_resource type="Script" path="res://src/ui/hud/battery_bars.gd" id="22_bars"]
 
 [node name="MazeDemo" type="Node2D"]
 script = ExtResource("1_demo")
 mess_types = Array[ExtResource("7_mt")]([ExtResource("8_pink"), ExtResource("9_blue"), ExtResource("10_yellow"), ExtResource("11_green"), ExtResource("12_rainbow"), ExtResource("13_gold")])
 power_ups = Array[ExtResource("14_pucfg")]([ExtResource("15_wheels"), ExtResource("16_brushes")])
 power_up_cells = Array[Vector2i]([Vector2i(1, 3), Vector2i(4, 7)])
+battery_config = ExtResource("19_battery")
 
 [node name="MessSpawner" type="Node2D" parent="."]
 script = ExtResource("5_spawner")
@@ -31,6 +36,11 @@ combo_config = ExtResource("6_combo")
 
 [node name="PowerUpSpawner" type="Node2D" parent="."]
 script = ExtResource("17_pus")
+
+[node name="Dock" type="Node2D" parent="."]
+script = ExtResource("20_dock")
+
+[node name="Pet" parent="." instance=ExtResource("21_pet")]
 
 [node name="Vacuum" parent="." instance=ExtResource("2_vac")]
 
@@ -49,3 +59,24 @@ offset_top = 548.0
 offset_right = 524.0
 offset_bottom = 720.0
 theme_override_font_sizes/font_size = 28
+
+[node name="BatteryBars" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 800.0
+offset_right = 336.0
+offset_bottom = 864.0
+script = ExtResource("22_bars")
+
+[node name="BatteryEmptyLabel" type="Label" parent="Hud"]
+visible = false
+offset_left = 16.0
+offset_top = 876.0
+offset_right = 524.0
+offset_bottom = 944.0
+theme_override_colors/font_color = Color(0.95, 0.2, 0.15, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 48
+text = "Battery empty!"

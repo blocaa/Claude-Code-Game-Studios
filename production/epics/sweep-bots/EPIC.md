@@ -28,7 +28,7 @@ Follows the brief's Build order: steering + pickup + combos → power-ups → ba
 | 001 | Grid steering with auto-bump | Logic | Complete | N/A (minimal) |
 | 002 | Coloured mess pickup and combo meter | Logic | Complete | N/A (minimal) |
 | 003 | Super Wheels and Dual Brushes power-ups | Logic | Complete | N/A (minimal) |
-| 004 | Battery, dock recharge, and pet hazard | Logic | Ready | N/A (minimal) |
+| 004 | Battery, dock recharge, and pet hazard | Logic | Complete | N/A (minimal) |
 | 005 | Data-driven levels, stars and scoring | Integration | Ready | N/A (minimal) |
 | 006 | Garage paint and local save | UI | Ready | N/A (minimal) |
 | 007 | Original placeholder sound set | Visual/Feel | Ready | N/A (minimal) |

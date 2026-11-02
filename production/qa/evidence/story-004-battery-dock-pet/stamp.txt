@@ -1,0 +1,14 @@
+Reviewed-Content-Hash: src/config/battery_config.gd 566e2e97fbb162db2ecf944d49ea57322fd86e6b
+Reviewed-Content-Hash: src/config/battery_config.tres 569089dbfc21508f4a79b528b2253227401fa139
+Reviewed-Content-Hash: src/config/pet_config.gd 2a1ef9210819080ba5f0b4c44976c601e35874c5
+Reviewed-Content-Hash: src/config/pet_config.tres 5ce780ed14d1abfb737581bbd9b94d10489b9391
+Reviewed-Content-Hash: src/gameplay/battery/battery.gd 0a0e043c7be67641501a04ec3bba0d99c586fea2
+Reviewed-Content-Hash: src/gameplay/dock/dock.gd 7fc6ffa876a26ddfb9a0ff0fd593ac439dec3c4b
+Reviewed-Content-Hash: src/gameplay/hazards/pet.gd 6c8963b4be155a6dd4c35b2aa132d3223970a8ad
+Reviewed-Content-Hash: src/gameplay/hazards/pet.tscn eb8b08553895c72f9486fce20c0c341ee2422713
+Reviewed-Content-Hash: src/ui/hud/battery_bars.gd cb7cff04516fed4e1a61349ca6b70acffedcc5bb
+Reviewed-Content-Hash: src/gameplay/vacuum/vacuum.gd b8b68ca2b0657237d70a75291482f474a8f0eac6
+Reviewed-Content-Hash: src/gameplay/demo/maze_demo.gd 556c172a34a5ebceb4018757aac6b4f6961c5644
+Reviewed-Content-Hash: src/gameplay/demo/maze_demo.tscn 013d930b3255b3e7600ddc7381c0cd3fd877c512
+Reviewed-Content-Hash: tests/capture/story_004_autopilot.gd e456ba5ea45b96e330e355c0416d3ad1dbff2822
+Reviewed-Content-Hash: tests/capture/story_004_autopilot.tscn a8ee8b75250cb7faa074422d5fad2ce66dcee2e0

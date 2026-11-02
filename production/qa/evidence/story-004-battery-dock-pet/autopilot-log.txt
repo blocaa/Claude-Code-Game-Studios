@@ -1,0 +1,26 @@
+FRAME 0 start bars=5/5 drain=4.0s/bar pet_seed=1
+FRAME 240 mode CHASE
+FRAME 240 bars_changed bars=4 charge=4.00 bot=(5, 1)
+FRAME 458 bars_changed bars=3 charge=2.09 bot=(3, 7)
+FRAME 458 catch HIT bars_left=3 bot=(3, 7)
+FRAME 459 catch IGNORED (invulnerable=true) bars=3 bot=(3, 7)
+FRAME 459 mode TO_DOCK
+FRAME 480 bars_changed bars=2 charge=2.00 bot=(3, 7)
+FRAME 570 recharge_started bars=2 charge=1.63
+FRAME 571 bars_changed bars=3 charge=2.29 bot=(7, 9)
+FRAME 574 bars_changed bars=4 charge=3.29 bot=(7, 9)
+FRAME 577 bars_changed bars=5 charge=4.29 bot=(7, 9)
+FRAME 580 fully_charged bars=5
+FRAME 580 mode DRAIN_OUT
+FRAME 783 bars_changed bars=4 charge=3.18 bot=(5, 1)
+FRAME 783 catch HIT bars_left=4 bot=(5, 1)
+FRAME 784 catch IGNORED (invulnerable=true) bars=4 bot=(5, 1)
+FRAME 825 bars_changed bars=3 charge=3.00 bot=(4, 3)
+FRAME 1065 bars_changed bars=2 charge=2.00 bot=(7, 4)
+FRAME 1298 bars_changed bars=1 charge=0.03 bot=(1, 3)
+FRAME 1298 catch HIT bars_left=1 bot=(1, 3)
+FRAME 1299 catch IGNORED (invulnerable=true) bars=1 bot=(1, 3)
+FRAME 1305 bars_changed bars=0 charge=0.00 bot=(1, 4)
+FRAME 1305 battery_empty count=1 bars=0
+FRAME 1305 mode DONE
+FRAME 1395 done hits=3 ignored_contact_frames=43 battery_empty_count=1 -> OK battery_empty fired exactly once
