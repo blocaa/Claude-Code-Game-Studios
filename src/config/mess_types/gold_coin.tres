@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MessType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/config/mess_type.gd" id="1_mt"]
+
+[resource]
+script = ExtResource("1_mt")
+id = &"gold_coin"
+display_name = "Gold coin"
+color = Color(0.9, 0.55, 0, 1)
+shape = 2
+points = 50
+radius_fraction = 0.3

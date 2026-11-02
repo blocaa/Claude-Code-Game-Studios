@@ -1,0 +1,38 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/demo/maze_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://src/gameplay/vacuum/vacuum.tscn" id="2_vac"]
+[ext_resource type="Script" path="res://src/gameplay/vacuum/steering_input.gd" id="3_steer"]
+[ext_resource type="Resource" path="res://src/config/movement_config.tres" id="4_cfg"]
+[ext_resource type="Script" path="res://src/gameplay/dirt/mess_spawner.gd" id="5_spawner"]
+[ext_resource type="Resource" path="res://src/config/combo_config.tres" id="6_combo"]
+[ext_resource type="Script" path="res://src/config/mess_type.gd" id="7_mt"]
+[ext_resource type="Resource" path="res://src/config/mess_types/pink_crumbs.tres" id="8_pink"]
+[ext_resource type="Resource" path="res://src/config/mess_types/blue_glitter.tres" id="9_blue"]
+[ext_resource type="Resource" path="res://src/config/mess_types/yellow_popcorn.tres" id="10_yellow"]
+[ext_resource type="Resource" path="res://src/config/mess_types/green_dust_bunny.tres" id="11_green"]
+[ext_resource type="Resource" path="res://src/config/mess_types/rainbow_brick.tres" id="12_rainbow"]
+[ext_resource type="Resource" path="res://src/config/mess_types/gold_coin.tres" id="13_gold"]
+
+[node name="MazeDemo" type="Node2D"]
+script = ExtResource("1_demo")
+mess_types = Array[ExtResource("7_mt")]([ExtResource("8_pink"), ExtResource("9_blue"), ExtResource("10_yellow"), ExtResource("11_green"), ExtResource("12_rainbow"), ExtResource("13_gold")])
+
+[node name="MessSpawner" type="Node2D" parent="."]
+script = ExtResource("5_spawner")
+combo_config = ExtResource("6_combo")
+
+[node name="Vacuum" parent="." instance=ExtResource("2_vac")]
+
+[node name="SteeringInput" type="Node" parent="."]
+script = ExtResource("3_steer")
+config = ExtResource("4_cfg")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 548.0
+offset_right = 524.0
+offset_bottom = 720.0
+theme_override_font_sizes/font_size = 28

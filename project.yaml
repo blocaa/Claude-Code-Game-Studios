@@ -25,3 +25,32 @@ framework:
 # here. `/settings --local <key>=<value>` writes there; `/settings <key>=<value>`
 # edits this file. See `.claude/docs/config-resolution.md` for the full
 # precedence order.
+
+engine:
+  name: "Godot"
+  version: "4.7"
+  language: "GDScript"
+  rendering: "Compatibility"
+  physics: "Godot Physics 2D"
+  path: "C:/Godot/Godot_v4.7.2-stable_win64_console.exe"   # not on PATH on this PC
+
+specialists:
+  code: "godot-gdscript-specialist"
+  shader: "godot-shader-specialist"
+  ui: "godot-specialist"
+  additional: ["godot-gdextension-specialist"]
+
+naming:
+  classes: PascalCase
+  variables: snake_case
+  constants: SCREAMING_SNAKE
+  signals: past_tense
+  files: snake_case
+  scenes: snake_case
+
+commands:
+  # build: [TO BE CONFIGURED] — no export presets yet; add the iOS preset (needs macOS + Xcode), then set via /settings
+  build: "[TO BE CONFIGURED]"
+  test: '"C:/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode'
+  run: '"C:/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 540x960'
+  smoke: '"C:/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --quit-after 5'

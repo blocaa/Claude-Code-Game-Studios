@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MessType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/config/mess_type.gd" id="1_mt"]
+
+[resource]
+script = ExtResource("1_mt")
+id = &"rainbow_brick"
+display_name = "Toy brick"
+color = Color(0.65, 0.3, 0.9, 1)
+shape = 1
+points = 25
+radius_fraction = 0.26

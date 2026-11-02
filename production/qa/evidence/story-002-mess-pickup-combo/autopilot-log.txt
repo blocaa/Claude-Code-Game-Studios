@@ -1,0 +1,44 @@
+FRAME 15 pickup pink_crumbs combo=1
+FRAME 30 pickup pink_crumbs combo=2
+FRAME 45 pickup yellow_popcorn combo=3
+FRAME 60 pickup green_dust_bunny combo=4
+FRAME 75 pickup green_dust_bunny combo=5
+FRAME 90 pickup rainbow_brick combo=6
+FRAME 105 pickup yellow_popcorn combo=7
+FRAME 120 pickup pink_crumbs combo=8
+FRAME 135 pickup blue_glitter combo=9
+FRAME 150 pickup blue_glitter combo=10
+FRAME 165 pickup yellow_popcorn combo=11
+FRAME 180 pickup rainbow_brick combo=12
+FRAME 195 pickup gold_coin combo=13
+FRAME 210 pickup blue_glitter combo=14
+FRAME 225 pickup yellow_popcorn combo=15
+FRAME 240 pickup rainbow_brick combo=16
+FRAME 255 pickup gold_coin combo=17
+FRAME 270 pickup blue_glitter combo=18
+FRAME 285 pickup blue_glitter combo=19
+FRAME 300 pickup pink_crumbs combo=20
+FRAME 315 pickup gold_coin combo=21
+FRAME 330 pickup green_dust_bunny combo=22
+FRAME 345 pickup green_dust_bunny combo=23
+FRAME 360 chain_bonus +50
+FRAME 360 pickup green_dust_bunny combo=24
+FRAME 375 pickup rainbow_brick combo=25
+FRAME 390 pickup pink_crumbs combo=26
+FRAME 405 pickup pink_crumbs combo=27
+FRAME 420 pickup gold_coin combo=28
+FRAME 435 pickup rainbow_brick combo=29
+FRAME 450 pickup yellow_popcorn combo=30
+FRAME 465 pickup blue_glitter combo=31
+FRAME 480 pickup gold_coin combo=32
+FRAME 495 pickup gold_coin combo=33
+FRAME 510 pickup pink_crumbs combo=34
+FRAME 525 pickup pink_crumbs combo=35
+FRAME 540 chain_bonus +50
+FRAME 540 pickup pink_crumbs combo=36
+FRAME 555 pickup blue_glitter combo=37
+FRAME 600 pickup yellow_popcorn combo=38
+FRAME 675 pickup rainbow_brick combo=39
+FRAME 690 pickup green_dust_bunny combo=40
+FRAME 705 pickup blue_glitter combo=41
+FRAME 705 room_cleared

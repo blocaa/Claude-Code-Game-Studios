@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ComboConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/config/combo_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+combo_window_seconds = 1.5
+chain_length = 3
+chain_bonus_points = 50
+sparkle_count = 18
+sparkle_lifetime_seconds = 0.7
+sparkle_speed = 110.0
+sparkle_scale = 5.0
