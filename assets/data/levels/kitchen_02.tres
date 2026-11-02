@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/level/level_data.gd" id="1_ld"]
+[ext_resource type="Script" path="res://src/config/mess_type.gd" id="2_mt"]
+[ext_resource type="Resource" path="res://src/config/mess_types/pink_crumbs.tres" id="3_pink"]
+[ext_resource type="Resource" path="res://src/config/mess_types/blue_glitter.tres" id="4_blue"]
+[ext_resource type="Resource" path="res://src/config/mess_types/yellow_popcorn.tres" id="5_yellow"]
+[ext_resource type="Resource" path="res://src/config/mess_types/green_dust_bunny.tres" id="6_green"]
+[ext_resource type="Resource" path="res://src/config/mess_types/rainbow_brick.tres" id="7_rainbow"]
+[ext_resource type="Resource" path="res://src/config/power_ups/super_wheels.tres" id="8_wheels"]
+[ext_resource type="Resource" path="res://src/config/power_ups/dual_brushes.tres" id="9_brushes"]
+
+[resource]
+script = ExtResource("1_ld")
+id = &"kitchen_02"
+display_name = "Kitchen 2"
+layout = PackedStringArray("###########", "#S....#...#", "#####.#.#.#", "#...#...#.#", "#.#.#.###.#", "#.#..W#...#", "#.###.#.#.#", "#...#P..#.#", "###.#.###.#", "#...#..B#.#", "#.#####.#.#", "#.......#D#", "###########")
+mess_types = Array[ExtResource("2_mt")]([ExtResource("3_pink"), ExtResource("4_blue"), ExtResource("5_yellow"), ExtResource("6_green"), ExtResource("7_rainbow")])
+mess_weights = PackedInt32Array(3, 3, 2, 2, 1)
+mess_run_length = 3
+mess_seed = 22
+super_wheels = ExtResource("8_wheels")
+dual_brushes = ExtResource("9_brushes")
+pet_seed = 1
+clean_one_star_fraction = 0.8
+clean_two_star_fraction = 1.0
+combo_target = 20
+battery_bars_target = 3
+coins_per_star = 15

@@ -1,0 +1,23 @@
+FRAME 1 level_select_shown (first screen) best_stars={  } coins=0
+FRAME 91 level_started id=kitchen_01 battery_drain=30.0s/bar targets=combo x15,bars 3 pet_seed=1 mess_seed=11
+FRAME 775 best_stars_changed id=kitchen_01 stars=3
+FRAME 775 level_won id=kitchen_01 stars=3 cleaned=100% combo=37 bars=5 coins=30
+FRAME 865 level_select_shown best_stars={ &"kitchen_01": 3 } coins=30
+FRAME 955 star_override id=kitchen_02 { "combo_target": 40 } (capture-only copy; shipped .tres unchanged)
+FRAME 955 level_started id=kitchen_02 battery_drain=0.4s/bar targets=combo x40,bars 3 pet_seed=1 mess_seed=22
+FRAME 1075 level_failed id=kitchen_02 stars=0 cleaned=12% combo=7 bars=0 coins=0
+FRAME 1165 retry pressed
+FRAME 1165 level_started id=kitchen_02 battery_drain=0.4s/bar targets=combo x40,bars 3 pet_seed=1 mess_seed=22
+FRAME 1167 after retry: level=kitchen_02 cleaned=0/57 bars=5 (fresh start expected: 0 cleaned, full battery)
+FRAME 1285 level_failed id=kitchen_02 stars=0 cleaned=12% combo=7 bars=0 coins=0
+FRAME 1375 level_select_shown best_stars={ &"kitchen_01": 3 } coins=30
+FRAME 1465 star_override id=kitchen_02 { "combo_target": 40 } (capture-only copy; shipped .tres unchanged)
+FRAME 1465 level_started id=kitchen_02 battery_drain=30.0s/bar targets=combo x40,bars 3 pet_seed=1 mess_seed=22
+FRAME 2426 best_stars_changed id=kitchen_02 stars=2
+FRAME 2426 level_won id=kitchen_02 stars=2 cleaned=100% combo=36 bars=4 coins=30
+FRAME 2516 level_select_shown best_stars={ &"kitchen_01": 3, &"kitchen_02": 2 } coins=60
+FRAME 2517 level_started id=kitchen_03 battery_drain=30.0s/bar targets=combo x25,bars 3 pet_seed=1 mess_seed=33
+FRAME 4151 best_stars_changed id=kitchen_03 stars=3
+FRAME 4151 level_won id=kitchen_03 stars=3 cleaned=100% combo=50 bars=5 coins=60
+FRAME 4241 level_select_shown best_stars={ &"kitchen_01": 3, &"kitchen_02": 2, &"kitchen_03": 3 } coins=120
+FRAME 4331 SUMMARY wins=3 fails=2 stars={ &"kitchen_01": 3, &"kitchen_02": 2, &"kitchen_03": 3 } best_stars={ &"kitchen_01": 3, &"kitchen_02": 2, &"kitchen_03": 3 } coins=120 -> OK

@@ -1,12 +1,11 @@
 ; Engine configuration file.
-; run/main_scene is left unset on purpose: /dev-story (or the developer) sets
-; it once the first scene exists.
 
 config_version=5
 
 [application]
 
 config/name="Sweep Bots!"
+run/main_scene="res://src/gameplay/level/game_flow.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

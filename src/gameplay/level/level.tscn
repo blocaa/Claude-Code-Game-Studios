@@ -1,0 +1,59 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/level/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://src/gameplay/vacuum/vacuum.tscn" id="2_vac"]
+[ext_resource type="Script" path="res://src/gameplay/vacuum/steering_input.gd" id="3_steer"]
+[ext_resource type="Resource" path="res://src/config/movement_config.tres" id="4_cfg"]
+[ext_resource type="Script" path="res://src/gameplay/dirt/mess_spawner.gd" id="5_spawner"]
+[ext_resource type="Resource" path="res://src/config/combo_config.tres" id="6_combo"]
+[ext_resource type="Script" path="res://src/gameplay/powerups/power_up_spawner.gd" id="7_pus"]
+[ext_resource type="Script" path="res://src/ui/hud/power_up_ring.gd" id="8_ring"]
+[ext_resource type="Script" path="res://src/gameplay/dock/dock.gd" id="9_dock"]
+[ext_resource type="PackedScene" path="res://src/gameplay/hazards/pet.tscn" id="10_pet"]
+[ext_resource type="Script" path="res://src/ui/hud/battery_bars.gd" id="11_bars"]
+[ext_resource type="Resource" path="res://src/config/battery_config.tres" id="12_battery"]
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1_level")
+battery_config = ExtResource("12_battery")
+
+[node name="MessSpawner" type="Node2D" parent="."]
+script = ExtResource("5_spawner")
+combo_config = ExtResource("6_combo")
+
+[node name="PowerUpSpawner" type="Node2D" parent="."]
+script = ExtResource("7_pus")
+
+[node name="Dock" type="Node2D" parent="."]
+script = ExtResource("9_dock")
+
+[node name="Pet" parent="." instance=ExtResource("10_pet")]
+
+[node name="Vacuum" parent="." instance=ExtResource("2_vac")]
+
+[node name="PowerUpRing" type="Node2D" parent="Vacuum"]
+script = ExtResource("8_ring")
+
+[node name="SteeringInput" type="Node" parent="."]
+script = ExtResource("3_steer")
+config = ExtResource("4_cfg")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 652.0
+offset_right = 524.0
+offset_bottom = 856.0
+theme_override_font_sizes/font_size = 28
+mouse_filter = 2
+
+[node name="BatteryBars" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 872.0
+offset_right = 336.0
+offset_bottom = 936.0
+mouse_filter = 2
+script = ExtResource("11_bars")

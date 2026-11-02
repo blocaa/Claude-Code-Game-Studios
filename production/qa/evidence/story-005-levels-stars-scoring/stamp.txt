@@ -1,0 +1,16 @@
+Reviewed-Content-Hash: assets/data/levels/kitchen_01.tres fbc909547acea20bba7d2ff29c01a24938c2fa4c
+Reviewed-Content-Hash: assets/data/levels/kitchen_02.tres d8c4384cb6710701e0a06ee946977baf510e9b30
+Reviewed-Content-Hash: assets/data/levels/kitchen_03.tres 3c0167cd3bcdf0148b8693e8f2c97177ca89af21
+Reviewed-Content-Hash: src/gameplay/level/game_flow.gd af7a850eded4fe006c9849eac738b3c99d6d165e
+Reviewed-Content-Hash: src/gameplay/level/game_flow.tscn 2c75d6378eda3d711a4b658669516ce3ec45ab8e
+Reviewed-Content-Hash: src/gameplay/level/level.gd e710a2ba37ff3af452d0d9cefb3f159ca3af8c2e
+Reviewed-Content-Hash: src/gameplay/level/level.tscn a14a53ead19ca51334e952eb63f0c95b2fcaedbf
+Reviewed-Content-Hash: src/gameplay/level/level_data.gd ed82e781055a1d7753a03ad642bc6a3bcb91f1e7
+Reviewed-Content-Hash: src/gameplay/level/level_result.gd 9d80ab0d4186c94ecec689109589e6800eb19726
+Reviewed-Content-Hash: src/gameplay/level/star_rating.gd 732baeb517fad9e790724de011a537abb91d4bb0
+Reviewed-Content-Hash: src/ui/common/big_button.gd c0d548d5f2298119ec0e12f97b98a1fe9f20fbfd
+Reviewed-Content-Hash: src/ui/common/stars_display.gd be07386389affbb249938d2ab80d8b2c47492942
+Reviewed-Content-Hash: src/ui/level_end/level_end.gd e801266094b037318cc0db40687a19e4facfa9c0
+Reviewed-Content-Hash: src/ui/level_select/level_select.gd 05f54db89ce2d3171f860ab49831ba89f641fd61
+Reviewed-Content-Hash: tests/capture/story_005_autopilot.gd f3872881437eb9ba85d668a7cdfc1fe5b83e4bd9
+Reviewed-Content-Hash: tests/capture/story_005_autopilot.tscn 14345d8ccf4b062ffad7f207e7f12cec3b5a6e42
