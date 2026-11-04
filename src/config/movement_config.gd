@@ -6,8 +6,8 @@ extends Resource
 ## Relative turns the auto-bump tries, in order, when the tile ahead is a wall.
 enum BumpTurn { RIGHT, LEFT, REVERSE }
 
-## Glide speed in tiles per second.
-@export var move_speed_tiles_per_second: float = 4.0
+## Glide speed in tiles per second. Calm on purpose: the players are young kids.
+@export var move_speed_tiles_per_second: float = 2.6
 
 ## Auto-bump rule order (BumpTurn values). The first turn whose tile is open wins.
 @export var bump_order: Array[int] = [BumpTurn.RIGHT, BumpTurn.LEFT, BumpTurn.REVERSE]

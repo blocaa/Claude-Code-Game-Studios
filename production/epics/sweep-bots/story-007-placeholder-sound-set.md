@@ -1,12 +1,12 @@
 # Story 007: Original placeholder sound set
 
 > **Epic**: Sweep Bots! MVP
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **Last Updated**: 2026-11-02
 
 ## Context
 
@@ -53,11 +53,27 @@
 ## Files
 
 - `src/audio/audio_router.gd`
-- `src/config/sound_config.gd` (+ `.tres` instance)
-- `assets/audio/sfx/*.wav`
-- `production/qa/evidence/placeholder-sound-set-evidence.md`
-
----
+- `src/config/sound_config.gd`
+- `src/config/sound_config.tres`
+- `assets/audio/sfx/power_on.wav`
+- `assets/audio/sfx/bump.wav`
+- `assets/audio/sfx/slurp.wav`
+- `assets/audio/sfx/power_up.wav`
+- `assets/audio/sfx/dock.wav`
+- `assets/audio/sfx/level_clear.wav`
+- `tools/make_sfx.gd` (sound generator)
+- `src/ui/common/sound_toggle.gd`
+- `src/ui/common/ui_icons.gd`
+- `src/ui/level_select/level_select.gd`
+- `src/gameplay/movement/grid_mover.gd`
+- `src/gameplay/vacuum/vacuum.gd`
+- `src/gameplay/level/level.gd`
+- `src/gameplay/level/game_flow.gd`
+- `src/gameplay/level/game_flow.tscn`
+- `src/services/player_profile.gd`
+- `src/services/save_service.gd`
+- `tests/capture/story_007_autopilot.gd` (test-only capture helper)
+- `tests/capture/story_007_autopilot.tscn` (test-only capture helper)
 
 ## QA Test Cases
 
@@ -80,3 +96,10 @@
 
 - Depends on: `production/epics/sweep-bots/story-002-mess-pickup-combo.md`, `production/epics/sweep-bots/story-003-power-ups.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-11-02
+**Criteria**: 6/6 passing (sound moments, slurp pitch, originality and mute confirmed by the user after listening; the sign-off file is ticked and signed from those answers)
+**Deviations**: ADVISORY — a flick toward a wall while the bot keeps gliding also plays a bump; ADVISORY — the .wav imports leave looping to the file and store the sounds compressed, raw PCM with looping off would be safer for the pitched slurp; ADVISORY — the audio router has no guard against a null config or a second `watch()` call; ADVISORY — the voice-pool comment says "oldest" but voices are taken in turn; ADVISORY — the capture script deletes its save in `_init` using the default path, and has integer-division warnings; ADVISORY — the iPhone silent switch will probably mute all SFX, unconfirmed as the engine reference does not cover it; ADVISORY — muting the Master bus would also silence future music; OUT OF SCOPE — `tools/make_sfx.gd`, `sound_toggle.gd`, `ui_icons.gd`, the `bumped` signal in `grid_mover.gd` and `vacuum.gd`, accessors in `level.gd`, the optional saved `sound_on` field in `player_profile.gd` and `save_service.gd` (approved by the user) were added beyond the planned file list; `.godot/global_script_class_cache.cfg`, `.import` and `.uid` files; the sign-off file is `story-007-placeholder-sound-set-evidence.md` rather than the planned `placeholder-sound-set-evidence.md`
+**Test Evidence**: waived at qa.level minimal; screenshots, log and recording in `production/qa/evidence/story-007-placeholder-sound-set/`, sign-off in `production/qa/evidence/story-007-placeholder-sound-set-evidence.md`
+**Reviewed by**: self, no independent review

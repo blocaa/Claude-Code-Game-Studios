@@ -1,0 +1,28 @@
+extends SceneTree
+## Usage: -s imgdiff.gd -- <dir a> <dir b> : for each png in a, counts pixels that differ in b
+## (any channel > 2/255) and prints the bounding box.
+
+
+func _initialize() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	for f: String in DirAccess.get_files_at(args[0]):
+		if not f.ends_with(".png"):
+			continue
+		var a: Image = Image.load_from_file(args[0].path_join(f))
+		var b: Image = Image.load_from_file(args[1].path_join(f))
+		if b == null or a.get_size() != b.get_size():
+			print(f, ": missing or size differs")
+			continue
+		var n: int = 0
+		var lo: Vector2i = a.get_size()
+		var hi: Vector2i = Vector2i(-1, -1)
+		for y: int in a.get_height():
+			for x: int in a.get_width():
+				var ca: Color = a.get_pixel(x, y)
+				var cb: Color = b.get_pixel(x, y)
+				if absf(ca.r - cb.r) > 0.008 or absf(ca.g - cb.g) > 0.008 or absf(ca.b - cb.b) > 0.008:
+					n += 1
+					lo = Vector2i(mini(lo.x, x), mini(lo.y, y))
+					hi = Vector2i(maxi(hi.x, x), maxi(hi.y, y))
+		print(f, ": ", n, " px differ", "" if n == 0 else " in " + str(lo) + "-" + str(hi))
+	quit(0)

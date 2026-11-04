@@ -7,3 +7,4 @@
 script = ExtResource("1_auto")
 
 [node name="GameFlow" parent="." instance=ExtResource("2_flow")]
+save_path = ""

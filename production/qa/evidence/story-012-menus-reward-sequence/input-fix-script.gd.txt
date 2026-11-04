@@ -1,0 +1,172 @@
+extends SceneTree
+## Scratch check for the story 012 input fixes: a skip tap is swallowed whole in any touch/mouse
+## event order (and with desktop touch emulation on); a press begun just before the live timer
+## fires still counts; Pause cannot open after the level ended; Home from the pause menu returns
+## to the level select cleanly. Re-runs the earlier A/B checks too.
+
+var _flow: Node
+var _data: LevelData
+
+
+func _initialize() -> void:
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	await _frames(20)
+	_data = load("res://assets/data/levels/kitchen_01.tres")
+	_flow.start_level(_data)
+	await _frames(20)
+
+	# A. Skip tap, then a live button (as before).
+	var lvl: Node = await _end_card()
+	_click(_center("retry"))
+	await _frames(3)
+	print("A: after skip tap: same level=", _flow.current_level == lvl, " end visible=", _flow.level_end.visible)
+	await _wait(0.6)
+	_click(_center("retry"))
+	await _frames(10)
+	print("A: after live retry tap: new level=", _flow.current_level != lvl)
+
+	# P1-P3. Skip tap arriving as two events, in either order; then with touch-from-mouse on.
+	var orders: Array = [["touch", "mouse"], ["mouse", "touch"]]
+	Input.emulate_mouse_from_touch = false
+	for order: Array in orders:
+		await _frames(20)
+		lvl = await _end_card()
+		var at: Vector2 = _center("retry")
+		for kind: String in order:
+			_press(kind, at, true)
+		for kind: String in order:
+			_press(kind, at, false)
+		await _frames(5)
+		print("P ", order, ": same level=", _flow.current_level == lvl, " end visible=", _flow.level_end.visible)
+		await _wait(0.6)
+		_click(at)
+		await _frames(10)
+		print("P ", order, ": fresh tap after: new level=", _flow.current_level != lvl)
+	Input.emulate_mouse_from_touch = true
+	Input.emulate_touch_from_mouse = true
+	await _frames(20)
+	lvl = await _end_card()
+	_click(_center("retry"))
+	await _frames(5)
+	print("P touch-from-mouse on: same level=", _flow.current_level == lvl, " end visible=", _flow.level_end.visible)
+	await _wait(0.6)
+	_click(_center("retry"))
+	await _frames(10)
+	print("P touch-from-mouse on: fresh tap after: new level=", _flow.current_level != lvl)
+	Input.emulate_touch_from_mouse = false
+
+	# L. Skip at 0.15 s, press Retry at 0.4 s, hold past the 0.5 s live timer, release at 0.65 s.
+	await _frames(20)
+	lvl = await _end_card()
+	_click(_center("retry"))
+	await _wait(0.25)
+	_mouse(_center("retry"), true)
+	await _wait(0.25)
+	_mouse(_center("retry"), false)
+	await _frames(10)
+	print("L: press held across live timer: new level=", _flow.current_level != lvl)
+
+	# B. Level ends mid-drag; the old drag's release must not press a button (as before).
+	await _frames(20)
+	lvl = _flow.current_level
+	_mouse(Vector2(270, 500), true)
+	await _frames(5)
+	lvl.call("_finish", true)
+	await _wait(0.1)
+	var retry_at: Vector2 = _center("retry")
+	_motion(retry_at)
+	await _frames(2)
+	_mouse(retry_at, false)
+	await _frames(5)
+	print("B: release of old drag: same level=", _flow.current_level == lvl, " end visible=", _flow.level_end.visible)
+	await _wait(1.2)
+	_click(retry_at)
+	await _frames(10)
+	print("B: fresh tap on Retry: new level=", _flow.current_level != lvl)
+
+	# C. Pause after the level ended does nothing.
+	await _frames(20)
+	lvl = _flow.current_level
+	lvl.call("_finish", false)
+	await _frames(3)
+	lvl.hud.call("_open_pause")
+	await _frames(3)
+	print("C: pause after level end: tree paused=", paused, " pause menu visible=", lvl.hud.get("_pause_menu").visible)
+
+	# D. Home from the pause menu.
+	_click(_center("retry"))  # skip
+	await _wait(0.6)
+	_click(_center("retry"))
+	await _frames(20)
+	lvl = _flow.current_level
+	lvl.hud.call("_open_pause")
+	await _frames(5)
+	var home: Control = null
+	for b: Node in lvl.hud.get("_pause_menu").find_children("*", "BigButton", true, false):
+		if str(b.get("icon_kind")) == "home":
+			home = b as Control
+	print("D: paused=", paused, " home found=", home != null)
+	_click(home.get_global_rect().get_center())
+	await _frames(10)
+	print("D: after Home: paused=", paused, " current_level=", _flow.current_level, " level select visible=", _flow.level_select.visible, " old level freed=", not is_instance_valid(lvl))
+	quit(0)
+
+
+## Ends the running level with a win and waits 0.15 s into the reward sequence.
+func _end_card() -> Node:
+	var lvl: Node = _flow.current_level
+	lvl.call("_finish", true)
+	await _wait(0.15)
+	return lvl
+
+
+func _center(kind: String) -> Vector2:
+	for b: Node in _flow.level_end.find_children("*", "BigButton", true, false):
+		if str(b.get("icon_kind")) == kind:
+			return (b as Control).get_global_rect().get_center()
+	return Vector2.ZERO
+
+
+func _press(kind: String, pos: Vector2, pressed: bool) -> void:
+	if kind == "mouse":
+		_mouse(pos, pressed)
+	else:
+		var t: InputEventScreenTouch = InputEventScreenTouch.new()
+		t.index = 0
+		t.position = pos
+		t.pressed = pressed
+		Input.parse_input_event(t)
+
+
+func _click(pos: Vector2) -> void:
+	_mouse(pos, true)
+	_mouse(pos, false)
+
+
+func _mouse(pos: Vector2, pressed: bool) -> void:
+	var e: InputEventMouseButton = InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.position = pos
+	e.global_position = pos
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	Input.parse_input_event(e)
+
+
+func _motion(pos: Vector2) -> void:
+	var m: InputEventMouseMotion = InputEventMouseMotion.new()
+	m.position = pos
+	m.global_position = pos
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(m)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds, true).timeout

@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="MessType" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MessType" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/config/mess_type.gd" id="1_mt"]
+[ext_resource type="Texture2D" path="res://assets/art/mess/mess_popcorn_yellow.png" id="2_tex"]
 
 [resource]
 script = ExtResource("1_mt")
@@ -10,3 +11,4 @@ color = Color(1, 0.88, 0.1, 1)
 shape = 4
 points = 10
 radius_fraction = 0.32
+texture = ExtResource("2_tex")

@@ -1,0 +1,35 @@
+extends SceneTree
+## Colour pass screenshots: level select, a level at start, the level partly cleaned, the win
+## card, and the Garage.
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/owner-change-2026-11-04-colour-pass/"
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png(OUT + name)
+	print("saved ", name)
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var flow: Node = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	flow.set("save_path", "")
+	root.add_child(flow)
+	await create_timer(1.0).timeout
+	await _shot("01-level-select.png")
+	flow.call("start_level", load("res://assets/data/levels/kitchen_01.tres"))
+	await create_timer(1.0).timeout
+	var level: Level = flow.get("current_level")
+	await _shot("02-play-start.png")
+	var size: Vector2i = level.level_data.get_size()
+	for y: int in range(0, 4):
+		for x: int in size.x:
+			level.vacuum.cell_entered.emit(Vector2i(x, y))
+	await create_timer(1.0).timeout
+	await _shot("03-play-top-rows-cleaned.png")
+	for y: int in size.y:
+		for x: int in size.x:
+			level.vacuum.cell_entered.emit(Vector2i(x, y))
+	await create_timer(4.5).timeout
+	await _shot("04-win-card.png")
+	flow.call("show_garage")
+	await create_timer(1.5).timeout
+	await _shot("05-garage.png")
+	quit(0)

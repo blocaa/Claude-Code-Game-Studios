@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SoundConfig" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/config/sound_config.gd" id="1_cfg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/power_on.wav" id="2_power_on"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bump.wav" id="3_bump"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/slurp.wav" id="4_slurp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/power_up.wav" id="5_power_up"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/dock.wav" id="6_dock"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/level_clear.wav" id="7_clear"]
+
+[resource]
+script = ExtResource("1_cfg")
+streams = Dictionary[StringName, AudioStream]({
+&"bump": ExtResource("3_bump"),
+&"dock": ExtResource("6_dock"),
+&"level_clear": ExtResource("7_clear"),
+&"power_on": ExtResource("2_power_on"),
+&"power_up": ExtResource("5_power_up"),
+&"slurp": ExtResource("4_slurp")
+})
+volumes_db = Dictionary[StringName, float]({
+&"bump": -4.0,
+&"dock": -3.0,
+&"level_clear": -3.0,
+&"power_on": -3.0,
+&"power_up": -3.0,
+&"slurp": -6.0
+})
+slurp_pitch_step = 0.06
+slurp_max_steps = 12
+bump_cooldown_seconds = 0.25
+max_voices = 8

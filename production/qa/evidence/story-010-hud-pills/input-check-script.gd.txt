@@ -1,0 +1,91 @@
+extends SceneTree
+## Scratch check for story 010: gold combo + target ticks, clean tap opens Pause,
+## a drag that starts on Pause steers and does not pause.
+const OUT: String = "C:/Users/Blal/AppData/Local/Temp/claude/C--Users-Blal-Projects-SweepBots--claude-worktrees-robot-vacuum-maze-game-a09722/ab0d48e0-8d25-4729-9999-bf18e0c0d0ff/scratchpad/cap010b/"
+
+var _headings: Array[Vector2i] = []
+
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var level: Level = (load("res://src/gameplay/level/level.tscn") as PackedScene).instantiate()
+	level.level_data = load("res://assets/data/levels/kitchen_01.tres")
+	root.add_child(level)
+	for i: int in 15:
+		await process_frame
+	var steering: Array[Node] = level.find_children("*", "SteeringInput", true, false)
+	print("steering nodes: ", steering.size())
+	for s: Node in steering:
+		(s as SteeringInput).heading_requested.connect(func(h: Vector2i) -> void: _headings.append(h))
+
+	# 1. A same-colour chain of 16 for the gold combo and the combo tick.
+	var plan: Dictionary[Vector2i, MessType] = level.level_data.build_mess_plan()
+	var by_type: Dictionary = {}
+	for cell: Vector2i in plan:
+		var key: MessType = plan[cell]
+		if not by_type.has(key):
+			by_type[key] = []
+		(by_type[key] as Array).append(cell)
+	var best: Array = []
+	for key: Variant in by_type:
+		if (by_type[key] as Array).size() > best.size():
+			best = by_type[key]
+	var n: int = 0
+	for cell: Variant in best:
+		if n >= 16:
+			break
+		level.mess_spawner.collect_at(cell as Vector2i)
+		n += 1
+		await process_frame
+	for i: int in 20:
+		await process_frame
+	print("collected same-colour chain: ", n, " combo count: ", level.mess_spawner.combo.count if "count" in level.mess_spawner.combo else "?")
+	_save("01-combo-gold-target-tick")
+
+	# 2. A clean tap on Pause.
+	var pause: Control = level.hud.get("_pause_button") as Control
+	var center: Vector2 = pause.get_global_rect().get_center()
+	print("pause rect: ", pause.get_global_rect())
+	_mouse(center, true)
+	await process_frame
+	_mouse(center, false)
+	for i: int in 10:
+		await process_frame
+	print("after clean tap: paused=", paused)
+	_save("02-pause-menu-open")
+	level.hud.call("_close_pause")
+	for i: int in 5:
+		await process_frame
+	print("after resume: paused=", paused)
+
+	# 3. A drag that starts on Pause and moves 160 px right.
+	_headings.clear()
+	_mouse(center, true)
+	await process_frame
+	for step: int in 8:
+		var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+		motion.position = center + Vector2(20.0 * float(step + 1), 0.0)
+		motion.global_position = motion.position
+		motion.relative = Vector2(20.0, 0.0)
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(motion)
+		await process_frame
+	_mouse(center + Vector2(160.0, 0.0), false)
+	for i: int in 10:
+		await process_frame
+	print("after drag from pause: paused=", paused, " headings=", _headings)
+	quit(0)
+
+
+func _mouse(pos: Vector2, pressed: bool) -> void:
+	var e: InputEventMouseButton = InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.position = pos
+	e.global_position = pos
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	Input.parse_input_event(e)
+
+
+func _save(name: String) -> void:
+	root.get_texture().get_image().save_png(OUT + name + ".png")

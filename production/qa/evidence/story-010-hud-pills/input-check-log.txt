@@ -1,0 +1,20 @@
+Story 010 input check, 2026-11-02
+Script: input-check-script.gd.txt (run windowed at 540x960 with -s, Kitchen 1 via level.tscn)
+Command: Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 540x960 -s <scratchpad>/hud010.gd
+Exit code: 0
+
+Output:
+steering nodes: 1
+collected same-colour chain: 16 combo count: 16
+pause rect: [P: (16.0, 28.0), S: (96.0, 96.0)]
+after clean tap: paused=true
+after resume: paused=false
+after drag from pause: paused=false headings=[(1, 0), (1, 0), (1, 0), (1, 0)]
+
+Reading:
+- The Pause button is 96 x 96 px at the top-left (x 16, y 28).
+- A clean tap (press and release at its centre) pauses the game: screenshot 04.
+- A drag that starts on Pause and moves 160 px right does not pause, and steering
+  receives "heading right" (1, 0).
+- A same-colour chain of 16 turns the combo pill Reward Gold and ticks both parts
+  of the 3-star target: screenshot 03.

@@ -30,5 +30,10 @@ Follows the brief's Build order: steering + pickup + combos → power-ups → ba
 | 003 | Super Wheels and Dual Brushes power-ups | Logic | Complete | N/A (minimal) |
 | 004 | Battery, dock recharge, and pet hazard | Logic | Complete | N/A (minimal) |
 | 005 | Data-driven levels, stars and scoring | Integration | Complete | N/A (minimal) |
-| 006 | Garage paint and local save | UI | Ready | N/A (minimal) |
-| 007 | Original placeholder sound set | Visual/Feel | Ready | N/A (minimal) |
+| 006 | Garage paint and local save | UI | Complete | N/A (minimal) |
+| 007 | Original placeholder sound set | Visual/Feel | Complete | N/A (minimal) |
+| 008 | Art pipeline and toy sprites | Visual/Feel | Complete | N/A (minimal) |
+| 009 | Kitchen room look | Visual/Feel | Complete | N/A (minimal) |
+| 010 | In-level HUD pills | UI | Complete | N/A (minimal) |
+| 011 | Feel pass — expressions, pops and bursts | Visual/Feel | Complete | N/A (minimal) |
+| 012 | Menus and level-end reward sequence | UI | Complete | N/A (minimal) |

@@ -59,7 +59,7 @@ func collect_at(cell: Vector2i) -> void:
 		_spawn_sparkles(item.position, mess_type.color)
 		chain_bonus_triggered.emit(cell, combo_config.chain_bonus_points)
 	mess_picked_up.emit(mess_type, combo.count)
-	progress.record_pickup()
+	progress.record_pickup(cell)
 
 
 ## Dual Brushes sweep (story-003): picks up the mess on the tiles beside `cell`,

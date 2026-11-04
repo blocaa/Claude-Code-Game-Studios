@@ -7,15 +7,21 @@ extends Resource
 @export_range(1, 12) var bar_count: int = 5
 
 ## Seconds of driving that drain one bar. Slow on purpose: tens of seconds per bar.
-## The battery only drains while the bot is moving.
-@export_range(0.1, 600.0, 0.1, "or_greater") var drain_seconds_per_bar: float = 30.0
+## The battery only drains while the bot is moving. Scale it with the bot's speed so a bar
+## lasts the same distance (46 s at 2.6 tiles/s).
+@export_range(0.1, 600.0, 0.1, "or_greater") var drain_seconds_per_bar: float = 46.0
 
 ## Seconds on the dock tile to refill one bar. The bot only stays on the dock tile for one
 ## tile of travel, so this is quick: the default fills an empty battery in one base-speed pass.
 @export_range(0.01, 60.0, 0.01, "or_greater") var recharge_seconds_per_bar: float = 0.05
 
-## Bars lost when a pet catches the bot. A catch never costs more than this.
-@export_range(1, 12) var catch_cost_bars: int = 1
+## Bars lost when a pet catches the bot (0 = a catch costs no battery). A catch never costs
+## more than this.
+@export_range(0, 12) var catch_cost_bars: int = 0
+
+## Pet catches that end the level: the bot is "caught out" on this catch. 0 = catches never
+## end the level. The HUD shows one paw per catch left.
+@export_range(0, 12) var catches_to_fail: int = 2
 
 ## Seconds after a catch during which further catches cost nothing, so one catch
 ## can never cost several bars.

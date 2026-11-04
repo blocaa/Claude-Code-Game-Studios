@@ -1,0 +1,16 @@
+extends SceneTree
+const OUT: String = "C:/Users/Blal/AppData/Local/Temp/claude/C--Users-Blal-Projects-SweepBots--claude-worktrees-robot-vacuum-maze-game-a09722/ab0d48e0-8d25-4729-9999-bf18e0c0d0ff/scratchpad/cap010d/"
+func _initialize() -> void:
+	var level: Level = (load("res://src/gameplay/level/level.tscn") as PackedScene).instantiate()
+	level.level_data = load("res://assets/data/levels/kitchen_01.tres")
+	root.add_child(level)
+	for i: int in 15:
+		await process_frame
+	var now: float = Time.get_ticks_msec() / 1000.0
+	level.power_up_effects.activate(load("res://src/config/power_ups/super_wheels.tres"), now)
+	level.power_up_effects.activate(load("res://src/config/power_ups/dual_brushes.tres"), now)
+	for i: int in 30:
+		await process_frame
+	print("active: ", level.power_up_effects.get_active_configs().size())
+	root.get_texture().get_image().save_png(OUT + "two-rings.png")
+	quit(0)

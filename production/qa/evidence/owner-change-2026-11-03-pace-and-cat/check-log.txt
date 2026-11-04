@@ -1,0 +1,21 @@
+Owner change, 2026-11-03: slower pace for kids; the cat's second catch loses the level.
+Changed: movement_config (bot 4.0 -> 2.6 tiles/s), pet_config (cat 3.0 -> 1.9), battery_config
+(drain 30 -> 46 s per bar so a bar lasts the same distance; catch_cost_bars 1 -> 0; new
+catches_to_fail = 2), battery.gd (catches left, caught_out), level.gd / level_result.gd
+(caught_out ends the level as a fail), level_end.gd ("Caught by the cat!" title), new
+catch_pill.gd + hud.gd + hud_theme.gd (two paws centred under the maze), design/game-brief.md
+(fail line). Parse check: all changed scripts exit 0.
+
+two-catch-check-script.gd.txt (windowed 540x960, in-memory save, Kitchen 1), exit 0:
+speeds: bot=2.6 cat=1.9 drain=46.0
+start: bars=5 catches left=2
+catch 1: bars=5 catches left=1 level still running=true
+catch in safe window: catches left=1 end visible=false
+catch 2: catches left=0 end visible=true title=Caught by the cat!
+
+Regressions: input-fix script (story 012) all 14 lines as before; hud010 Pause check as before;
+story_006 13 PASS 0 FAIL; story_007 22 PASS 0 FAIL; story_004 "OK battery_empty fired exactly
+once" (its own config still costs a bar per catch). story_005 needs --quit-after 2100 instead of
+1200 now: the autopilot clears Kitchen 1 at frame 1390 (was 775; 3 stars, cat never ended it),
+then the fail, retry and level-select steps run as before.
+Not checked: how the pace feels to a child (needs a playtest).

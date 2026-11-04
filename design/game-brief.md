@@ -10,7 +10,7 @@
 
 ## Player goal & fail state — what "working" looks like
 - **Goal:** clear all the mess in the room. Stars: 1★ at 80% cleaned, 2★ at 100%, 3★ at 100% plus the combo and battery target.
-- **Fail:** the battery runs out, which drains slowly and faster when a pet catches you. Docking mid-level recharges it. A pet catch costs a battery bar and is never an instant fail.
+- **Fail:** the battery runs out (it drains slowly; docking mid-level recharges it), or the cat catches you twice. The first catch is a warning: the bot blinks and is safe for a moment, and the HUD shows the paws left. Catches cost no battery. (Owner change, 2026-11-03; the bot and cat were also slowed for young players.)
 
 ## MVP — what must exist to be the game
 1. Grid steering: swipe or joystick, glide along tiles, auto-bump turn on walls.

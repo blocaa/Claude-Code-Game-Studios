@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="48"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EBEBEB"/></linearGradient><clipPath id="c"><circle cx="24" cy="24" r="20.5"/></clipPath></defs>
+<g clip-path="url(#c)">
+<circle cx="18.875" cy="8.625" r="3.075" fill="url(#g)"/>
+<circle cx="29.125" cy="8.625" r="3.075" fill="url(#g)"/>
+<circle cx="13.75" cy="18.875" r="3.075" fill="url(#g)"/>
+<circle cx="24" cy="18.875" r="3.075" fill="url(#g)"/>
+<circle cx="34.25" cy="18.875" r="3.075" fill="url(#g)"/>
+<circle cx="8.625" cy="29.125" r="3.075" fill="url(#g)"/>
+<circle cx="18.875" cy="29.125" r="3.075" fill="url(#g)"/>
+<circle cx="29.125" cy="29.125" r="3.075" fill="url(#g)"/>
+<circle cx="39.375" cy="29.125" r="3.075" fill="url(#g)"/>
+<circle cx="24" cy="39.375" r="3.075" fill="url(#g)"/>
+
+</g>
+</svg>

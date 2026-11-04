@@ -1,7 +1,8 @@
 class_name Battery
 extends RefCounted
-## Pure battery logic: slow drain while moving, recharge on the dock, a bar lost per
-## pet catch with an invulnerability window, and a one-time empty latch. No scene or
+## Pure battery logic: slow drain while moving, recharge on the dock, pet catches (each may cost
+## bars, and the `catches_to_fail`-th one catches the bot out) with an invulnerability window,
+## and a one-time empty latch. No scene or
 ## real-time dependency: the caller passes the current time (`now`, seconds) so tests
 ## can drive a fake clock.
 ## Charge is a float measured in bars. A bar counts as present until it is fully drained.
@@ -9,8 +10,10 @@ extends RefCounted
 
 ## Emitted when the number of (partly or fully) charged bars changes.
 signal bars_changed(bars: int)
-## Emitted when a pet catch cost bars, with the bars left after it.
+## Emitted on every counted pet catch, with the bars left after it.
 signal caught(bars_left: int)
+## Emitted once, on the catch that uses up the last catch (`config.catches_to_fail`).
+signal caught_out
 ## Emitted when the bot arrives on the dock with a battery that is not full.
 signal recharge_started
 ## Emitted when a dock recharge reaches full.
@@ -26,12 +29,14 @@ var _empty: bool = false
 var _on_dock: bool = false
 var _now: float = 0.0
 var _invulnerable_until: float = -INF
+var _catches_left: int
 
 
-## Starts full: `config.bar_count` bars.
+## Starts full: `config.bar_count` bars and `config.catches_to_fail` catches left.
 func _init(p_config: BatteryConfig) -> void:
 	config = p_config
 	_charge = float(p_config.bar_count)
+	_catches_left = p_config.catches_to_fail
 
 
 ## Advances the clock to `now`: recharges while on the dock, otherwise drains while
@@ -58,17 +63,34 @@ func set_on_dock(on_dock: bool) -> void:
 	_on_dock = on_dock
 
 
-## A pet caught the bot at `now`. Costs `config.catch_cost_bars` and starts the
-## invulnerability window, then returns true. Inside the window, or once empty, it
-## costs nothing and returns false, so one catch never costs several bars.
+## A pet caught the bot at `now`. Costs `config.catch_cost_bars`, uses up one catch and starts
+## the invulnerability window, then returns true; the last catch emits `caught_out`. Inside the
+## window, once empty or once caught out, it costs nothing and returns false, so one catch never
+## counts twice.
 func catch_hit(now: float) -> bool:
-	if _empty or now < _invulnerable_until:
+	if _empty or now < _invulnerable_until or is_caught_out():
 		return false
 	_invulnerable_until = now + config.invulnerability_seconds
-	_set_charge(_charge - float(config.catch_cost_bars))
+	if config.catch_cost_bars > 0:
+		_set_charge(_charge - float(config.catch_cost_bars))
+	if config.catches_to_fail > 0:
+		_catches_left -= 1
 	caught.emit(get_bars())
+	if is_caught_out():
+		caught_out.emit()
+		return true
 	_latch_if_empty()
 	return true
+
+
+## Catches the bot can still take before it is caught out; -1 when catches never end the level.
+func get_catches_left() -> int:
+	return _catches_left if config.catches_to_fail > 0 else -1
+
+
+## True once the last catch was used up. Stays true.
+func is_caught_out() -> bool:
+	return config.catches_to_fail > 0 and _catches_left <= 0
 
 
 ## Bars still holding charge (a partly drained bar counts), 0..`config.bar_count`.

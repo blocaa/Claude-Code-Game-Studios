@@ -1,0 +1,117 @@
+extends SceneTree
+## Scratch (not in the repo): loads kitchen_01, fires the real signals for each feel pose and saves
+## full-frame PNGs plus one contact sheet (crops around the bot, 2x) to OUT.
+## godot --path . --windowed --resolution 540x960 -s <this script>
+
+const OUT: String = "C:/Users/Blal/AppData/Local/Temp/claude/C--Users-Blal-Projects-SweepBots--claude-worktrees-robot-vacuum-maze-game-a09722/ab0d48e0-8d25-4729-9999-bf18e0c0d0ff/scratchpad/poses2/"
+const CROP: int = 160
+
+var _level: Level
+var _crops: Array[Image] = []
+var _names: PackedStringArray = PackedStringArray()
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _shot(label: String, full: bool = false) -> void:
+	await process_frame
+	await process_frame
+	var img: Image = root.get_texture().get_image()
+	if full:
+		img.save_png(OUT + label + ".png")
+	var centre: Vector2i = Vector2i(_level.position + _level.vacuum.position)
+	var rect: Rect2i = Rect2i(centre - Vector2i(CROP / 2, CROP / 2 + 20), Vector2i(CROP, CROP))
+	var crop: Image = img.get_region(rect)
+	crop.resize(CROP * 2, CROP * 2, Image.INTERPOLATE_NEAREST)
+	_crops.append(crop)
+	_names.append(label)
+	print("shot ", label)
+
+
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var data: LevelData = load("res://assets/data/levels/kitchen_01.tres")
+	var scene: PackedScene = load("res://src/gameplay/level/level.tscn")
+	_level = scene.instantiate() as Level
+	_level.level_data = data
+	root.add_child(_level)
+	await _wait(0.5)
+	var pet: Pet = _level.get_node("Pet") as Pet
+	pet.set_physics_process(false)
+	pet.position = _level.vacuum.position + Vector2(60.0, -6.0)
+	var mess: MessType = load("res://src/config/mess_types/pink_crumbs.tres")
+	await _shot("01_neutral", true)
+
+	_level.vacuum.bumped.emit()
+	await _wait(0.09)
+	await _shot("02_bump")
+	await _wait(0.5)
+
+	_level.mess_spawner.mess_picked_up.emit(mess, 1)
+	await _wait(0.05)
+	await _shot("03_pickup_plain")
+	await _wait(0.5)
+
+	_level.mess_spawner.mess_picked_up.emit(mess, 5)
+	await _wait(0.07)
+	await _shot("04_combo_x5", true)
+	await _wait(0.6)
+
+	pet.caught_bot.emit()
+	await _wait(0.07)
+	await _shot("05_catch_hop")
+	await _wait(0.4)
+	await _shot("06_cat_sit", true)
+	pet.process_mode = Node.PROCESS_MODE_DISABLED
+	await _wait(2.5)
+
+	_level.battery.catch_hit(float(_level.get("_elapsed")))
+	await _wait(2.5)
+	await _shot("07_low_worried_a", true)
+	await _wait(0.4)
+	await _shot("08_low_worried_b", true)
+
+	_level.dock.bot_docked.emit()
+	await _wait(0.1)
+	await _shot("09_dock")
+	await _wait(2.5)
+	_level.dock.bot_undocked.emit()
+
+	var wheels: PowerUpConfig = load("res://src/config/power_ups/super_wheels.tres")
+	var brushes: PowerUpConfig = load("res://src/config/power_ups/dual_brushes.tres")
+	_level.power_up_effects.activate(wheels, float(_level.get("_elapsed")))
+	await _wait(0.1)
+	await _shot("10_power_pop_violet")
+	await _wait(0.6)
+	await _shot("11_power_glow_violet", true)
+	_level.power_up_effects.update(1000.0)
+	await _wait(0.05)
+	await _shot("12_power_flicker")
+	await _wait(0.12)
+	await _shot("13_power_blink")
+	await _wait(0.6)
+	_level.power_up_effects.activate(brushes, float(_level.get("_elapsed")))
+	await _wait(0.6)
+	await _shot("14_power_glow_cyan")
+	_level.power_up_effects.update(1000.0)
+	await _wait(0.6)
+
+	_level.battery.catch_hit(200.0)
+	_level.battery.catch_hit(300.0)
+	_level.battery.catch_hit(400.0)
+	await _wait(0.6)
+	await _shot("15_empty_zz", true)
+
+	var sheet: Image = Image.create_empty(CROP * 2 * 4, CROP * 2 * ceili(_crops.size() / 4.0), false, Image.FORMAT_RGBA8)
+	sheet.fill(Color(0.3, 0.3, 0.3))
+	for i: int in _crops.size():
+		sheet.blit_rect(_crops[i], Rect2i(Vector2i.ZERO, _crops[i].get_size()), Vector2i((i % 4) * CROP * 2, (i / 4) * CROP * 2))
+	sheet.save_png(OUT + "sheet.png")
+	print("sheet order: ", _names)
+	quit(0)

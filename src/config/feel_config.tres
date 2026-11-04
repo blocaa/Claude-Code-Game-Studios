@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="FeelConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/config/feel_config.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")

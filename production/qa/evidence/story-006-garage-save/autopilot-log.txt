@@ -1,0 +1,59 @@
+FRAME 1 CHECK PASS: fresh profile is the default
+FRAME 1 CHECK PASS: level select shows the Garage button
+FRAME 1 level_select fresh profile coins=0 look={ &"body": &"body_sunny", &"bumper": &"bumper_slate", &"sensor": &"sensor_ice", &"decal": &"decal_amber", &"pattern": &"pattern_plain", &"tone": &"tone_white" }
+FRAME 91 capture-only: granted 50 starting coins -> coins=50
+FRAME 92 CHECK PASS: Garage opened
+FRAME 92 garage open (default look) look={ &"body": &"body_sunny", &"bumper": &"bumper_slate", &"sensor": &"sensor_ice", &"decal": &"decal_amber", &"pattern": &"pattern_plain", &"tone": &"tone_white" }
+FRAME 182 CHECK PASS: free swatch applied, coins unchanged
+FRAME 182 picked free body_cherry -> look body=body_cherry coins=50
+FRAME 272 CHECK PASS: locked swatch bought and applied
+FRAME 272 bought body_grape price=20 coins 50 -> 30 unlocked=[&"body_grape"]
+FRAME 362 CHECK PASS: unaffordable swatch refused
+FRAME 362 CHECK PASS: huge price refused
+FRAME 362 refused body_midnight price=40 coins stay 30 (never below 0)
+FRAME 497 CHECK PASS: pattern bought and applied
+FRAME 497 bought pattern_stars price=30 coins 30 -> 0
+FRAME 497 CHECK PASS: checker refused, coins >= 0
+FRAME 497 refused pattern_checker at coins=0
+FRAME 588 CHECK PASS: Back returns to the level select
+FRAME 588 back on level select; Garage button shows the bot
+FRAME 680 CHECK PASS: bot in the level wears the saved look
+FRAME 680 kitchen_01 running; vacuum look body=(0.55, 0.35, 0.85, 1.0) pattern_kind=3 tone=(0.98, 0.98, 0.98, 1.0)
+FRAME 800 kitchen_01 after 120 frames: bot moving=true tile=(9.0, 1.0)
+FRAME 800 CHECK PASS: win 2 stars pays 20
+FRAME 800 injected win id=kitchen_01 stars=2 -> awarded 20 coins=20 best=2 coins_line="+20 coins!"
+FRAME 890 CHECK PASS: win 2 stars pays 0
+FRAME 890 injected win id=kitchen_01 stars=2 -> awarded 0 coins=20 best=2 coins_line="Beat your best for more coins!"
+FRAME 980 CHECK PASS: win 3 stars pays 10
+FRAME 980 injected win id=kitchen_01 stars=3 -> awarded 10 coins=30 best=3 coins_line="+10 coins!"
+FRAME 982 CHECK PASS: win 1 stars pays 0
+FRAME 982 injected win id=kitchen_01 stars=1 -> awarded 0 coins=30 best=3 coins_line="Beat your best for more coins!"
+FRAME 1074 CHECK PASS: 1-star fail pays 15
+FRAME 1074 injected fail id=kitchen_02 stars=1 -> awarded 15 coins=45 coins_line="+15 coins!"
+FRAME 1119 CHECK PASS: 1-star fail pays 0
+FRAME 1119 injected fail id=kitchen_02 stars=1 -> awarded 0 coins=45 coins_line="(hidden)"
+FRAME 1254 saved snapshot { "coins": 45, "unlocked": [&"pattern_stars", &"body_grape"], "look": { &"body": &"body_grape", &"bumper": &"bumper_slate", &"sensor": &"sensor_ice", &"decal": &"decal_amber", &"pattern": &"pattern_stars", &"tone": &"tone_white" }, "best_stars": { &"kitchen_01": 3, &"kitchen_02": 1 } }
+FRAME 1255 relaunched snapshot { "coins": 45, "unlocked": [&"pattern_stars", &"body_grape"], "look": { &"body": &"body_grape", &"bumper": &"bumper_slate", &"sensor": &"sensor_ice", &"decal": &"decal_amber", &"pattern": &"pattern_stars", &"tone": &"tone_white" }, "best_stars": { &"kitchen_01": 3, &"kitchen_02": 1 } }
+FRAME 1255 CHECK PASS: relaunch restores coins, unlocks, look and best stars
+FRAME 1346 garage after relaunch shows the restored look
+FRAME 1436 corrupt case: overwrote the save with garbage, relaunching
+WARNING: Save file ignored, starting a fresh profile: not valid JSON
+FRAME 1437 CHECK PASS: corrupt file gives a fresh default profile
+FRAME 1437 corrupt case -> fresh profile coins=0 unlocked=0 best_stars={  }
+FRAME 1528 CHECK PASS: missing file gives a fresh default profile
+FRAME 1528 missing-file case -> fresh profile coins=0
+WARNING: Save file ignored, starting a fresh profile: not valid JSON
+WARNING: Save file ignored, starting a fresh profile: not valid JSON
+WARNING: Save file ignored, starting a fresh profile: the top level is not an object
+WARNING: Save file ignored, starting a fresh profile: bad coin count
+WARNING: Save file ignored, starting a fresh profile: bad coin count
+WARNING: Save file ignored, starting a fresh profile: bad coin count
+WARNING: Save file ignored, starting a fresh profile: unknown version
+WARNING: Save file ignored, starting a fresh profile: unknown unlocked item
+WARNING: Save file ignored, starting a fresh profile: unlocked is not a list
+WARNING: Save file ignored, starting a fresh profile: look wears an unknown or locked body
+WARNING: Save file ignored, starting a fresh profile: look wears an unknown or locked body
+WARNING: Save file ignored, starting a fresh profile: bad best stars
+FRAME 1528 CHECK PASS: a valid in-memory save loads
+FRAME 1528 bad saves rejected 12/12 (each -> fresh default), valid control save loads
+FRAME 1618 SUMMARY checks_failed=0 [] -> OK

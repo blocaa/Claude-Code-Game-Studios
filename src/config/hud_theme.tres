@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HudTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/config/hud_theme.gd" id="1_theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/Fredoka.ttf" id="2_font"]
+
+[resource]
+script = ExtResource("1_theme")
+font_file = ExtResource("2_font")

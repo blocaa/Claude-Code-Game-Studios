@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+
+<circle cx="8" cy="5.3" r="2.3" fill="#FFE01A" stroke="#33264D" stroke-width="4"/>
+<circle cx="10.568" cy="7.166" r="2.3" fill="#FFE01A" stroke="#33264D" stroke-width="4"/>
+<circle cx="9.587" cy="10.184" r="2.3" fill="#FFE01A" stroke="#33264D" stroke-width="4"/>
+<circle cx="6.413" cy="10.184" r="2.3" fill="#FFE01A" stroke="#33264D" stroke-width="4"/>
+<circle cx="5.432" cy="7.166" r="2.3" fill="#FFE01A" stroke="#33264D" stroke-width="4"/>
+<circle cx="8" cy="8" r="3.6" fill="#FFE01A" stroke="#33264D" stroke-width="4"/>
+<circle cx="8" cy="5.3" r="2.3" fill="#FFE01A"/>
+<circle cx="10.568" cy="7.166" r="2.3" fill="#FFE01A"/>
+<circle cx="9.587" cy="10.184" r="2.3" fill="#FFE01A"/>
+<circle cx="6.413" cy="10.184" r="2.3" fill="#FFE01A"/>
+<circle cx="5.432" cy="7.166" r="2.3" fill="#FFE01A"/>
+<circle cx="8" cy="8" r="3.6" fill="#FFE01A"/>
+<circle cx="6.3" cy="4.9" r="1.0" fill="#FFFFFF" opacity="0.85"/>
+</svg>

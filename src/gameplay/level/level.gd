@@ -1,10 +1,11 @@
 class_name Level
 extends Node2D
 ## One playable level, built from a `LevelData`: the maze, the bot, the mess, the power-ups,
-## the dock, the pet, the battery and its HUD. Set `level_data` (and optionally `cell_size`)
+## the dock, the pet and the battery. Its `Hud` child shows the state (story-010). Set `level_data` (and optionally `cell_size`)
 ## before adding the scene to the tree. The level tracks cleaned %, best combo and battery
 ## bars, and ends exactly once: `level_won` when the last mess is picked up, `level_failed`
-## when the battery runs out. At the end the bot and the pet freeze. To retry, free the level
+## when the battery runs out or the pet catches the bot out (the second catch by default). At
+## the end the bot and the pet freeze. To retry, free the level
 ## and instance a fresh one (see `GameFlow`).
 ## Implements: design/game-brief.md MVP feature 5 + "Player goal & fail state"; story-005-levels-stars-scoring.
 
@@ -13,19 +14,21 @@ signal level_won(result: LevelResult)
 ## Emitted once when the battery runs out before all mess is cleared.
 signal level_failed(result: LevelResult)
 
-const WALL_COLOR: Color = Color(0.25, 0.3, 0.45)
-const FLOOR_COLOR: Color = Color(0.85, 0.85, 0.8)
-## Every other floor tile is tinted by this much so the kitchen tiles read as a checkerboard.
-const FLOOR_CHECKER_DARKEN: float = 0.06
-
 ## The level to build. Required.
 @export var level_data: LevelData
+## How the room looks: floor and wall colours, backdrop, sparkles (story-009). Required.
+@export var room_look: RoomLookConfig
 ## Battery tuning used when the level has none of its own (`LevelData.battery_config`).
 @export var battery_config: BatteryConfig
 ## Pixel size of one maze tile.
 @export var cell_size: int = 48
-## Gap between the top of the screen and the maze, in pixels. The maze is centred sideways.
-@export var maze_top_margin: int = 16
+## Gap between the top of the screen and the maze, in pixels: the HUD pill band sits above it
+## (moved down further by `Hud.get_safe_shift` on a notched phone). The maze is centred sideways.
+@export var maze_top_margin: int = 232
+
+## What the bot wears (story-006); set before adding the level to the tree. Null keeps the
+## default look.
+var look: VacuumLook
 
 ## The bot. Readable by capture helpers and autopilots.
 @onready var vacuum: Vacuum = $Vacuum
@@ -33,17 +36,33 @@ const FLOOR_CHECKER_DARKEN: float = 0.06
 @onready var _spawner: MessSpawner = $MessSpawner
 @onready var _powerups: PowerUpSpawner = $PowerUpSpawner
 @onready var _ring: PowerUpRing = $Vacuum/PowerUpRing
-@onready var _readout: Label = $Hud/Readout
 @onready var _dock: Dock = $Dock
 @onready var _pet: Pet = $Pet
-@onready var _battery_bars: BatteryBars = $Hud/BatteryBars
+## The HUD pills and pause menu. Display only; it reads this level, the level never calls it.
+@onready var hud: Hud = $Hud
 
 ## Battery state, readable by the HUD and capture helpers.
 var battery: Battery
 ## Highest combo count reached so far.
 var best_combo: int = 0
+## The mess spawner (its `mess_picked_up` and `room_cleared` signals); read-only, for listeners such as the audio router.
+var mess_spawner: MessSpawner:
+	get:
+		return _spawner
+## The active power-up effects (its `power_up_started` / `power_up_refreshed` signals); read-only.
+var power_up_effects: PowerUpEffects:
+	get:
+		return _powerups.effects
+## The charging dock (its `bot_docked` signal); read-only.
+var dock: Dock:
+	get:
+		return _dock
+
+## Backdrop kept below the bottom of the screen so taller (expanded) windows stay covered.
+const BACKDROP_EXTRA_BOTTOM: float = 600.0
 
 var _ended: bool = false
+var _room_view: RoomView
 ## Clock for the battery: accumulated `_process` delta (deterministic when recording).
 var _elapsed: float = 0.0
 var _active_battery_config: BatteryConfig
@@ -57,8 +76,10 @@ func _ready() -> void:
 		set_process(false)
 		return
 	var size: Vector2i = level_data.get_size()
-	position = Vector2((get_viewport_rect().size.x - float(size.x * cell_size)) * 0.5, float(maze_top_margin))
+	position = Vector2((get_viewport_rect().size.x - float(size.x * cell_size)) * 0.5, float(maze_top_margin) + hud.get_safe_shift())
 	vacuum.cell_size = cell_size
+	if look != null:
+		vacuum.look = look
 	vacuum.setup(level_data.find_cell(LevelData.START), level_data.is_wall)
 	_steering.heading_requested.connect(vacuum.request_heading)
 	_spawner.cell_size = cell_size
@@ -71,13 +92,19 @@ func _ready() -> void:
 	var mess_plan: Dictionary[Vector2i, MessType] = level_data.build_mess_plan()
 	for cell: Vector2i in mess_plan:
 		_spawner.spawn(mess_plan[cell], cell)
+	# Presentation only (story-009): it listens to the progress and win signals, gameplay never calls it.
+	_room_view = RoomView.new()
+	add_child(_room_view)
+	_room_view.setup(level_data, cell_size, room_look, mess_plan, get_viewport_rect().size.y + BACKDROP_EXTRA_BOTTOM)
+	_spawner.progress.tile_cleaned.connect(_room_view.mark_cleaned)
+	level_won.connect(func(_result: LevelResult) -> void: _room_view.show_cleared())
 	vacuum.cell_entered.connect(_on_cell_entered)
 	_spawner.mess_picked_up.connect(_on_mess_picked_up)
 	_spawner.room_cleared.connect(_finish.bind(true))
 	_active_battery_config = level_data.battery_config if level_data.battery_config != null else battery_config
 	battery = Battery.new(_active_battery_config)
 	battery.battery_empty.connect(_finish.bind(false))
-	_battery_bars.battery = battery
+	battery.caught_out.connect(_finish.bind(false))
 	_dock.setup(level_data.find_cell(LevelData.DOCK), cell_size, vacuum, battery)
 	_pet.cell_size = cell_size
 	_pet.rng_seed = level_data.pet_seed
@@ -94,17 +121,6 @@ func _process(delta: float) -> void:
 	var blink_dim: bool = battery.is_invulnerable() and not battery.is_empty() \
 			and floori(_elapsed / _active_battery_config.blink_interval_seconds) % 2 == 0
 	vacuum.modulate.a = _active_battery_config.blink_dim_alpha if blink_dim else 1.0
-	_readout.text = "Cleaned %d%% (%d/%d)\nCombo x%d   Best x%d\nScore %d%s\n3 stars: combo x%d + %d bars" % [
-		roundi(_spawner.progress.get_cleaned_fraction() * 100.0),
-		_spawner.progress.picked,
-		_spawner.progress.total,
-		_spawner.combo.count,
-		best_combo,
-		_spawner.progress.score,
-		_active_power_ups_text(),
-		level_data.combo_target,
-		level_data.battery_bars_target,
-	]
 
 
 ## True for a wall tile; tiles outside the maze count as walls.
@@ -126,9 +142,10 @@ func _finish(won: bool) -> void:
 	result.won = won
 	result.cleaned_fraction = _spawner.progress.get_cleaned_fraction()
 	result.best_combo = best_combo
+	result.score = _spawner.progress.score
 	result.bars_left = battery.get_bars()
+	result.caught_out = battery.is_caught_out()
 	result.stars = StarRating.compute(result.cleaned_fraction, result.best_combo, result.bars_left, won, level_data)
-	result.coins = result.stars * level_data.coins_per_star if won else 0
 	if won:
 		level_won.emit(result)
 	else:
@@ -147,21 +164,3 @@ func _on_cell_entered(cell: Vector2i) -> void:
 	if reach > 0:
 		_spawner.collect_beside(cell, vacuum.get_heading(), reach, is_wall)
 
-
-## One readout line listing each active power-up and its seconds left; empty when none is active.
-func _active_power_ups_text() -> String:
-	var parts: PackedStringArray = PackedStringArray()
-	for config: PowerUpConfig in _powerups.effects.get_active_configs():
-		var seconds_left: float = _powerups.effects.get_remaining_fraction(config.id) * config.duration_seconds
-		parts.append("%s %.1fs" % [config.display_name, seconds_left])
-	return "" if parts.is_empty() else "\n" + "  ".join(parts)
-
-
-func _draw() -> void:
-	var size: Vector2i = level_data.get_size()
-	for y: int in size.y:
-		for x: int in size.x:
-			var color: Color = WALL_COLOR
-			if not level_data.is_wall(Vector2i(x, y)):
-				color = FLOOR_COLOR.darkened(FLOOR_CHECKER_DARKEN) if (x + y) % 2 == 0 else FLOOR_COLOR
-			draw_rect(Rect2(x * cell_size, y * cell_size, cell_size, cell_size), color)

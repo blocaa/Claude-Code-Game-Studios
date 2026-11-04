@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoomLookConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/config/room_look_config.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+floor_color = Color(0.941176, 0.886275, 0.784314, 1)
+clean_color = Color(1, 1, 1, 1)
+clean_blend = 1.0
+wall_color = Color(0.701961, 0.647059, 0.584314, 1)
+background_color = Color(0.541176, 0.858824, 1, 1)

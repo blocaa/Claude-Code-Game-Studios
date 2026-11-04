@@ -1,0 +1,36 @@
+class_name SoundConfig
+extends Resource
+## Tunable values for the sound effects: which stream plays for each game event, how loud, how the
+## slurp's pitch climbs with the combo, and how often a wall bump may sound.
+## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set.
+
+## Event ids the `AudioRouter` plays; the keys of `streams` and `volumes_db`.
+const EVENT_POWER_ON: StringName = &"power_on"
+const EVENT_BUMP: StringName = &"bump"
+const EVENT_SLURP: StringName = &"slurp"
+const EVENT_POWER_UP: StringName = &"power_up"
+const EVENT_DOCK: StringName = &"dock"
+const EVENT_LEVEL_CLEAR: StringName = &"level_clear"
+
+## The sound played for each event id. An event without a stream is silent.
+@export var streams: Dictionary[StringName, AudioStream] = {}
+## Volume of each event in decibels (0 = as recorded). An event without an entry plays at 0 dB.
+@export var volumes_db: Dictionary[StringName, float] = {}
+
+@export_group("Slurp")
+## Pitch scale added to the slurp for each combo step above the first pickup.
+@export var slurp_pitch_step: float = 0.06
+## Most combo steps that raise the pitch; the slurp stops climbing after this many.
+@export var slurp_max_steps: int = 12
+
+@export_group("Playback")
+## Shortest time between two wall-bump sounds, in seconds.
+@export var bump_cooldown_seconds: float = 0.25
+## Sounds that can play at the same time; a new one cuts off the oldest when all are busy.
+@export var max_voices: int = 8
+
+
+## The slurp's pitch scale for the combo count after a pickup: `1 + step * min(count - 1, max_steps)`.
+## A count of 1 (or less) is the base pitch of 1.0.
+func get_slurp_pitch(combo_count: int) -> float:
+	return 1.0 + slurp_pitch_step * float(clampi(combo_count - 1, 0, slurp_max_steps))

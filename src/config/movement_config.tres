@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_cfg")
-move_speed_tiles_per_second = 4.0
+move_speed_tiles_per_second = 2.6
 bump_order = Array[int]([0, 1, 2])
 drag_threshold_pixels = 24.0

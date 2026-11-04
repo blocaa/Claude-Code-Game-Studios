@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="48"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EBEBEB"/></linearGradient><clipPath id="c"><circle cx="24" cy="24" r="20.5"/></clipPath></defs>
+<g clip-path="url(#c)">
+<polygon points="24,5.493 25.565,8.18 28.603,8.838 26.532,11.156 26.845,14.249 24,12.995 21.155,14.249 21.468,11.156 19.397,8.838 22.435,8.18" fill="url(#g)" stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="17.167,19.16 18.731,21.846 21.77,22.504 19.698,24.823 20.012,27.916 17.167,26.662 14.322,27.916 14.635,24.823 12.564,22.504 15.602,21.846" fill="url(#g)" stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="30.833,19.16 32.398,21.846 35.436,22.504 33.365,24.823 33.678,27.916 30.833,26.662 27.988,27.916 28.302,24.823 26.23,22.504 29.269,21.846" fill="url(#g)" stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="24,32.827 25.565,35.513 28.603,36.171 26.532,38.489 26.845,41.582 24,40.329 21.155,41.582 21.468,38.489 19.397,36.171 22.435,35.513" fill="url(#g)" stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round"/>
+
+</g>
+</svg>

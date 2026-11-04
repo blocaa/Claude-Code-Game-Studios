@@ -6,6 +6,10 @@ extends RefCounted
 
 ## Emitted each time the bot reaches the centre of a new tile (never for the start tile).
 signal cell_entered(entered_cell: Vector2i)
+## Emitted once each time a move is blocked by a wall at a tile centre: the bot drove into a wall
+## (and auto-bumped) or a requested heading pointed into one (and was ignored). Never repeats
+## while pressed against a wall: a bot with no way out stops and stays quiet.
+signal bumped
 
 ## Current tile (the tile whose centre the bot last passed).
 var cell: Vector2i
@@ -70,12 +74,18 @@ func advance(delta: float) -> void:
 
 
 func _steer_at_centre() -> void:
+	var blocked: bool = false
 	if _requested != Vector2i.ZERO:
-		if not _is_wall.call(cell + _requested):
+		if _is_wall.call(cell + _requested):
+			blocked = true
+		else:
 			heading = _requested
 		_requested = Vector2i.ZERO
 	if heading != Vector2i.ZERO and _is_wall.call(cell + heading):
 		_bump()
+		blocked = true
+	if blocked:
+		bumped.emit()
 
 
 func _bump() -> void:

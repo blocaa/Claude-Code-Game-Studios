@@ -5,21 +5,39 @@ extends Node2D
 
 ## Emitted when the bot reaches the centre of a new tile.
 signal cell_entered(entered_cell: Vector2i)
+## Emitted when a move is blocked by a wall (see `GridMover.bumped`).
+signal bumped
+
+## Radius of the bot's body as a share of a tile (the bumper reaches a little past it).
+const BODY_RADIUS_FRACTION: float = 0.38
 
 @export var config: MovementConfig
 ## Pixel size of one maze tile.
 @export var cell_size: int = 48
+## Parts catalog; its default look is worn until `look` is set.
+@export var catalog: PartsCatalog
 
 ## Multiplies the configured glide speed (1.0 = base). Driven by active power-ups.
 var speed_multiplier: float = 1.0
+## What the bot looks like (story-006). Defaults to the catalog's default look.
+var look: VacuumLook:
+	set(value):
+		look = value
+		queue_redraw()
+
+## Momentary squash, eyes and glow (story-011). Presentation only: `BotFeel` writes it and redraws.
+var pose: VacuumPose
 
 var _mover: GridMover
+## The last heading, so the bumper and sensor keep facing the way the bot drove.
+var _facing: Vector2i = Vector2i.UP
 
 
 ## Places the bot on `start_cell`. `is_wall` takes a Vector2i cell and returns bool.
 func setup(start_cell: Vector2i, is_wall: Callable) -> void:
 	_mover = GridMover.new(config, is_wall, start_cell)
 	_mover.cell_entered.connect(cell_entered.emit)
+	_mover.bumped.connect(bumped.emit)
 	_update_position()
 
 
@@ -44,12 +62,20 @@ func get_tile_position() -> Vector2:
 	return _mover.get_tile_position()
 
 
+func _ready() -> void:
+	if look == null:
+		look = VacuumLook.from_layers(catalog.default_look, catalog)
+
+
 func _physics_process(delta: float) -> void:
 	if _mover == null:
 		return
 	_mover.speed_multiplier = speed_multiplier
 	_mover.advance(delta)
 	_update_position()
+	if _mover.heading != Vector2i.ZERO and _mover.heading != _facing:
+		_facing = _mover.heading
+		queue_redraw()
 
 
 func _update_position() -> void:
@@ -57,4 +83,4 @@ func _update_position() -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, cell_size * 0.38, Color(0.95, 0.75, 0.1))
+	look.draw(self, Vector2.ZERO, cell_size * BODY_RADIUS_FRACTION, Vector2(_facing).angle() + PI / 2.0, pose)

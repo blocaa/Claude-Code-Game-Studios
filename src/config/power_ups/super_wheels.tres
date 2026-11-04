@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="PowerUpConfig" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="PowerUpConfig" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/config/power_up_config.gd" id="1_pu"]
+[ext_resource type="Texture2D" path="res://assets/art/powerup/powerup_wheels_violet.png" id="2_tex"]
 
 [resource]
 script = ExtResource("1_pu")
 id = &"super_wheels"
 display_name = "Super Wheels"
-color = Color(0.95, 0.15, 0.2, 1)
-sides = 4
-spiky = true
+color = Color(0.549, 0.302, 1, 1)
 radius_fraction = 0.34
 duration_seconds = 9.0
 speed_multiplier = 1.8
 pickup_reach = 0
+texture = ExtResource("2_tex")

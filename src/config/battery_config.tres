@@ -5,9 +5,10 @@
 [resource]
 script = ExtResource("1_bat")
 bar_count = 5
-drain_seconds_per_bar = 30.0
+drain_seconds_per_bar = 46.0
 recharge_seconds_per_bar = 0.05
-catch_cost_bars = 1
+catch_cost_bars = 0
+catches_to_fail = 2
 invulnerability_seconds = 2.0
 amber_at_bars = 3
 red_at_bars = 1

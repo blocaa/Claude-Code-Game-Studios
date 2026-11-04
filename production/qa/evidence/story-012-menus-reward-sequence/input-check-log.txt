@@ -1,0 +1,99 @@
+Story 012 input check, 2026-11-02
+Script: input-check-script.gd.txt (run windowed at 540x960 with -s; boots game_flow.tscn, Kitchen 1)
+Exit code: 0
+
+Output:
+A: buttons: [[&"play", [P: (60.0, 608.0), S: (132.0, 132.0)]], [&"retry", [P: (204.0, 608.0), S: (132.0, 132.0)]], [&"home", [P: (348.0, 608.0), S: (132.0, 132.0)]]]
+A: after skip tap: same level=true end visible=true
+A: after live retry tap: new level=true end visible=false
+B: release of old drag over Retry at 0.1 s: same level=true end visible=true
+B: after 1.1 s (no new press): same level=true end visible=true
+B: fresh tap on Retry: new level=true end visible=false
+
+Reading:
+- A. A tap on Next 0.15 s into the reward sequence skips to the final state and does not
+  advance: same level, card still open. After 0.6 s a tap on Retry works.
+- B. The mouse was held down when the level ended. Releasing that old drag over Retry
+  0.1 s later pressed nothing, and nothing fired by 1.1 s. A fresh tap on Retry worked.
+- The three result buttons are 132 x 132 px (target is at least 96 px).
+
+Pause menu re-check (story 010 script hud010.gd, same day): a clean tap still pauses, a drag
+that starts on Pause still steers right without pausing.
+
+Capture regression runs (same day): story_005 exit 0, 0 CHECK FAIL, 0 script errors;
+story_006 exit 0, 13 CHECK PASS, 0 CHECK FAIL; story_007 exit 0, 22 CHECK PASS, 0 CHECK FAIL.
+
+
+Input-safety fixes, 2026-11-03
+Changed: level_end.gd (a skip tap's whole touch is swallowed until its release; the live timer and
+a skip no longer re-arm buttons that are already live), hud.gd (Pause cannot open once the level is
+won or lost), game_flow.gd (pause-menu Home reaches show_level_select deferred).
+Script: input-fix-script.gd.txt (run windowed at 540x960 with -s; boots game_flow.tscn with an
+in-memory save, Kitchen 1)
+Exit code: 0, no engine errors
+
+Output:
+A: after skip tap: same level=true end visible=true
+A: after live retry tap: new level=true
+P ["touch", "mouse"]: same level=true end visible=true
+P ["touch", "mouse"]: fresh tap after: new level=true
+P ["mouse", "touch"]: same level=true end visible=true
+P ["mouse", "touch"]: fresh tap after: new level=true
+P touch-from-mouse on: same level=true end visible=true
+P touch-from-mouse on: fresh tap after: new level=true
+L: press held across live timer: new level=true
+B: release of old drag: same level=true end visible=true
+B: fresh tap on Retry: new level=true
+C: pause after level end: tree paused=false pause menu visible=false
+D: paused=true home found=true
+D: after Home: paused=false current_level=<null> level select visible=true old level freed=true
+
+Reading:
+- P. A skip tap sent as a touch and a mouse event, in both orders, and as a mouse click with
+  desktop touch emulation on, never advanced. A fresh tap afterwards worked each time.
+- L. Skip at 0.15 s, Retry pressed at 0.4 s and held past the 0.5 s live timer, released at
+  0.65 s: Retry fired. Before the fix the timer cleared that press.
+- C. Opening Pause after the level failed left the game running and the menu hidden.
+- D. Home from the pause menu unpaused, freed the level and showed the level select with no errors.
+- Not run: the new script was not run against the code before the fix, so it is not shown
+  to fail there.
+
+Re-runs after the fixes: story_005 exit 0, 0 CHECK FAIL; story_006 exit 0, 13 CHECK PASS,
+0 CHECK FAIL; story_007 exit 0, 22 CHECK PASS, 0 CHECK FAIL. story_005 and story_006 print
+"resources still in use at exit" when --quit-after stops the movie (an engine exit warning, not a
+script error). Pause check hud010.gd: a clean tap pauses, Resume unpauses, a drag from Pause steers
+right without pausing.
+
+
+Polish pass, 2026-11-03
+Changed: hud_theme.gd (new theme values for icon padding, badge size, release overshoot share,
+burst min shares and free delay, all at the old numbers; focus ring colour, width and gap plus
+make_focus_box; mid_drag_guard removed), ui_icons.gd (icon shadow from the theme), big_button.gd
+(constants from the theme, focus ring), menu_motion.gd (overshoot share from the theme),
+level_end.gd (burst numbers from the theme, mid_drag_guard branch removed, hidden first focus),
+part_cell.gd (style boxes built once, wobble restarts instead of stacking, theme colours, unused
+focus constants removed, inset focus ring drawn by the cell), layer_tab.gd (inset focus ring),
+garage.gd (integer-division warning, hidden first focus), level_select.gd (empty level list guard,
+hidden first focus).
+Script: polish-shots-script.gd.txt (windowed 540x960, in-memory save); compare with
+polish-imgdiff-script.gd.txt (pixels differing by more than 2/255 in any channel).
+Parse check: all nine scripts exit 0.
+
+Before vs before (two runs of the old code): 0 px differ on all six shots (the capture is repeatable).
+Before vs after, no key pressed: level select 0 px, Garage 0 px, win card final state 0 px.
+Before vs after, one Tab press: level select 5184 px in (17,309)-(522,462) (ring round Kitchen 2),
+Garage 1340 px in (124,340)-(208,431) (ring inside the second tab), win card 2240 px in
+(197,601)-(342,746) (ring round Retry). Nothing else on screen changed.
+Tap run: tap a tab, then tap a cell: the cell has focus but has_focus(true) = false, and no ring
+shows (polish-06-garage-after-taps-no-ring.png).
+
+Focus ring (polish-01 to polish-05): Toy Ink, 4 px, 3 px outside buttons and level cards. Inside
+the outline on Garage tabs (6 px apart, too close for an outside ring) and on part cells (the
+scroll area clips an outside ring); Cream on the worn cell, where ink would vanish into its dark
+ring. Screens open with grab_focus(true), so focus stays hidden until a key or gamepad press.
+
+Re-runs after the polish: input-fix-script.gd.txt exit 0, every line as in the fix run above;
+hud010.gd: clean tap pauses, Resume unpauses, a drag from Pause steers right without pausing;
+story_005 exit 0, 0 CHECK FAIL; story_006 exit 0, 13 CHECK PASS, 0 CHECK FAIL; story_007 exit 0,
+22 CHECK PASS, 0 CHECK FAIL; no script errors.
+Not checked: a real gamepad (the ring was driven by a Tab, Down and Left key press), and a phone.

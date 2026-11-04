@@ -1,0 +1,13 @@
+Owner change 2026-11-04: colour pass (bright palette, warm taupe walls, raised toy-block walls)
+Parse check (godot-parse-check.gd): ok for hud_theme.gd, layer_tab.gd, room_look_config.gd,
+  sound_toggle.gd, bot_preview.gd, room_view.gd.
+Art export (tools/export_art.gd): 53 exported, 0 failed; --import exit 0.
+Screenshots: colour-shots-script.gd.txt, 540x960 -> 01..05 png in this folder.
+Regressions:
+  story_006 autopilot: 13 PASS, 0 FAIL.
+  story_007 autopilot: 22 PASS, 0 FAIL, 0 script errors.
+  story_005 autopilot (2100 frames): Kitchen 1 won at frame 1390 with 3 stars; Kitchen 2 fail,
+    retry fresh start, fail again; back to level select. Same as before the colour pass.
+  Exit warning "1 resources still in use" (slurp.wav still playing when the capture quits) also
+    appears in the earlier story_006/007 logs: a capture-quit artefact, not from this change.
+Not checked: how the new look reads to a child (needs a playtest); colourblind simulation.

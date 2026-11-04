@@ -1,0 +1,32 @@
+extends SceneTree
+## Two-catch check: catch 1 costs no battery and leaves 1 paw; a catch inside the safe window
+## does not count; catch 2 ends the level with the "Caught by the cat!" card.
+const OUT: String = "C:/Users/Blal/AppData/Local/Temp/claude/90ebd0f2cd2ddab1/ab0d48e0-8d25-4729-9999-bf18e0c0d0ff/scratchpad/cat2/"
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var flow: Node = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	flow.set("save_path", "")
+	root.add_child(flow)
+	await create_timer(1.0).timeout
+	flow.call("start_level", load("res://assets/data/levels/kitchen_01.tres"))
+	await create_timer(1.0).timeout
+	var level: Level = flow.get("current_level")
+	var pet: Node = level.get_node("Pet")
+	print("speeds: bot=", load("res://src/config/movement_config.tres").move_speed_tiles_per_second, " cat=", pet.config.move_speed_tiles_per_second, " drain=", level.battery.config.drain_seconds_per_bar)
+	print("start: bars=", level.battery.get_bars(), " catches left=", level.battery.get_catches_left())
+	root.get_texture().get_image().save_png(OUT + "1-hud-two-paws.png")
+	pet.caught_bot.emit()
+	await create_timer(0.1).timeout
+	print("catch 1: bars=", level.battery.get_bars(), " catches left=", level.battery.get_catches_left(), " level still running=", flow.get("current_level") == level and not flow.level_end.visible)
+	await create_timer(0.3).timeout
+	pet.caught_bot.emit()
+	await create_timer(0.1).timeout
+	print("catch in safe window: catches left=", level.battery.get_catches_left(), " end visible=", flow.level_end.visible)
+	await create_timer(0.5).timeout
+	root.get_texture().get_image().save_png(OUT + "2-hud-one-paw.png")
+	await create_timer(2.0).timeout
+	pet.caught_bot.emit()
+	await create_timer(3.0).timeout
+	print("catch 2: catches left=", level.battery.get_catches_left(), " end visible=", flow.level_end.visible, " title=", flow.level_end.get("_title").text)
+	root.get_texture().get_image().save_png(OUT + "3-caught-card.png")
+	quit(0)

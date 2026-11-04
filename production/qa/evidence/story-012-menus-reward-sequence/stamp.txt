@@ -1,0 +1,17 @@
+Reviewed-Content-Hash: src/ui/common/menu_motion.gd 690f7cc21628daaf5a9e6657eb4199da0f5dcc7f
+Reviewed-Content-Hash: src/ui/common/glyph_icon.gd 66c3f626b23aab32a2b7d996e75da61fd9ec42ca
+Reviewed-Content-Hash: src/ui/common/big_button.gd 9cf4906100bd81fbf971066afae39a3c95ced802
+Reviewed-Content-Hash: src/ui/common/stars_display.gd 49480f09a2db27fe5962a16ff2ea5abce34439a3
+Reviewed-Content-Hash: src/ui/common/coin_counter.gd 9814201dcf9f15e14b96ab5d7a5e2f2c9fb269bb
+Reviewed-Content-Hash: src/ui/common/ui_icons.gd 57cd37735dfd8ae7912723d11b11e97c8063d9dc
+Reviewed-Content-Hash: src/ui/level_end/level_end.gd 0daf296d186ec2c340d843ab8032cc206dc85106
+Reviewed-Content-Hash: src/ui/level_select/level_select.gd bc2527348eab4fe12afdbfdc4be258acd3d5befa
+Reviewed-Content-Hash: src/ui/garage/garage.gd 55367651147f7b0546a1fb98500c09aea33dc466
+Reviewed-Content-Hash: src/ui/garage/layer_tab.gd 19cbc296cc9aac74d8086005c1dd8abdf0d9a94b
+Reviewed-Content-Hash: src/ui/garage/part_cell.gd 9c61db3068584d73ffd30f6fd559aad825ece6dd
+Reviewed-Content-Hash: src/ui/hud/pause_menu.gd b26b734f022af2de0f55ad3dd964fe4b64c395f2
+Reviewed-Content-Hash: src/ui/hud/hud.gd 38cf5f1b11efc0ce06b25e2bbc58e925006380c8
+Reviewed-Content-Hash: src/config/hud_theme.gd d67c7c106e3e708245cd3c534ea51103fb1c02b5
+Reviewed-Content-Hash: src/gameplay/level/game_flow.gd e94f4194e816fb0912c57acadf2c68308d4a313a
+Reviewed-Content-Hash: src/gameplay/level/level_result.gd 197f9fc28e5b16b072eeb86eb5884f21b942fa39
+Reviewed-Content-Hash: src/gameplay/level/level.gd 2cf99f3258e4b23f22899463ceadc1fe6bf0d3eb

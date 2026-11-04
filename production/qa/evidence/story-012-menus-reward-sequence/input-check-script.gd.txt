@@ -1,0 +1,105 @@
+extends SceneTree
+## Scratch check for story 012: tap-to-skip jumps to the final state and never advances;
+## buttons go live by 0.5 s; after a level ends mid-drag the release of that drag does not
+## press a button and only a fresh touch-down works.
+const OUT: String = "C:/Users/Blal/AppData/Local/Temp/claude/C--Users-Blal-Projects-SweepBots--claude-worktrees-robot-vacuum-maze-game-a09722/ab0d48e0-8d25-4729-9999-bf18e0c0d0ff/scratchpad/cap012b/"
+
+var _flow: Node
+
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	root.add_child(_flow)
+	await _frames(20)
+	var data: LevelData = load("res://assets/data/levels/kitchen_01.tres")
+
+	# A. Tap-to-skip, then a live button.
+	_flow.start_level(data)
+	await _frames(20)
+	_flow.current_level.call("_finish", true)
+	await _wait(0.15)
+	_save("01-sequence-mid")
+	var level_before: Node = _flow.current_level
+	var next_btn: Control = _button("play")
+	print("A: buttons: ", _button_list())
+	_click(next_btn.get_global_rect().get_center())
+	await _frames(3)
+	print("A: after skip tap: same level=", _flow.current_level == level_before, " end visible=", _flow.level_end.visible)
+	_save("02-after-skip-final-state")
+	await _wait(0.6)
+	_click(_button("retry").get_global_rect().get_center())
+	await _frames(10)
+	print("A: after live retry tap: new level=", _flow.current_level != level_before, " end visible=", _flow.level_end.visible)
+
+	# B. Level ends mid-drag; the old drag's release must not press a button.
+	await _frames(20)
+	var held_at: Vector2 = Vector2(270, 500)
+	_mouse(held_at, true)
+	await _frames(5)
+	var level_b: Node = _flow.current_level
+	level_b.call("_finish", true)
+	await _wait(0.1)
+	var retry_center: Vector2 = _button("retry").get_global_rect().get_center()
+	_motion(retry_center)
+	await _frames(2)
+	_mouse(retry_center, false)
+	await _frames(5)
+	print("B: release of old drag over Retry at 0.1 s: same level=", _flow.current_level == level_b, " end visible=", _flow.level_end.visible)
+	await _wait(1.0)
+	print("B: after 1.1 s (no new press): same level=", _flow.current_level == level_b, " end visible=", _flow.level_end.visible)
+	_save("03-end-card-after-guard")
+	_click(retry_center)
+	await _frames(10)
+	print("B: fresh tap on Retry: new level=", _flow.current_level != level_b, " end visible=", _flow.level_end.visible)
+	quit(0)
+
+
+func _button(kind: String) -> Control:
+	for b: Node in _flow.level_end.find_children("*", "BigButton", true, false):
+		if str(b.get("icon_kind")) == kind:
+			return b as Control
+	return null
+
+
+func _button_list() -> Array:
+	var out: Array = []
+	for b: Node in _flow.level_end.find_children("*", "BigButton", true, false):
+		out.append([b.get("icon_kind"), (b as Control).get_global_rect()])
+	return out
+
+
+func _click(pos: Vector2) -> void:
+	_mouse(pos, true)
+	_mouse(pos, false)
+
+
+func _mouse(pos: Vector2, pressed: bool) -> void:
+	var e: InputEventMouseButton = InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.position = pos
+	e.global_position = pos
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	Input.parse_input_event(e)
+
+
+func _motion(pos: Vector2) -> void:
+	var m: InputEventMouseMotion = InputEventMouseMotion.new()
+	m.position = pos
+	m.global_position = pos
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(m)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _save(name: String) -> void:
+	root.get_texture().get_image().save_png(OUT + name + ".png")

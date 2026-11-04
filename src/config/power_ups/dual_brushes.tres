@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="PowerUpConfig" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="PowerUpConfig" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/config/power_up_config.gd" id="1_pu"]
+[ext_resource type="Texture2D" path="res://assets/art/powerup/powerup_brushes_cyan.png" id="2_tex"]
 
 [resource]
 script = ExtResource("1_pu")
 id = &"dual_brushes"
 display_name = "Dual Brushes"
 color = Color(0.1, 0.85, 0.95, 1)
-sides = 8
-spiky = true
 radius_fraction = 0.34
 duration_seconds = 9.0
 speed_multiplier = 1.0
 pickup_reach = 1
+texture = ExtResource("2_tex")

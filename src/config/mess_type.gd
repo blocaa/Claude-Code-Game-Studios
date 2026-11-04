@@ -4,7 +4,7 @@ extends Resource
 ## its score value and its drawn size. One .tres instance per kind in src/config/mess_types/.
 ## Implements: design/game-brief.md MVP feature 2; story-002-mess-pickup-combo.
 
-## Silhouettes used to tell mess types apart independent of colour.
+## Silhouettes used to tell mess types apart independent of colour (baked into `texture`).
 enum Shape { CIRCLE, SQUARE, TRIANGLE, DIAMOND, STAR, HEXAGON }
 
 ## Stable identifier, e.g. &"pink_crumbs".
@@ -17,5 +17,7 @@ enum Shape { CIRCLE, SQUARE, TRIANGLE, DIAMOND, STAR, HEXAGON }
 @export var shape: Shape = Shape.CIRCLE
 ## Score awarded when the bot picks this type up.
 @export var points: int = 10
-## Drawn radius as a fraction of the tile size.
+## Drawn radius as a fraction of the tile size: the sprite is drawn in a square of twice this.
 @export_range(0.1, 0.5) var radius_fraction: float = 0.28
+## Sprite drawn for this type (exported from its SVG master by tools/export_art.gd; story-008).
+@export var texture: Texture2D

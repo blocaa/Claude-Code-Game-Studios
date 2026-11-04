@@ -1,0 +1,86 @@
+extends SceneTree
+## Polish-pass screenshots: level select, Garage, win card final state (in-memory save).
+## Usage: -s polish_shots.gd -- <out dir> [focus]
+## With "focus", also presses Tab on each screen and saves a "-key" shot.
+
+var _out: String
+var _focus: bool
+
+
+func _initialize() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	_out = args[0]
+	_focus = args.size() > 1 and args[1] == "focus"
+	DirAccess.make_dir_recursive_absolute(_out)
+	var flow: Node = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	flow.set("save_path", "")
+	root.add_child(flow)
+	if args.size() > 1 and args[1] == "tap":
+		# Taps only: the focus ring must never show.
+		await create_timer(1.0).timeout
+		flow.call("show_garage")
+		await create_timer(1.0).timeout
+		await _tap(Vector2(166, 386))  # second tab
+		_save("4-garage-tap-tab")
+		await _tap(Vector2(204, 500))  # second swatch cell (free, so it is worn)
+		_save("4-garage-tap-cell")
+		var cell: Control = null
+		for c: Node in flow.get("garage").find_children("*", "PartCell", true, false):
+			if (c as Control).has_focus():
+				cell = c as Control
+		print("tap: focused=", cell, " visible focus=", cell != null and cell.has_focus(true))
+		quit(0)
+		return
+	await create_timer(1.5).timeout
+	_save("1-level-select")
+	if _focus:
+		await _key(KEY_TAB)
+		_save("1-level-select-key")
+	flow.call("show_garage")
+	await create_timer(1.5).timeout
+	_save("2-garage")
+	if _focus:
+		await _key(KEY_TAB)
+		_save("2-garage-key")
+		await _key(KEY_DOWN)
+		_save("2-garage-key-cell")
+		await _key(KEY_LEFT)
+		_save("2-garage-key-selected")
+	flow.call("start_level", load("res://assets/data/levels/kitchen_01.tres"))
+	await create_timer(0.5).timeout
+	var level: Node = flow.get("current_level")
+	var plan: Dictionary = level.get("level_data").build_mess_plan()
+	for cell: Variant in plan:
+		level.get("mess_spawner").collect_at(cell as Vector2i)
+	await create_timer(3.5).timeout
+	_save("3-win-card")
+	if _focus:
+		await _key(KEY_TAB)
+		_save("3-win-card-key")
+	quit(0)
+
+
+func _key(code: Key) -> void:
+	for pressed: bool in [true, false]:
+		var e: InputEventKey = InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	await create_timer(0.4).timeout
+
+
+func _tap(pos: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var e: InputEventMouseButton = InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.position = pos
+		e.global_position = pos
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		Input.parse_input_event(e)
+	await create_timer(0.6).timeout
+
+
+func _save(name: String) -> void:
+	root.get_texture().get_image().save_png(_out.path_join(name + ".png"))

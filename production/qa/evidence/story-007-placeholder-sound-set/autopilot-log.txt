@@ -1,0 +1,104 @@
+FRAME 1 CHECK PASS: fresh profile: sound button ON
+FRAME 1 CHECK PASS: sound button is at least 96 px ((112.0, 112.0))
+FRAME 1 level_select sound button ON size=(112.0, 112.0) sound_on=true
+FRAME 92 CHECK PASS: tap: sound OFF (button, profile, bus)
+FRAME 92 CHECK PASS: tap OFF is written to the save file
+FRAME 92 tapped sound button -> OFF; saved sound_on=false
+FRAME 183 CHECK PASS: relaunch: sound still OFF
+FRAME 183 relaunched: button on=false bus muted=true
+FRAME 273 SOUND event=power_on pitch_scale=1.000 muted=true
+FRAME 275 SOUND event=slurp pitch_scale=1.000 muted=true
+FRAME 275 SOUND event=slurp pitch_scale=1.060 muted=true
+FRAME 275 SOUND event=bump pitch_scale=1.000 muted=true
+FRAME 275 CHECK PASS: muted: power_on, 2 slurps and a bump are all muted (4 sounds)
+FRAME 275 CHECK PASS: muted: no player is playing
+FRAME 322 CHECK PASS: tap: sound ON (button, profile, bus)
+FRAME 322 CHECK PASS: tap ON is written to the save file
+FRAME 322 tapped sound button -> ON; saved sound_on=true
+FRAME 368 CHECK PASS: relaunch: sound still ON
+FRAME 413 SOUND event=power_on pitch_scale=1.000 muted=false
+FRAME 415 CHECK PASS: level start plays power_on once
+FRAME 460 SOUND event=slurp pitch_scale=1.000 muted=false
+FRAME 460 CHECK PASS: a slurp is playing right after the first pickup
+FRAME 466 SOUND event=slurp pitch_scale=1.060 muted=false
+FRAME 472 SOUND event=slurp pitch_scale=1.120 muted=false
+FRAME 478 SOUND event=slurp pitch_scale=1.180 muted=false
+FRAME 484 SOUND event=slurp pitch_scale=1.240 muted=false
+FRAME 490 CHECK PASS: slurp pitch starts at 1.0 and strictly rises over 5 pickups: [1.0, 1.06, 1.12, 1.18, 1.24]
+FRAME 490 CHECK PASS: slurp pitch is capped at 12 steps
+FRAME 575 CHECK PASS: combo resets after its window
+FRAME 575 SOUND event=slurp pitch_scale=1.000 muted=false
+FRAME 575 CHECK PASS: slurp after the combo reset is back at the base pitch: [1.0]
+FRAME 636 SOUND event=slurp pitch_scale=1.060 muted=false
+FRAME 651 SOUND event=slurp pitch_scale=1.120 muted=false
+FRAME 666 SOUND event=slurp pitch_scale=1.180 muted=false
+FRAME 681 SOUND event=slurp pitch_scale=1.240 muted=false
+FRAME 696 SOUND event=slurp pitch_scale=1.300 muted=false
+FRAME 711 SOUND event=slurp pitch_scale=1.360 muted=false
+FRAME 726 SOUND event=slurp pitch_scale=1.420 muted=false
+FRAME 741 SOUND event=slurp pitch_scale=1.480 muted=false
+FRAME 741 SOUND event=bump pitch_scale=1.000 muted=false
+FRAME 741 CHECK PASS: driving into a wall plays bump
+FRAME 741 CHECK PASS: a second bump inside the cooldown is dropped
+FRAME 786 SOUND event=power_up pitch_scale=1.000 muted=false
+FRAME 786 CHECK PASS: power-up pickup plays power_up once
+FRAME 831 SOUND event=dock pitch_scale=1.000 muted=false
+FRAME 831 CHECK PASS: reaching the dock plays dock once
+FRAME 876 SOUND event=slurp pitch_scale=1.000 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.060 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.120 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.180 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.240 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.300 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.360 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.420 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.480 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.540 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.600 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.660 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=slurp pitch_scale=1.720 muted=false
+FRAME 876 SOUND event=level_clear pitch_scale=1.000 muted=false
+FRAME 876 CHECK PASS: winning plays level_clear once
+FRAME 876 CHECK PASS: the end-of-level overlay is open
+FRAME 966 CHECK PASS: save with sound_on missing: sound_on=true, rest of the save kept
+FRAME 966 CHECK PASS: save with sound_on text: sound_on=true, rest of the save kept
+FRAME 966 CHECK PASS: save with sound_on number: sound_on=true, rest of the save kept
+FRAME 966 CHECK PASS: save with sound_on null: sound_on=true, rest of the save kept
+FRAME 966 CHECK PASS: save with sound_on true: sound_on=true, rest of the save kept
+FRAME 966 CHECK PASS: save with sound_on false: sound_on=false, rest of the save kept
+FRAME 966 save compat: missing / text / number / null -> on, true -> on, false -> off; coins and stars kept
+FRAME 966 SUMMARY checks_failed=0 [] -> OK

@@ -27,3 +27,5 @@ clean_two_star_fraction = 1.0
 combo_target = 20
 battery_bars_target = 3
 coins_per_star = 15
+
+appliances = Array[Dictionary]([{"cell": Vector2i(2, 0), "kind": &"fridge"}, {"cell": Vector2i(5, 0), "kind": &"hob"}, {"cell": Vector2i(8, 0), "kind": &"sink"}, {"cell": Vector2i(0, 8), "kind": &"hob"}])

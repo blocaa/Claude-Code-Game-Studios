@@ -19,6 +19,7 @@ const PET: String = "P"
 const SUPER_WHEELS: String = "W"
 const DUAL_BRUSHES: String = "B"
 const SYMBOLS: String = "#.SDPWB"
+const APPLIANCE_KINDS: Array[StringName] = [&"hob", &"sink", &"fridge"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 ## Stable identifier, e.g. &"kitchen_01". Keys the best-stars store.
@@ -47,6 +48,11 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEF
 @export var pet_seed: int = 1
 ## Optional battery tuning for this level. Null uses the level scene's default battery.
 @export var battery_config: BatteryConfig
+
+@export_group("Room look")
+## Appliance walls: each entry is {"cell": Vector2i, "kind": StringName} with kind "hob", "sink"
+## or "fridge". The cell must be a wall. Only the look reads this (story-009); collision ignores it.
+@export var appliances: Array[Dictionary] = []
 
 @export_group("Stars and coins")
 ## Cleaned share (0..1) needed for 1 star.
@@ -78,6 +84,14 @@ func find_cell(symbol: String) -> Vector2i:
 		if x != -1:
 			return Vector2i(x, y)
 	return Vector2i(-1, -1)
+
+
+## The appliance kind on each appliance wall tile (see `appliances`).
+func get_appliance_cells() -> Dictionary[Vector2i, StringName]:
+	var cells: Dictionary[Vector2i, StringName] = {}
+	for entry: Dictionary in appliances:
+		cells[entry.get("cell", Vector2i(-1, -1))] = entry.get("kind", &"")
+	return cells
 
 
 ## Every pickup tile with the power-up that sits on it.
@@ -143,6 +157,12 @@ func validate() -> PackedStringArray:
 	for symbol: String in [START, DOCK, PET]:
 		if all_tiles.count(symbol) != 1:
 			problems.append("%s: layout needs exactly one '%s' but has %d." % [id, symbol, all_tiles.count(symbol)])
+	var appliance_cells: Dictionary[Vector2i, StringName] = get_appliance_cells()
+	for cell: Vector2i in appliance_cells:
+		if not is_wall(cell) or _symbol_at(cell) != WALL:
+			problems.append("%s: appliance at %s is not on a wall tile." % [id, cell])
+		if not APPLIANCE_KINDS.has(appliance_cells[cell]):
+			problems.append("%s: appliance at %s has unknown kind '%s'." % [id, cell, appliance_cells[cell]])
 	if all_tiles.contains(SUPER_WHEELS) and super_wheels == null:
 		problems.append("%s: layout has a 'W' tile but super_wheels is not set." % id)
 	if all_tiles.contains(DUAL_BRUSHES) and dual_brushes == null:

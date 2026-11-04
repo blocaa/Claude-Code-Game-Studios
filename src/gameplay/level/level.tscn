@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/gameplay/level/level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://src/gameplay/vacuum/vacuum.tscn" id="2_vac"]
@@ -10,12 +10,17 @@
 [ext_resource type="Script" path="res://src/ui/hud/power_up_ring.gd" id="8_ring"]
 [ext_resource type="Script" path="res://src/gameplay/dock/dock.gd" id="9_dock"]
 [ext_resource type="PackedScene" path="res://src/gameplay/hazards/pet.tscn" id="10_pet"]
-[ext_resource type="Script" path="res://src/ui/hud/battery_bars.gd" id="11_bars"]
+[ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="11_hud"]
 [ext_resource type="Resource" path="res://src/config/battery_config.tres" id="12_battery"]
+[ext_resource type="Resource" path="res://src/config/room_look_kitchen.tres" id="13_look"]
+[ext_resource type="Resource" path="res://src/config/hud_theme.tres" id="14_hud"]
+[ext_resource type="Script" path="res://src/vfx/bot_feel.gd" id="15_feel"]
+[ext_resource type="Resource" path="res://src/config/feel_config.tres" id="16_feel"]
 
 [node name="Level" type="Node2D"]
 script = ExtResource("1_level")
 battery_config = ExtResource("12_battery")
+room_look = ExtResource("13_look")
 
 [node name="MessSpawner" type="Node2D" parent="."]
 script = ExtResource("5_spawner")
@@ -38,22 +43,11 @@ script = ExtResource("8_ring")
 script = ExtResource("3_steer")
 config = ExtResource("4_cfg")
 
+[node name="BotFeel" type="Node2D" parent="."]
+script = ExtResource("15_feel")
+config = ExtResource("16_feel")
+hud_theme = ExtResource("14_hud")
+
 [node name="Hud" type="CanvasLayer" parent="."]
-
-[node name="Readout" type="Label" parent="Hud"]
-offset_left = 16.0
-offset_top = 652.0
-offset_right = 524.0
-offset_bottom = 856.0
-theme_override_font_sizes/font_size = 28
-mouse_filter = 2
-
-[node name="BatteryBars" type="Control" parent="Hud"]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 16.0
-offset_top = 872.0
-offset_right = 336.0
-offset_bottom = 936.0
-mouse_filter = 2
-script = ExtResource("11_bars")
+script = ExtResource("11_hud")
+look = ExtResource("14_hud")

@@ -1,0 +1,20 @@
+extends SceneTree
+const OUT: String = "C:/Users/Blal/AppData/Local/Temp/claude/C--Users-Blal-Projects-SweepBots--claude-worktrees-robot-vacuum-maze-game-a09722/ab0d48e0-8d25-4729-9999-bf18e0c0d0ff/scratchpad/cap012b/"
+func _initialize() -> void:
+	var flow: Node = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	root.add_child(flow)
+	for i: int in 20:
+		await process_frame
+	flow.start_level(load("res://assets/data/levels/kitchen_01.tres"))
+	for i: int in 20:
+		await process_frame
+	var level: Level = flow.current_level
+	var plan: Dictionary = level.level_data.build_mess_plan()
+	for cell: Variant in plan:
+		level.mess_spawner.collect_at(cell as Vector2i)
+	await create_timer(0.9).timeout
+	root.get_texture().get_image().save_png(OUT + "04-real-win-mid-sequence.png")
+	await create_timer(2.2).timeout
+	root.get_texture().get_image().save_png(OUT + "05-real-win-final-state.png")
+	print("end visible=", flow.level_end.visible)
+	quit(0)

@@ -8,17 +8,13 @@ extends Node2D
 ## It never looks at the bot, so it never chases; it does not block tiles, so the bot can
 ## always drive through it. A catch only costs a bar (once per invulnerability window),
 ## so the pet can never trap the bot permanently.
-## Implements: design/game-brief.md MVP feature 3; story-004-battery-dock-pet.
+## Drawn as the cat sprite from `config.texture` (matte lilac, ears and tail; art bible section 3).
+## Implements: design/game-brief.md MVP feature 3; story-004-battery-dock-pet; story-008-art-pipeline-toy-sprites.
 
 ## Emitted every physics frame the pet and the bot are closer than `config.catch_distance_tiles`.
 signal caught_bot
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
-## Outline width as a fraction of the tile size (wide: lines draw without a feather).
-const OUTLINE_FRACTION: float = 0.06
-const OUTLINE_COLOR: Color = Color(0.15, 0.1, 0.2)
-const EYE_COLOR: Color = Color(1.0, 1.0, 0.85)
-const HEAD_ARC_POINTS: int = 32
 
 @export var config: PetConfig
 ## Wander seed. The same seed and maze give the same walk.
@@ -86,26 +82,5 @@ func _update_position() -> void:
 
 
 func _draw() -> void:
-	var r: float = float(cell_size) * config.radius_fraction
-	var outline: float = float(cell_size) * OUTLINE_FRACTION
-	for side: float in [-1.0, 1.0]:
-		var ear: PackedVector2Array = [
-			Vector2(side * 0.95, -0.15) * r, Vector2(side * 0.8, -1.3) * r, Vector2(side * 0.1, -0.8) * r,
-		]
-		var ear_outline: PackedVector2Array = [
-			Vector2(side * 1.12, -0.05) * r, Vector2(side * 0.85, -1.55) * r, Vector2(side * -0.05, -0.85) * r,
-		]
-		draw_colored_polygon(ear_outline, OUTLINE_COLOR)
-		draw_colored_polygon(ear, config.body_color)
-		var inner: PackedVector2Array = [
-			Vector2(side * 0.8, -0.35) * r, Vector2(side * 0.75, -1.0) * r, Vector2(side * 0.35, -0.7) * r,
-		]
-		draw_colored_polygon(inner, config.accent_color)
-	draw_circle(Vector2.ZERO, r + outline, OUTLINE_COLOR)
-	draw_circle(Vector2.ZERO, r, config.body_color)
-	for side: float in [-1.0, 1.0]:
-		draw_circle(Vector2(side * 0.38, -0.15) * r, r * 0.2, EYE_COLOR)
-		draw_circle(Vector2(side * 0.38, -0.12) * r, r * 0.09, OUTLINE_COLOR)
-		for tilt: float in [-0.12, 0.12]:
-			draw_line(Vector2(side * 0.3, 0.3) * r, Vector2(side * 1.25, 0.3 + tilt * 2.0) * r, OUTLINE_COLOR, outline)
-	draw_circle(Vector2(0.0, 0.22) * r, r * 0.12, config.accent_color)
+	var half: float = float(cell_size) * config.radius_fraction
+	draw_texture_rect(config.texture, Rect2(-half, -half, half * 2.0, half * 2.0), false)

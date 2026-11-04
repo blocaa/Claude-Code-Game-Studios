@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/gameplay/level/game_flow.gd" id="1_flow"]
 [ext_resource type="PackedScene" path="res://src/gameplay/level/level.tscn" id="2_level"]
@@ -8,11 +8,16 @@
 [ext_resource type="Resource" path="res://assets/data/levels/kitchen_03.tres" id="6_k3"]
 [ext_resource type="Script" path="res://src/ui/level_select/level_select.gd" id="7_select"]
 [ext_resource type="Script" path="res://src/ui/level_end/level_end.gd" id="8_end"]
+[ext_resource type="Resource" path="res://src/config/parts_catalog.tres" id="9_cat"]
+[ext_resource type="PackedScene" path="res://src/ui/garage/garage.tscn" id="10_garage"]
+[ext_resource type="Script" path="res://src/audio/audio_router.gd" id="11_router"]
+[ext_resource type="Resource" path="res://src/config/sound_config.tres" id="12_sound"]
 
 [node name="GameFlow" type="Node"]
 script = ExtResource("1_flow")
 levels = Array[ExtResource("3_ld")]([ExtResource("4_k1"), ExtResource("5_k2"), ExtResource("6_k3")])
 level_scene = ExtResource("2_level")
+catalog = ExtResource("9_cat")
 
 [node name="UiLayer" type="CanvasLayer" parent="."]
 layer = 10
@@ -26,6 +31,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("7_select")
 
+[node name="Garage" parent="UiLayer" instance=ExtResource("10_garage")]
+visible = false
+
 [node name="LevelEnd" type="Control" parent="UiLayer"]
 visible = false
 layout_mode = 3
@@ -35,3 +43,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("8_end")
+
+[node name="AudioRouter" type="Node" parent="."]
+script = ExtResource("11_router")
+config = ExtResource("12_sound")
