@@ -1,0 +1,24 @@
+extends SceneTree
+## Each colour tab scrolled to the bottom, so the new row of colours shows in full.
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/owner-change-2026-11-05-more-colours/"
+func _initialize() -> void:
+	var flow: Node = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	flow.set("save_path", "")
+	root.add_child(flow)
+	await create_timer(0.5).timeout
+	(flow.get("save_service") as SaveService).add_coins(30)
+	flow.call("show_garage")
+	var garage: Garage = flow.get("garage")
+	var scroll: ScrollContainer = garage.find_children("*", "ScrollContainer", true, false)[0]
+	var n: int = 6
+	for layer: StringName in [&"body", &"bumper", &"sensor", &"decal", &"pattern"]:
+		garage.show_layer(layer)
+		await create_timer(1.0).timeout
+		scroll.scroll_vertical = 10000
+		await create_timer(0.3).timeout
+		await process_frame
+		var name: String = "%02d-%s-tab-scrolled.png" % [n, layer]
+		root.get_texture().get_image().save_png(OUT + name)
+		print("saved ", name)
+		n += 1
+	quit(0)

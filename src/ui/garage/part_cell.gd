@@ -1,24 +1,28 @@
 class_name PartCell
 extends Button
-## One big Garage choice: a colour swatch (the colour itself) or a body pattern (a small bot
-## wearing it). Locked items show a drawn lock and a chip with a coin and the price; the one being
-## worn has a thick ring AND a check badge, so it never relies on colour alone. A refused purchase
+## One big Garage choice: a close-up of the bot already wearing it (zoomed in on the part it
+## changes, on the Kitchen Sand floor), so a child sees the result before tapping. Locked items
+## show a light veil, a lock badge and a chip with a coin and the price, and the part stays visible
+## under them; the one being worn has a thick ring AND a check badge, so it never relies on colour alone. A refused purchase
 ## wobbles the cell and flashes the price chip red. Keyboard and gamepad focus shows the theme's
 ## focus ring inside the outline. Display only: it reports taps through `pressed`.
-## Implements: design/game-brief.md MVP feature 6; story-006-garage-save; story-012-menus-reward-sequence.
+## Implements: design/game-brief.md MVP feature 6; story-006-garage-save; story-012-menus-reward-sequence;
+## owner change 2026-11-05 (Garage clarity).
 
-const MIN_SIZE: Vector2 = Vector2(96.0, 108.0)
+const MIN_SIZE: Vector2 = Vector2(96.0, 124.0)
 const CORNER_RADIUS: int = 24
 const BORDER_WIDTH: int = 3
 const HOVER_LIGHTEN: float = 0.1
 const PRESSED_DARKEN: float = 0.12
 const INSET: float = 12.0
-const SWATCH_RADIUS: int = 18
-const SWATCH_BORDER: int = 5
-const SWATCH_BORDER_DARKEN: float = 0.45
-const LOCKED_VEIL: Color = Color(1.0, 1.0, 1.0, 0.55)
-const LOCK_SIZE: float = 40.0
-const LOCK_LIFT: float = 14.0
+## The close-up's backdrop: the Kitchen Sand floor (art bible section 4).
+const PICTURE_COLOR: Color = Color("F0E2C8")
+## Share of the close-up's smaller side the whole bot fills before the part zoom.
+const PICTURE_FILL: float = 0.9
+const LOCKED_VEIL: Color = Color(1.0, 1.0, 1.0, 0.22)
+## The lock badge in the top-right corner (where the worn item's check badge sits).
+const LOCK_SIZE: float = 30.0
+const LOCK_BADGE_RADIUS: float = 20.0
 const CHIP_HEIGHT: float = 36.0
 const CHIP_MARGIN: float = 6.0
 const CHIP_RADIUS: int = 14
@@ -46,15 +50,15 @@ var option: PartOption
 var owned: bool = true
 ## True while the bot wears it.
 var selected: bool = false
-## Pattern cells only: the mini bot to draw (the current look with this pattern).
+## The mini bot to draw: the current look wearing this choice.
 var bot_look: VacuumLook
 
 var _look: HudTheme
+var _picture: Control
 var _art: Control
 var _denied: bool = false
 var _wobble: Tween
 # Built once; `_paint` runs on every redraw.
-var _swatch_box: StyleBoxFlat
 var _veil_box: StyleBoxFlat
 var _ring_box: StyleBoxFlat
 var _chip_box: StyleBoxFlat
@@ -77,6 +81,17 @@ func _init(p_layer: StringName = &"", p_option: PartOption = null) -> void:
 	# ring, and the worn-item ring would cover an inset style box.
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_build_paint_boxes()
+	# The close-up is clipped to its own box so the zoomed bot never spills over the cell's border.
+	_picture = Control.new()
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture.clip_contents = true
+	_picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_picture.offset_left = INSET
+	_picture.offset_top = INSET
+	_picture.offset_right = -INSET
+	_picture.offset_bottom = -INSET
+	_picture.draw.connect(_paint_picture)
+	add_child(_picture)
 	_art = Control.new()
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -86,11 +101,12 @@ func _init(p_layer: StringName = &"", p_option: PartOption = null) -> void:
 	focus_exited.connect(_art.queue_redraw)
 
 
-## Updates what the cell shows. `p_bot_look` is only used by pattern cells.
+## Updates what the cell shows; `p_bot_look` is the current look wearing this choice.
 func set_state(p_owned: bool, p_selected: bool, p_bot_look: VacuumLook = null) -> void:
 	owned = p_owned
 	selected = p_selected
 	bot_look = p_bot_look
+	_picture.queue_redraw()
 	_art.queue_redraw()
 
 
@@ -129,15 +145,8 @@ func _box(fill: Color) -> StyleBoxFlat:
 
 
 func _build_paint_boxes() -> void:
-	_swatch_box = StyleBoxFlat.new()
-	if option != null:
-		_swatch_box.bg_color = option.color
-		_swatch_box.border_color = option.color.darkened(SWATCH_BORDER_DARKEN)
-	_swatch_box.set_border_width_all(SWATCH_BORDER)
-	_swatch_box.set_corner_radius_all(SWATCH_RADIUS)
 	_veil_box = StyleBoxFlat.new()
 	_veil_box.bg_color = LOCKED_VEIL
-	_veil_box.set_corner_radius_all(SWATCH_RADIUS)
 	_ring_box = StyleBoxFlat.new()
 	_ring_box.draw_center = false
 	_ring_box.border_color = RING_COLOR
@@ -159,17 +168,26 @@ func _chip(fill: Color) -> StyleBoxFlat:
 	return box
 
 
+func _paint_picture() -> void:
+	var area: Rect2 = Rect2(Vector2.ZERO, _picture.size)
+	_picture.draw_rect(area, PICTURE_COLOR)
+	if bot_look == null:
+		return
+	# A locked choice raises its part above the price chip, at the same size as an owned one.
+	var lift: float = 0.0 if owned else (CHIP_HEIGHT + CHIP_MARGIN) * 0.5
+	bot_look.draw_focused(_picture, area, layer, PICTURE_FILL, lift)
+	if not owned:
+		_picture.draw_style_box(_veil_box, area)
+
+
 func _paint() -> void:
 	var frame: Rect2 = Rect2(Vector2.ZERO, _art.size)
 	var inner: Rect2 = frame.grow(-INSET)
-	if layer == PartsCatalog.LAYER_PATTERN:
-		if bot_look != null:
-			bot_look.draw(_art, inner.get_center(), minf(inner.size.x, inner.size.y) * 0.5 / VacuumLook.EXTENT)
-	else:
-		_art.draw_style_box(_swatch_box, inner)
 	if not owned:
-		_art.draw_style_box(_veil_box, inner)
-		UiIcons.draw_icon(_art, &"padlock", inner.get_center() - Vector2(0.0, LOCK_LIFT), LOCK_SIZE, _look.toy_ink)
+		var lock_center: Vector2 = Vector2(frame.end.x - LOCK_BADGE_RADIUS - 4.0, frame.position.y + LOCK_BADGE_RADIUS + 4.0)
+		_art.draw_circle(lock_center, LOCK_BADGE_RADIUS + BADGE_RIM, _look.toy_ink)
+		_art.draw_circle(lock_center, LOCK_BADGE_RADIUS, _look.cream)
+		UiIcons.draw_icon(_art, &"padlock", lock_center, LOCK_SIZE, _look.toy_ink)
 		_paint_price_chip(inner)
 	if selected:
 		_art.draw_style_box(_ring_box, frame.grow(-2.0))

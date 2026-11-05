@@ -18,8 +18,8 @@ extends RefCounted
 ## layers are square images whose half-width is this many radii.
 const EXTENT: float = 1.25
 ## Neutral colours of the parts that are not the focus of a tab icon.
-const ICON_BODY_COLOR: Color = Color(0.9, 0.9, 0.93)
-const ICON_PART_COLOR: Color = Color(0.68, 0.7, 0.76)
+const ICON_BODY_COLOR: Color = Color(0.96, 0.96, 0.97)
+const ICON_PART_COLOR: Color = Color(0.85, 0.86, 0.89)
 
 # Tinted white masks.
 const BODY_MASK: Texture2D = preload("res://assets/art/bot/bot_body_round_mask.png")
@@ -41,6 +41,29 @@ const PATTERN_MASKS: Dictionary[Vector2i, Texture2D] = {
 	Vector2i(PartOption.PatternKind.STARS, 3): preload("res://assets/art/bot/bot_pattern_stars_mask.png"),
 	Vector2i(PartOption.PatternKind.CHECKER, 4): preload("res://assets/art/bot/bot_pattern_checker_mask.png"),
 }
+
+## Each part's centre on the bot (x, y in body radii, y down; from the 48-unit SVG masters, where
+## one body radius is 19.2 units) and the Garage zoom (z) that makes it fill a small picture.
+## The pattern and its tone cover the whole body.
+const PART_FOCUS: Dictionary[StringName, Vector3] = {
+	&"body": Vector3(0.0, 0.0, 1.0),
+	&"bumper": Vector3(0.0, -0.73, 1.45),
+	&"sensor": Vector3(0.0, 0.0, 1.9),
+	&"decal": Vector3(0.0, 0.76, 3.0),
+	&"pattern": Vector3(0.0, 0.0, 1.0),
+	&"tone": Vector3(0.0, 0.0, 1.0),
+}
+## Each part's size from its centre, in body radii (the Garage glow ring).
+const PART_REACH: Dictionary[StringName, float] = {
+	&"body": 1.12,
+	&"bumper": 0.62,
+	&"sensor": 0.52,
+	&"decal": 0.34,
+	&"pattern": 1.12,
+	&"tone": 1.12,
+}
+## The pattern (kind, count) a tone choice is shown on when the bot wears a plain body.
+const FALLBACK_PATTERN: Vector2i = Vector2i(PartOption.PatternKind.DOTS, 4)
 
 var body_color: Color = Color.WHITE
 var bumper_color: Color = Color.WHITE
@@ -87,8 +110,56 @@ func with_pattern(kind: PartOption.PatternKind, count: int) -> VacuumLook:
 	return other
 
 
+## A copy with the part of `layer` (body, bumper, sensor, decal or tone) painted `color`: a Garage
+## choice shows the bot already wearing it. A tone on a plain body would not show, so the tone
+## choices fall back to `FALLBACK_PATTERN` there.
+func with_part(layer: StringName, color: Color) -> VacuumLook:
+	var other: VacuumLook = copy()
+	match layer:
+		PartsCatalog.LAYER_BODY:
+			other.body_color = color
+		PartsCatalog.LAYER_BUMPER:
+			other.bumper_color = color
+		PartsCatalog.LAYER_SENSOR:
+			other.sensor_color = color
+		PartsCatalog.LAYER_DECAL:
+			other.decal_color = color
+		PartsCatalog.LAYER_TONE:
+			other.tone_color = color
+			if other.pattern_kind == PartOption.PatternKind.NONE:
+				other.pattern_kind = FALLBACK_PATTERN.x as PartOption.PatternKind
+				other.pattern_count = FALLBACK_PATTERN.y
+	return other
+
+
+## Where the part of `layer` sits on the bot, in body radii from the centre (y grows downwards).
+static func part_center(layer: StringName) -> Vector2:
+	var focus: Vector3 = PART_FOCUS.get(layer, Vector3(0.0, 0.0, 1.0))
+	return Vector2(focus.x, focus.y)
+
+
+## How far a small Garage picture zooms in so the part of `layer` fills it (1 = the whole bot).
+static func part_zoom(layer: StringName) -> float:
+	var focus: Vector3 = PART_FOCUS.get(layer, Vector3(0.0, 0.0, 1.0))
+	return focus.z
+
+
+## How big the part of `layer` is, in body radii from its centre (the Garage glow ring's size).
+static func part_reach(layer: StringName) -> float:
+	return PART_REACH.get(layer, 1.0)
+
+
+## Draws the bot zoomed in on the part of `layer`, so that part sits in the middle of `rect`,
+## raised by `lift` pixels. At zoom 1 the whole bot fills `fill` of the rect's smaller side. The
+## caller clips to `rect`.
+func draw_focused(canvas: CanvasItem, rect: Rect2, layer: StringName, fill: float, lift: float = 0.0) -> void:
+	var radius: float = minf(rect.size.x, rect.size.y) * 0.5 * fill / EXTENT * part_zoom(layer)
+	draw(canvas, rect.get_center() - Vector2(0.0, lift) - part_center(layer) * radius, radius)
+
+
 ## A copy for a tab icon: the part of `layer` keeps its real colour, the rest turns neutral grey.
-## The pattern icon keeps the body colour too, so the pattern shows.
+## The pattern icon keeps the body colour too, and shows `FALLBACK_PATTERN` on a plain body, so a
+## pattern always shows and the Pattern tab never looks like the Body tab.
 func make_icon(layer: StringName) -> VacuumLook:
 	var icon: VacuumLook = VacuumLook.new()
 	icon.body_color = ICON_BODY_COLOR
@@ -110,6 +181,9 @@ func make_icon(layer: StringName) -> VacuumLook:
 			icon.tone_color = tone_color
 			icon.pattern_kind = pattern_kind
 			icon.pattern_count = pattern_count
+			if pattern_kind == PartOption.PatternKind.NONE:
+				icon.pattern_kind = FALLBACK_PATTERN.x as PartOption.PatternKind
+				icon.pattern_count = FALLBACK_PATTERN.y
 	return icon
 
 

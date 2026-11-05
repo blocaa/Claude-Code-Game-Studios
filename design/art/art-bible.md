@@ -257,6 +257,12 @@ face the way it moves.
 - No body swatch may sit within 10% value of any room floor, or close to cat
   lilac #8C7FA0. *To check:* the current body swatches in
   `src/config/parts_catalog.tres` against this rule.
+- *Owner change, 2026-11-05 (more colours):* 4 bought colours per part, one
+  more row of four on each Garage tab (12 per part). Body: Teal #1FB5AD, Lime
+  #8BD13A, Coral #FF6F61, Berry #C2187A. Bumper: Orange, Purple, Teal, Lime.
+  Eyes: Blue, Green, Teal, Coral. Bolt: Gold, Orange, Teal, Lime. Pattern
+  colour: Orange, Teal, Lime, Coral. 10–35 coins. No lilac or sand-light
+  body colours were added.
 
 **Telling things apart** (shape and motion, never colour alone)
 - Bot: biggest and glossiest, eyes point forward, glides tile to tile.
@@ -382,6 +388,11 @@ face the way it moves.
 - Allowed text: digits (prices, %, combo) always next to an icon; an optional
   small label under a results button; decorative titles ("Clean!") that only
   repeat what the stars show. Words only on parent-facing screens (settings).
+- *Owner change, 2026-11-05 (Garage clarity):* each Garage tab also carries
+  one short word (Body, Bumper, Eyes, Bolt, Pattern) under a close-up of its
+  part. The picture still carries the meaning; the word helps early readers
+  and parents. Every Garage choice is a close-up of the bot already wearing
+  it, and the big bot rings and points at the part being changed.
 
 **Animation feel**
 - Press: squash to 0.92 in 60 ms (ease-out), release with a 1.04 overshoot back

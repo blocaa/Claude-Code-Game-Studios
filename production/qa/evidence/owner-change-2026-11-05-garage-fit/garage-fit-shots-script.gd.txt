@@ -1,0 +1,27 @@
+extends SceneTree
+## Garage clarity screenshots: every tab, a new player's profile with 30 coins (some choices locked,
+## one bought), so the tabs, the ring and arrow, locked and worn choices all show.
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/owner-change-2026-11-05-garage-fit/"
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png(OUT + name)
+	print("saved ", name)
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	var flow: Node = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate()
+	flow.set("save_path", "")
+	root.add_child(flow)
+	await create_timer(0.5).timeout
+	var service: SaveService = flow.get("save_service")
+	service.add_coins(30)
+	flow.call("show_garage")
+	var garage: Garage = flow.get("garage")
+	await create_timer(1.2).timeout
+	await _shot("01-body-tab.png")
+	var tabs: Array = [[&"bumper", "02-bumper-tab.png"], [&"sensor", "03-eyes-tab.png"], [&"decal", "04-bolt-tab.png"], [&"pattern", "05-pattern-tab.png"]]
+	for entry: Array in tabs:
+		garage.show_layer(entry[0])
+		await create_timer(1.2).timeout
+		await _shot(entry[1])
+	quit(0)

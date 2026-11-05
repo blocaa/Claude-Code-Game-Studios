@@ -3,8 +3,10 @@ extends Control
 ## The Garage: a big preview of the bot, a tab per layer (body, bumper, sensor, decal, pattern)
 ## and a grid of large choices below. Tapping an owned choice puts it on the bot at once; tapping a
 ## locked one buys it if the coins cover it (then wears it), else the cell wobbles and the coins stay
-## as they are. Colours come only from the `PartsCatalog`. No reading is needed: swatches are the
-## colour itself, tabs and the Back button are drawn icons, prices are a number beside a drawn coin.
+## as they are. Colours come only from the `PartsCatalog`. No reading is needed, though words help:
+## each tab is a close-up of its part with the part's name under it, the big bot rings and points at
+## the part the open tab changes, every choice is a close-up of the bot already wearing it, and
+## prices are a number beside a drawn coin (owner change 2026-11-05, Garage clarity).
 ## All state lives in the `SaveService` given to `open`; every purchase or choice is saved there.
 ## Implements: design/game-brief.md MVP feature 6; story-006-garage-save.
 
@@ -22,7 +24,8 @@ const TAB_SEPARATION: int = 6
 const ROW_SEPARATION: int = 12
 const GRID_COLUMNS: int = 4
 const GRID_SEPARATION: int = 12
-const PREVIEW_HEIGHT: float = 230.0
+## Tall enough for a big bot, short enough that three rows of four choices fit without scrolling.
+const PREVIEW_HEIGHT: float = 164.0
 const SECTION_GAP: int = 16
 ## The tabs, left to right; each lists the layers it shows (a tab is named by its first layer).
 const TABS: Array = [
@@ -70,6 +73,7 @@ func _ready() -> void:
 	rows.add_child(_counter)
 	_preview = BotPreview.new()
 	_preview.show_stage = true
+	_preview.reduce_motion = reduce_motion
 	_preview.custom_minimum_size = Vector2(0.0, PREVIEW_HEIGHT)
 	rows.add_child(_preview)
 	var tab_row: HBoxContainer = HBoxContainer.new()
@@ -167,12 +171,15 @@ func _refresh() -> void:
 	var current: VacuumLook = VacuumLook.from_layers(profile.look, catalog)
 	_counter.amount = profile.coins
 	_preview.look = current
+	_preview.highlight_layer = _layer
 	for tab_layer: StringName in _tabs:
 		_tabs[tab_layer].icon_look = current.make_icon(tab_layer)
 		_tabs[tab_layer].selected = tab_layer == _layer
 	for cell: PartCell in _cells.values():
-		var bot: VacuumLook = null
+		var bot: VacuumLook
 		if cell.layer == PartsCatalog.LAYER_PATTERN:
 			bot = current.with_pattern(cell.option.pattern_kind, cell.option.pattern_count)
+		else:
+			bot = current.with_part(cell.layer, cell.option.color)
 		cell.set_state(profile.owns(cell.option.id, cell.option.price),
 				profile.look[cell.layer] == cell.option.id, bot)

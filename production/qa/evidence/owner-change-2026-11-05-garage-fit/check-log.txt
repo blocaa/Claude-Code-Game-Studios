@@ -1,0 +1,8 @@
+Owner change 2026-11-05: make the Garage fit ("Yes, make it fit")
+Change: src/ui/garage/garage.gd PREVIEW_HEIGHT 230 -> 164, so the three rows of four colours
+  (12 per part since the more-colours change) fit without scrolling at 540x960.
+Parse check garage.gd: exit 0.
+Screenshots 01-05: Body, Bumper, Eyes and Bolt show all 3 rows with prices; the Pattern tab
+  (6 patterns + 12 pattern colours) still scrolls, and the next group peeks in at the bottom.
+Regression story_006 (Garage + save): 13 PASS / 0 FAIL.
+Note: these PNGs were first written into the garage-clarity folder by mistake, then moved here.

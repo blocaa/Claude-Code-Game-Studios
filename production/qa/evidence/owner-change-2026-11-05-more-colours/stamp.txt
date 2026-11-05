@@ -1,0 +1,2 @@
+Reviewed-Content-Hash: src/config/parts_catalog.tres e98bc823ec5c702b3cfabdccf7f5fd416d57621e
+Reviewed-Content-Hash: design/art/art-bible.md 257c92926c92245a6077e6eee90df2125d38880b

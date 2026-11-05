@@ -1,0 +1,13 @@
+Owner change 2026-11-05: more colours ("add some more colors it looks good")
+Owner approved: 4 new bought colours per part (20 in all), 10-35 coins.
+  body: teal 15, lime 15, coral 25, berry 35
+  bumper: orange 10, purple 10, teal 15, lime 20
+  sensor (Eyes): blue 10, green 10, teal 15, coral 20
+  decal (Bolt): gold 10, orange 10, teal 15, lime 15
+  tone (pattern colour): orange 10, teal 15, lime 15, coral 20
+File: src/config/parts_catalog.tres (20 sub-resources added, load_steps 49 -> 69).
+Import: no errors. Catalog check: body/bumper/sensor/decal/tone 12 each, pattern 6, no duplicate ids,
+  default look unchanged (all free).
+Screenshots: 01-05 each tab (top), 06-10 each tab scrolled to the new row, new-rows-overview.png.
+Regression story_006 (Garage + save): 13 PASS / 0 FAIL.
+Note: with 12 per part the third row sits below the fold until you scroll (the scroll bar shows).

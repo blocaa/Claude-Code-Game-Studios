@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="PartsCatalog" load_steps=49 format=3]
+[gd_resource type="Resource" script_class="PartsCatalog" load_steps=69 format=3]
 
 [ext_resource type="Script" path="res://src/config/parts_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://src/config/part_option.gd" id="2_opt"]
@@ -371,14 +371,174 @@ price = 20
 pattern_kind = 0
 pattern_count = 2
 
+[sub_resource type="Resource" id="opt_body_teal"]
+script = ExtResource("2_opt")
+id = &"body_teal"
+color = Color(0.12, 0.71, 0.68, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_body_lime"]
+script = ExtResource("2_opt")
+id = &"body_lime"
+color = Color(0.55, 0.82, 0.23, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_body_coral"]
+script = ExtResource("2_opt")
+id = &"body_coral"
+color = Color(1.0, 0.44, 0.38, 1)
+price = 25
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_body_berry"]
+script = ExtResource("2_opt")
+id = &"body_berry"
+color = Color(0.76, 0.09, 0.48, 1)
+price = 35
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_bumper_orange"]
+script = ExtResource("2_opt")
+id = &"bumper_orange"
+color = Color(1.0, 0.54, 0.12, 1)
+price = 10
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_bumper_purple"]
+script = ExtResource("2_opt")
+id = &"bumper_purple"
+color = Color(0.55, 0.31, 0.85, 1)
+price = 10
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_bumper_teal"]
+script = ExtResource("2_opt")
+id = &"bumper_teal"
+color = Color(0.12, 0.71, 0.68, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_bumper_lime"]
+script = ExtResource("2_opt")
+id = &"bumper_lime"
+color = Color(0.55, 0.82, 0.23, 1)
+price = 20
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_sensor_blue"]
+script = ExtResource("2_opt")
+id = &"sensor_blue"
+color = Color(0.24, 0.55, 1.0, 1)
+price = 10
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_sensor_green"]
+script = ExtResource("2_opt")
+id = &"sensor_green"
+color = Color(0.18, 0.8, 0.35, 1)
+price = 10
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_sensor_teal"]
+script = ExtResource("2_opt")
+id = &"sensor_teal"
+color = Color(0.12, 0.71, 0.68, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_sensor_coral"]
+script = ExtResource("2_opt")
+id = &"sensor_coral"
+color = Color(1.0, 0.44, 0.38, 1)
+price = 20
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_decal_gold"]
+script = ExtResource("2_opt")
+id = &"decal_gold"
+color = Color(1.0, 0.76, 0.1, 1)
+price = 10
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_decal_orange"]
+script = ExtResource("2_opt")
+id = &"decal_orange"
+color = Color(1.0, 0.54, 0.12, 1)
+price = 10
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_decal_teal"]
+script = ExtResource("2_opt")
+id = &"decal_teal"
+color = Color(0.12, 0.71, 0.68, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_decal_lime"]
+script = ExtResource("2_opt")
+id = &"decal_lime"
+color = Color(0.55, 0.82, 0.23, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_tone_orange"]
+script = ExtResource("2_opt")
+id = &"tone_orange"
+color = Color(1.0, 0.54, 0.12, 1)
+price = 10
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_tone_teal"]
+script = ExtResource("2_opt")
+id = &"tone_teal"
+color = Color(0.12, 0.71, 0.68, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_tone_lime"]
+script = ExtResource("2_opt")
+id = &"tone_lime"
+color = Color(0.55, 0.82, 0.23, 1)
+price = 15
+pattern_kind = 0
+pattern_count = 2
+
+[sub_resource type="Resource" id="opt_tone_coral"]
+script = ExtResource("2_opt")
+id = &"tone_coral"
+color = Color(1.0, 0.44, 0.38, 1)
+price = 20
+pattern_kind = 0
+pattern_count = 2
+
 [resource]
 script = ExtResource("1_cat")
-bodies = Array[ExtResource("2_opt")]([SubResource("opt_body_sunny"), SubResource("opt_body_cherry"), SubResource("opt_body_sky"), SubResource("opt_body_mint"), SubResource("opt_body_grape"), SubResource("opt_body_orange"), SubResource("opt_body_pink"), SubResource("opt_body_midnight")])
-bumpers = Array[ExtResource("2_opt")]([SubResource("opt_bumper_slate"), SubResource("opt_bumper_red"), SubResource("opt_bumper_white"), SubResource("opt_bumper_blue"), SubResource("opt_bumper_green"), SubResource("opt_bumper_pink"), SubResource("opt_bumper_gold"), SubResource("opt_bumper_black")])
-sensors = Array[ExtResource("2_opt")]([SubResource("opt_sensor_ice"), SubResource("opt_sensor_lime"), SubResource("opt_sensor_red"), SubResource("opt_sensor_white"), SubResource("opt_sensor_gold"), SubResource("opt_sensor_purple"), SubResource("opt_sensor_orange"), SubResource("opt_sensor_pink")])
-decals = Array[ExtResource("2_opt")]([SubResource("opt_decal_amber"), SubResource("opt_decal_white"), SubResource("opt_decal_red"), SubResource("opt_decal_blue"), SubResource("opt_decal_pink"), SubResource("opt_decal_green"), SubResource("opt_decal_purple"), SubResource("opt_decal_black")])
+bodies = Array[ExtResource("2_opt")]([SubResource("opt_body_sunny"), SubResource("opt_body_cherry"), SubResource("opt_body_sky"), SubResource("opt_body_mint"), SubResource("opt_body_grape"), SubResource("opt_body_orange"), SubResource("opt_body_pink"), SubResource("opt_body_midnight"), SubResource("opt_body_teal"), SubResource("opt_body_lime"), SubResource("opt_body_coral"), SubResource("opt_body_berry")])
+bumpers = Array[ExtResource("2_opt")]([SubResource("opt_bumper_slate"), SubResource("opt_bumper_red"), SubResource("opt_bumper_white"), SubResource("opt_bumper_blue"), SubResource("opt_bumper_green"), SubResource("opt_bumper_pink"), SubResource("opt_bumper_gold"), SubResource("opt_bumper_black"), SubResource("opt_bumper_orange"), SubResource("opt_bumper_purple"), SubResource("opt_bumper_teal"), SubResource("opt_bumper_lime")])
+sensors = Array[ExtResource("2_opt")]([SubResource("opt_sensor_ice"), SubResource("opt_sensor_lime"), SubResource("opt_sensor_red"), SubResource("opt_sensor_white"), SubResource("opt_sensor_gold"), SubResource("opt_sensor_purple"), SubResource("opt_sensor_orange"), SubResource("opt_sensor_pink"), SubResource("opt_sensor_blue"), SubResource("opt_sensor_green"), SubResource("opt_sensor_teal"), SubResource("opt_sensor_coral")])
+decals = Array[ExtResource("2_opt")]([SubResource("opt_decal_amber"), SubResource("opt_decal_white"), SubResource("opt_decal_red"), SubResource("opt_decal_blue"), SubResource("opt_decal_pink"), SubResource("opt_decal_green"), SubResource("opt_decal_purple"), SubResource("opt_decal_black"), SubResource("opt_decal_gold"), SubResource("opt_decal_orange"), SubResource("opt_decal_teal"), SubResource("opt_decal_lime")])
 patterns = Array[ExtResource("2_opt")]([SubResource("opt_pattern_plain"), SubResource("opt_pattern_racing"), SubResource("opt_pattern_stripes"), SubResource("opt_pattern_dots"), SubResource("opt_pattern_stars"), SubResource("opt_pattern_checker")])
-tones = Array[ExtResource("2_opt")]([SubResource("opt_tone_white"), SubResource("opt_tone_black"), SubResource("opt_tone_red"), SubResource("opt_tone_blue"), SubResource("opt_tone_pink"), SubResource("opt_tone_green"), SubResource("opt_tone_gold"), SubResource("opt_tone_purple")])
+tones = Array[ExtResource("2_opt")]([SubResource("opt_tone_white"), SubResource("opt_tone_black"), SubResource("opt_tone_red"), SubResource("opt_tone_blue"), SubResource("opt_tone_pink"), SubResource("opt_tone_green"), SubResource("opt_tone_gold"), SubResource("opt_tone_purple"), SubResource("opt_tone_orange"), SubResource("opt_tone_teal"), SubResource("opt_tone_lime"), SubResource("opt_tone_coral")])
 default_look = {
 &"body": &"body_sunny",
 &"bumper": &"bumper_slate",

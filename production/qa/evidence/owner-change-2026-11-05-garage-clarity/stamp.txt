@@ -1,0 +1,6 @@
+Reviewed-Content-Hash: src/gameplay/vacuum/vacuum_look.gd 35a11c45671bd045e0ad82d03c3657c63ce51613
+Reviewed-Content-Hash: src/ui/garage/layer_tab.gd 8b09aee2251d07e6621af73334b9c7ee6e1bf7cb
+Reviewed-Content-Hash: src/ui/garage/part_cell.gd 6a8a019bc9995574a28f13f6773353c352642241
+Reviewed-Content-Hash: src/ui/garage/bot_preview.gd a151d5fbef183378222bb98ec6099486d34c9f34
+Reviewed-Content-Hash: src/ui/garage/garage.gd ac4f2776c4e41124e315df820c4a19143805cb0d
+Reviewed-Content-Hash: design/art/art-bible.md deeef10eaf8b0dfcd719179f2f98b51c15b5ab91

@@ -1,0 +1,22 @@
+Owner change 2026-11-05: Garage clarity
+Request: "it's hard to see what you're customizing ... add both words and different visuals"
+Built (owner approved all three, words Body/Bumper/Eyes/Bolt/Pattern):
+  1. Tabs: close-up of the part (rest of the bot faded) + a word under it.
+  2. Big bot: pulsing yellow ring around the part being changed + a bouncing arrow (still with reduce_motion).
+  3. Choices: a close-up of the bot already wearing each option, on the Kitchen Sand floor;
+     locked ones keep the part visible under a light veil, with a lock badge and the price chip.
+
+Parse check (godot-parse-check.gd): vacuum_look.gd, layer_tab.gd, part_cell.gd, bot_preview.gd,
+  garage.gd, level_select.gd -> exit 0 each.
+Screenshots: 01-body-tab .. 05-pattern-tab (540x960, fresh profile with 30 coins).
+Regression story_006 (Garage + save): run 4 -> 13 PASS / 0 FAIL.
+  Runs 1-3 each had one random purchase that no tap made (a different cell each time, also with the
+  mouse moved off the window). A probe with no taps bought nothing; run 4 passed clean. Most likely
+  real clicks landing in the test window while the PC was in use; not reproduced since.
+Regression story_007 (sound): 22 PASS / 0 FAIL.
+Not checked: how a child reads the new tabs (needs the playtest); the pulse/bounce timing (feel).
+
+Later the same day: the five PNGs above were overwritten by mistake when the "garage fit" capture
+reused this folder's path, then moved to owner-change-2026-11-05-garage-fit/. The clarity-pass
+images themselves are gone from disk (copies were sent to the owner). The garage-fit images show
+the same clarity features, plus the 20 extra colours and the shorter preview.

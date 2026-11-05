@@ -1,0 +1,13 @@
+extends SceneTree
+func _initialize() -> void:
+	var cat: PartsCatalog = load("res://src/config/parts_catalog.tres")
+	var ids: Dictionary = {}
+	for layer: StringName in PartsCatalog.LAYERS:
+		var opts: Array[PartOption] = cat.get_options(layer)
+		for o: PartOption in opts:
+			if ids.has(o.id):
+				print("DUPLICATE ", o.id)
+			ids[o.id] = true
+		print(layer, " ", opts.size())
+	print("default ok: ", cat.get_default_look())
+	quit(0)
