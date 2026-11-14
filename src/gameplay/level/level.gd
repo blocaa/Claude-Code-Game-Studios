@@ -53,6 +53,10 @@ var mess_spawner: MessSpawner:
 var power_up_effects: PowerUpEffects:
 	get:
 		return _powerups.effects
+## The steering input (swipes, and the commands the steering pad sends); read-only.
+var steering: SteeringInput:
+	get:
+		return _steering
 ## The charging dock (its `bot_docked` signal); read-only.
 var dock: Dock:
 	get:
@@ -76,12 +80,13 @@ func _ready() -> void:
 		set_process(false)
 		return
 	var size: Vector2i = level_data.get_size()
-	position = Vector2((get_viewport_rect().size.x - float(size.x * cell_size)) * 0.5, float(maze_top_margin) + hud.get_safe_shift())
+	_fit_to_screen(size)
 	vacuum.cell_size = cell_size
 	if look != null:
 		vacuum.look = look
 	vacuum.setup(level_data.find_cell(LevelData.START), level_data.is_wall)
 	_steering.heading_requested.connect(vacuum.request_heading)
+	_steering.heading_held.connect(vacuum.hold_heading)
 	_spawner.cell_size = cell_size
 	_powerups.cell_size = cell_size
 	_ring.cell_size = cell_size
@@ -110,6 +115,19 @@ func _ready() -> void:
 	_pet.rng_seed = level_data.pet_seed
 	_pet.setup(level_data.find_cell(LevelData.PET), level_data.is_wall, vacuum)
 	_pet.caught_bot.connect(func() -> void: battery.catch_hit(_elapsed))
+
+
+## Places the maze under the HUD band and above the steering pad (story-013), centred sideways,
+## and scales it down (never up) when it would not fit between them. Everything in the level
+## shrinks together, so gameplay still works in tile units; the HUD reads `position` and `scale`.
+func _fit_to_screen(size: Vector2i) -> void:
+	var screen: Vector2 = get_viewport_rect().size
+	var top: float = float(maze_top_margin) + hud.get_safe_shift()
+	var room: Vector2 = Vector2(screen.x, screen.y - top - hud.get_bottom_reserve())
+	var maze: Vector2 = Vector2(size * cell_size)
+	var fit: float = minf(1.0, minf(room.x / maze.x, room.y / maze.y))
+	scale = Vector2.ONE * fit
+	position = Vector2((screen.x - maze.x * fit) * 0.5, top)
 
 
 func _process(delta: float) -> void:

@@ -21,11 +21,19 @@
 6. Garage: swatch colour picker, a few paint patterns, and local save.
 7. Original placeholder sound set: power-on, bump, slurp, power-up, dock and level clear.
 
+## Phase 2 — owner change, 2026-11-05
+The MVP is built (stories 001–012). The owner found steering hard for kids and wants rooms to advance through:
+1. A fixed round steering pad at the bottom of the play screen (swipes still work).
+2. Open-plan rooms: wider paths, fewer walls and dead ends, gentlest in early levels.
+3. Three rooms of 6 levels each (18): Kitchen, Living Room, Kids' Room. Later rooms unlock with stars.
+4. Later levels get harder with bigger rooms and more mess, socks (tangle) and spills (slide), a dog as a second pet, and doors opened by switches.
+Stories 013–019 in `production/epics/sweep-bots/`.
+
 ## Out of scope — not building this
 - Ads, age gate, parental gate and iOS export (after the vertical slice)
-- World map, Living Room, Kids' Room and later worlds (launch target is 36 levels)
+- A world map screen and rooms after the Kids' Room (launch target is 36 levels)
 - Super Suction, Mop Mode, Docking Charge and Pet Treat power-ups
-- Other hazards (socks, cables, spills)
+- Cables and other hazards beyond socks and spills
 - Extra sound packs, accounts, social features, in-app purchases
 
 ## Build order

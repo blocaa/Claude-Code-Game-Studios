@@ -163,7 +163,8 @@ func _add_backdrop(bottom: float) -> void:
 	backdrop.z_index = -1
 	add_child(backdrop)
 	backdrop.global_position = Vector2(-4000.0, -4000.0)
-	backdrop.size = Vector2(8540.0, 4000.0 + bottom)
+	# The level may be scaled down to fit the screen (story-013); size is in local units.
+	backdrop.size = Vector2(8540.0, 4000.0 + bottom) / get_global_transform().get_scale()
 
 
 func _add_glow(maze_pixels: Vector2) -> void:

@@ -57,6 +57,26 @@ const WGHT_TAG: int = 2003265652
 @export var combo_pill_width: float = 150.0
 @export var battery_pill_width: float = 170.0
 
+@export_group("Steering pad")
+## The round steering pad at the bottom of the play screen (story-013): its diameter, its gap
+## from the bottom edge, and how far right of the screen centre it sits (the paws pill is on its left).
+@export var pad_diameter: float = 200.0
+@export var pad_bottom_margin: float = 24.0
+@export var pad_center_offset_x: float = 36.0
+## Space kept between the bottom of the room and the top of the pad.
+@export var pad_board_gap: float = 14.0
+## The knob in the middle, and how far (px) it must move before it steers.
+@export var pad_knob_diameter: float = 84.0
+@export var pad_dead_zone: float = 18.0
+## A press counts for the pad up to this share of its radius beyond its edge (easier for small fingers).
+@export var pad_touch_slop: float = 0.15
+## The four arrows: size, distance from the centre (share of the radius) and the lit colour.
+@export var pad_arrow_size: float = 40.0
+@export var pad_arrow_reach: float = 0.66
+@export var pad_lit_color: Color = Color("FFC21A")
+## Knob return speed when let go (share of the way back per second, higher is faster).
+@export var pad_return_speed: float = 18.0
+
 @export_group("Text")
 ## Fredoka (variable font); the weight axis picks SemiBold or Bold.
 @export var font_file: Font

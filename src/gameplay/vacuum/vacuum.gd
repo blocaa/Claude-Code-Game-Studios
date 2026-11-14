@@ -46,6 +46,11 @@ func request_heading(heading: Vector2i) -> void:
 	_mover.request_heading(heading)
 
 
+## Holds a heading until released with Vector2i.ZERO (the steering pad): see `GridMover.hold_heading`.
+func hold_heading(heading: Vector2i) -> void:
+	_mover.hold_heading(heading)
+
+
 ## The current four-way heading (Vector2i.ZERO when idle). At `cell_entered` it is
 ## the direction the bot just travelled in.
 func get_heading() -> Vector2i:

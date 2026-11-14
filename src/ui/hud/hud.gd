@@ -20,6 +20,7 @@ var _target: TargetPill
 var _power_ups: PowerUpPill
 var _catches: CatchPill
 var _pause_button: PauseButton
+var _pad: SteeringPad
 var _pause_menu: PauseMenu
 var _paused_by_hud: bool = false
 ## Set when the level is won or lost; Pause no longer opens (a finger already on it when the level
@@ -66,6 +67,13 @@ func _bind() -> void:
 	_catches = _add_pill(CatchPill.new()) as CatchPill
 	_pause_button = _add_pill(PauseButton.new()) as PauseButton
 	_pause_button.tapped.connect(_open_pause)
+	_pad = SteeringPad.new()
+	_pad.look = look
+	add_child(_pad)
+	_pad.vector_requested.connect(_level.steering.steer_from_vector)
+	_pad.vector_requested.connect(_level.steering.hold_from_vector)
+	_pad.released.connect(_level.steering.release_hold)
+	_level.steering.ignore_press = _pad.owns_point
 	var mess_types: Array[MessType] = _level.level_data.mess_types
 	if not mess_types.is_empty():
 		_set_icon(mess_types[0])
@@ -73,6 +81,8 @@ func _bind() -> void:
 	var hide_pause: Callable = func(_result: LevelResult) -> void:
 		_level_over = true
 		_pause_button.visible = false
+		_pad.release()
+		_pad.visible = false
 	_level.level_won.connect(hide_pause)
 	_level.level_failed.connect(hide_pause)
 	_pause_menu = PauseMenu.new()
@@ -95,8 +105,13 @@ func _set_icon(mess_type: MessType) -> void:
 	_target.icon = mess_type.texture
 
 
+## Height kept free at the bottom of the screen for the steering pad (the level fits the maze above it).
+func get_bottom_reserve() -> float:
+	return look.pad_diameter + look.pad_bottom_margin + look.pad_board_gap
+
+
 ## Row 1: Pause (left), Cleaned, power-ups (right). Row 2: Combo, Battery, 3-star target.
-## Catches left: centred just under the maze (the top rows have no room left for it).
+## Bottom: the steering pad, a little right of centre, with the catches-left pill on its left.
 func _layout() -> void:
 	var width: float = get_viewport().get_visible_rect().size.x
 	var shift: float = get_safe_shift()
@@ -115,8 +130,10 @@ func _layout() -> void:
 	_place(_battery, x, top2, look.battery_pill_width, look.row2_height)
 	x += look.battery_pill_width + gap
 	_place(_target, x, top2, width - margin - x, look.row2_height)
-	var maze_bottom: float = _level.position.y + float(_level.level_data.get_size().y * _level.cell_size)
-	_place(_catches, (width - look.catch_pill_width) * 0.5, maze_bottom + look.catch_pill_gap, look.catch_pill_width, look.catch_pill_height)
+	var height: float = get_viewport().get_visible_rect().size.y
+	var pad_center: Vector2 = Vector2(width * 0.5 + look.pad_center_offset_x, height - look.pad_bottom_margin - look.pad_diameter * 0.5)
+	_place(_pad, pad_center.x - look.pad_diameter * 0.5, pad_center.y - look.pad_diameter * 0.5, look.pad_diameter, look.pad_diameter)
+	_place(_catches, margin, pad_center.y - look.catch_pill_height * 0.5, look.catch_pill_width, look.catch_pill_height)
 	_pause_button.pivot_offset = _pause_button.size * 0.5
 
 
@@ -130,11 +147,14 @@ func _open_pause() -> void:
 		return
 	_paused_by_hud = true
 	get_tree().paused = true
+	_pad.release()
+	_pad.visible = false
 	_pause_menu.visible = true
 
 
 func _close_pause() -> void:
 	_pause_menu.visible = false
+	_pad.visible = true
 	_paused_by_hud = false
 	get_tree().paused = false
 

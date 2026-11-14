@@ -1,0 +1,8 @@
+Reviewed-Content-Hash: src/ui/hud/steering_pad.gd c3eefa06872c7e2bfe3b46d754089a5439e3598d
+Reviewed-Content-Hash: src/ui/hud/hud.gd 828c1ea19fca87c53b4a7eb6df6910d1c061974e
+Reviewed-Content-Hash: src/config/hud_theme.gd 91c530595636903dbeead8a65d309d87f4d5e131
+Reviewed-Content-Hash: src/gameplay/level/level.gd ee469c576e9de051998ad2ee5ecc93cee16a90ea
+Reviewed-Content-Hash: src/gameplay/level/room_view.gd 88f775a1a26e87c7c55ae960c4e762d6f645f438
+Reviewed-Content-Hash: src/gameplay/vacuum/steering_input.gd 0f13bb4290be9c01c3292bd97d0b501cfcb0fdb9
+Reviewed-Content-Hash: src/gameplay/vacuum/vacuum.gd f9055cd4cb86414f603315f3dddb9c201deeb13e
+Reviewed-Content-Hash: src/gameplay/movement/grid_mover.gd 66d741d55a29287a1e9a18852ccdb5f494bde7ad

@@ -1,0 +1,18 @@
+Story 013: Steering pad (2026-11-05)
+Parse check (godot-parse-check.gd), exit 0 each: hud_theme.gd, steering_pad.gd, hud.gd, level.gd,
+  room_view.gd, steering_input.gd, vacuum.gd, grid_mover.gd.
+Capture (pad-capture-script.gd.txt, 540x960, simulated mouse presses):
+  kitchen_02 (13 rows) scales to 0.785 so the room ends at y=722, above the pad (top y=736);
+  kitchen_01 scales to 0.928.
+  Press on the right arrow -> bot heading (1,0).
+  Knob dragged down and held -> bot turns down at the next opening (cell 5,1), no bump on blocked tiles.
+  Release -> knob springs back, held heading cleared (0,0), bot keeps gliding.
+  Swipe up that starts on the room -> heading (0,-1): swipes still work.
+Images: 01 idle (Kitchen 2), 02 right arrow held, 03 knob down with lit arrow, 04 released,
+  05 Kitchen 1 idle.
+Regressions: story_005 Kitchen 1 won frame 1390, 3 stars, Kitchen 2 fail and retry as before;
+  story_006 13 PASS / 0 FAIL; story_007 22 PASS / 0 FAIL.
+Fixed during the run: the sky backdrop stopped mid-screen when the room was scaled (room_view.gd
+  now sizes it in local units); the knob covered the lit arrow (arrows are now drawn over the knob).
+Not checked here: real touch on a phone (two fingers, the emulated-mouse path), pause hides the pad
+  (code path only), and how a child finds and uses the pad (playtest).

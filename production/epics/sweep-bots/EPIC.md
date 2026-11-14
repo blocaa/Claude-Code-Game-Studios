@@ -37,3 +37,12 @@ Follows the brief's Build order: steering + pickup + combos → power-ups → ba
 | 010 | In-level HUD pills | UI | Complete | N/A (minimal) |
 | 011 | Feel pass — expressions, pops and bursts | Visual/Feel | Complete | N/A (minimal) |
 | 012 | Menus and level-end reward sequence | UI | Complete | N/A (minimal) |
+| 013 | Steering pad | UI | Ready | N/A (minimal) |
+| 014 | Open-plan Kitchen (6 levels) | Config/Data | Ready | N/A (minimal) |
+| 015 | Rooms and unlocks | Integration | Ready | N/A (minimal) |
+| 016 | Doors and switches | Logic | Ready | N/A (minimal) |
+| 017 | Socks and spills | Logic | Ready | N/A (minimal) |
+| 018 | Living Room (look, dog, 6 levels) | Visual/Feel | Ready | N/A (minimal) |
+| 019 | Kids' Room (look and 6 levels) | Visual/Feel | Ready | N/A (minimal) |
+
+Stories 013–019 are Phase 2 (owner change 2026-11-05, see the brief).

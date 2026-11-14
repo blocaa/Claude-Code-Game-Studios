@@ -24,6 +24,9 @@ var speed_multiplier: float = 1.0
 var _config: MovementConfig
 var _is_wall: Callable
 var _requested: Vector2i = Vector2i.ZERO
+## A heading the player is holding (the steering pad, story-013): taken at the first tile centre
+## where it is open, and silently waited for where it is blocked (no bump). ZERO when nothing is held.
+var held_heading: Vector2i = Vector2i.ZERO
 
 
 ## `p_is_wall` is a Callable taking a Vector2i cell and returning bool (true = wall).
@@ -47,6 +50,12 @@ static func heading_from_vector(v: Vector2) -> Vector2i:
 ## A request that points into a wall at that centre is ignored.
 func request_heading(new_heading: Vector2i) -> void:
 	_requested = new_heading
+
+
+## Holds `new_heading` until it is released with Vector2i.ZERO: at every tile centre where it is
+## open the bot turns into it; where it is blocked the bot carries on without a bump.
+func hold_heading(new_heading: Vector2i) -> void:
+	held_heading = new_heading
 
 
 ## Position in tile units (tile centre = integer value) for the view to render.
@@ -81,6 +90,9 @@ func _steer_at_centre() -> void:
 		else:
 			heading = _requested
 		_requested = Vector2i.ZERO
+	if held_heading != Vector2i.ZERO and held_heading != heading and not _is_wall.call(cell + held_heading):
+		heading = held_heading
+		blocked = false
 	if heading != Vector2i.ZERO and _is_wall.call(cell + heading):
 		_bump()
 		blocked = true
