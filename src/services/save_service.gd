@@ -5,16 +5,23 @@ extends RefCounted
 ## The save file is the one data boundary: `load_profile` validates everything in it and falls back
 ## to a fresh default profile (never a crash) when the file is missing, empty, not JSON, has the
 ## wrong types, a negative coin count, an unknown item id or a look wearing something not owned.
-## File format (version 1), JSON:
-##   {"version": 1, "coins": 0, "unlocked": ["body_grape"],
+## File format (version 2), JSON:
+##   {"version": 2, "coins": 0, "unlocked": ["body_grape"],
 ##    "look": {"body": "body_sunny", "bumper": ..., "sensor": ..., "decal": ..., "pattern": ..., "tone": ...},
-##    "best_stars": {"kitchen_01": 3}, "sound_on": true}
+##    "best_stars": {"kitchen_01": 3}, "sound_on": true, "rooms_seen": ["living_room"]}
+## Version 1 files (the same without "rooms_seen") still load; the next save writes version 2.
 ## "sound_on" is optional (story-007): a missing field, or one that is not a true/false value, means
 ## sound on, so older saves still load and the rest of the save is never discarded over it.
-## Implements: design/game-brief.md MVP features 6 + 7; story-006-garage-save, story-007-placeholder-sound-set.
+## "rooms_seen" (story-015) lists the rooms whose unlock pop was shown. A version 1 file has none; in a
+## version 2 file a missing field, or one that is not a list of non-empty text, means none seen, and the
+## rest of the save is never discarded over it.
+## Implements: design/game-brief.md MVP features 6 + 7; story-006-garage-save, story-007-placeholder-sound-set,
+## story-015-rooms-and-unlocks.
 
-## The `version` written to and required in the save file.
-const FORMAT_VERSION: int = 1
+## The `version` written to the save file.
+const FORMAT_VERSION: int = 2
+## The oldest `version` still loaded.
+const OLDEST_FORMAT_VERSION: int = 1
 ## Largest believable coin total; anything above is treated as a corrupt file.
 const MAX_COINS: int = 999999999
 ## Most stars a level can have.
@@ -56,6 +63,10 @@ func save_profile() -> bool:
 	var stars: Dictionary = {}
 	for level_id: StringName in profile.best_stars:
 		stars[String(level_id)] = profile.best_stars[level_id]
+	var seen_ids: Array = []
+	for room_id: StringName in profile.rooms_seen:
+		seen_ids.append(String(room_id))
+	seen_ids.sort()
 	var data: Dictionary = {
 		"version": FORMAT_VERSION,
 		"coins": profile.coins,
@@ -63,6 +74,7 @@ func save_profile() -> bool:
 		"look": look_ids,
 		"best_stars": stars,
 		"sound_on": profile.sound_on,
+		"rooms_seen": seen_ids,
 	}
 	return _store.write_text(JSON.stringify(data, "\t"))
 
@@ -85,6 +97,12 @@ func try_buy(item_id: StringName, price: int) -> bool:
 ## Turns the game's sound on or off in the profile and saves.
 func set_sound_on(on: bool) -> void:
 	profile.sound_on = on
+	save_profile()
+
+
+## Remembers that the unlock pop of room `room_id` was shown, and saves.
+func mark_room_seen(room_id: StringName) -> void:
+	profile.rooms_seen[room_id] = true
 	save_profile()
 
 
@@ -114,7 +132,8 @@ func _parse(text: String) -> PlayerProfile:
 	if not json.data is Dictionary:
 		return _reject("the top level is not an object")
 	var data: Dictionary = json.data
-	if not _is_whole_number(data.get("version")) or int(data["version"]) != FORMAT_VERSION:
+	if not _is_whole_number(data.get("version")) \
+			or int(data["version"]) < OLDEST_FORMAT_VERSION or int(data["version"]) > FORMAT_VERSION:
 		return _reject("unknown version")
 	if not _is_whole_number(data.get("coins")) or int(data["coins"]) < 0 or int(data["coins"]) > MAX_COINS:
 		return _reject("bad coin count")
@@ -152,7 +171,22 @@ func _parse(text: String) -> PlayerProfile:
 
 	var sound_value: Variant = data.get("sound_on", true)
 	result.sound_on = sound_value if sound_value is bool else true
+
+	if int(data["version"]) >= 2:
+		result.rooms_seen = _parse_rooms_seen(data.get("rooms_seen"))
 	return result
+
+
+## The set of room ids in `value`; empty when `value` is missing or not a list of non-empty text.
+func _parse_rooms_seen(value: Variant) -> Dictionary[StringName, bool]:
+	var seen: Dictionary[StringName, bool] = {}
+	if not value is Array:
+		return seen
+	for entry: Variant in value:
+		if not entry is String or String(entry).is_empty():
+			return {}
+		seen[StringName(entry)] = true
+	return seen
 
 
 func _reject(reason: String) -> PlayerProfile:

@@ -1,12 +1,12 @@
 # Story 015: Rooms and unlocks
 
 > **Epic**: Sweep Bots! MVP
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-05
+> **Last Updated**: 2026-11-14
 
 ## Context
 
@@ -53,12 +53,13 @@
 
 ## Files
 
-- `src/config/room_data.gd` (new), `assets/data/rooms/kitchen.tres`, `living_room.tres`, `kids_room.tres` (new)
-- `src/ui/level_select/level_select.gd`, `src/ui/level_select/room_card.gd` (new)
-- `src/gameplay/level/game_flow.gd`, `src/gameplay/level/level.gd` / `room_view.gd` (room look from `RoomData`)
-- `src/services/player_profile.gd`, `save_service.gd` (unlock pop set, if added)
-
----
+- `src/config/room_data.gd` (new: RoomData)
+- `assets/data/rooms/kitchen.tres`, `living_room.tres`, `kids_room.tres` (new: gates 0 / 10 / 25 stars)
+- `src/ui/level_select/level_select.gd` (room cards and a room's level list, Back button)
+- `src/ui/level_select/room_card.gd` (new: open / locked / coming-soon card, wobble, unlock pop)
+- `src/gameplay/level/game_flow.gd`, `src/gameplay/level/game_flow.tscn` (rooms, derived unlocks, navigation, room look per level)
+- `src/services/player_profile.gd`, `src/services/save_service.gd` (save version 2 with rooms_seen; loads version 1)
+- `src/config/hud_theme.gd` (Room cards group)
 
 ## QA Test Cases
 
@@ -70,7 +71,7 @@
 
 **Story Type**: Integration
 **Required evidence**: test waived at qa.level minimal; retained screenshots of the room cards (one locked, one unlocked, the unlock pop) and a room's level list in `production/qa/evidence/story-015-rooms-and-unlocks/`, and a save round-trip check
-**Status**: [ ] Not yet created
+**Status**: [x] Created (production/qa/evidence/story-015-rooms-and-unlocks/)
 
 ---
 
@@ -78,3 +79,12 @@
 
 - Depends on: `production/epics/sweep-bots/story-014-open-plan-kitchen.md` (6 Kitchen levels)
 - Unlocks: story-018, story-019
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-14
+**Criteria**: 8/8 passing (behaviour confirmed by the owner's play-test; looks by retained screenshots; the room-look source and save round trip by scripted checks)
+**Deviations**: Advisory — `src/config/hud_theme.gd` holds the new "Room cards" group (not in the original Files list); a refused tap also flashes a red ring (feedback under reduce-motion); the Living Room's unlock pop fires on its "Coming soon" card and will not repeat when story 018 adds levels; Kids' Room (25★) cannot unlock until the Living Room has levels (Kitchen alone gives 18★). Save format bumped to version 2 (`rooms_seen`), version 1 still loads.
+**Test Evidence**: production/qa/evidence/story-015-rooms-and-unlocks/ (8 screenshots, check-log.txt with save round trip, stamp.txt); integration test waived at qa.level minimal.
+**Reviewed by**: self, no independent review

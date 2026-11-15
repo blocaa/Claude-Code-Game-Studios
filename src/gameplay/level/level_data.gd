@@ -4,22 +4,40 @@ extends Resource
 ## placements, and the star targets. Adding a level means adding a .tres of this type.
 ##
 ## Layout legend (one character per tile, rows top to bottom, all rows the same length):
-##   '#' wall      '.' floor      'S' bot start      'D' dock      'P' pet start (floor)
+##   '#' wall      '.' floor      'S' bot start      'D' dock      'P' cat start (floor)      'G' dog start (floor)
+## A level has at least one pet: one 'P' (the cat), one 'G' (the dog, story-018), or both.
 ##   'W' Super Wheels pickup      'B' Dual Brushes pickup
-## Mess goes on every '.' and 'P' tile (never on S, D, W or B). Which type lands where is
+##   '1' '2' '3' doors (closed until opened)      'a' 'b' 'c' their switches (pairs 1/a, 2/b, 3/c)
+## A door blocks like a wall until the bot rolls over a switch of its colour; then every door of that
+## colour is floor for the rest of the level. Doors and switches never hold mess.
+##   'x' sock (tangles the bot for a moment, then is gone)      '~' spill (the bot slides over it)
+## Socks and spills are floor for reachability (the bot can cross a sock, and a spill only delays
+## steering, it never closes a tile off) and never hold mess.
+## Mess goes on every '.', 'P' and 'G' tile (never on S, D, W, B, doors or switches). Which type lands where is
 ## drawn from the weighted `mess_types` mix with `mess_seed`, so a level always fills the same way.
 ## `validate()` is the one place a level is checked; call it when a level is loaded.
-## Implements: design/game-brief.md MVP feature 5; story-005-levels-stars-scoring.
+## Implements: design/game-brief.md MVP feature 5 + Phase 2 item 4; story-005-levels-stars-scoring, story-016-doors-and-switches, story-017-socks-and-spills, story-018-living-room, story-019-kids-room.
 
 const WALL: String = "#"
 const FLOOR: String = "."
 const START: String = "S"
 const DOCK: String = "D"
 const PET: String = "P"
+## The dog's start tile (D is taken by the dock).
+const DOG: String = "G"
 const SUPER_WHEELS: String = "W"
 const DUAL_BRUSHES: String = "B"
-const SYMBOLS: String = "#.SDPWB"
-const APPLIANCE_KINDS: Array[StringName] = [&"hob", &"sink", &"fridge"]
+## Door symbols, one per colour pair: the position in the string is the colour index.
+const DOORS: String = "123"
+## Switch symbols, same order as `DOORS` (switch `SWITCHES[i]` opens the doors `DOORS[i]`).
+const SWITCHES: String = "abc"
+## Floor hazards: a sock tile and a spill tile.
+const SOCK: String = "x"
+const SPILL: String = "~"
+const SYMBOLS: String = "#.SDPGWB123abcx~"
+## Wall furniture kinds the look can draw: the Kitchen appliances, the Living Room furniture (story-018), then the Kids' Room
+## furniture (story-019; the bookshelf is shared with the Living Room).
+const APPLIANCE_KINDS: Array[StringName] = [&"hob", &"sink", &"fridge", &"sofa", &"tv", &"bookshelf", &"plant", &"bed", &"toybox", &"desk"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 ## Stable identifier, e.g. &"kitchen_01". Keys the best-stars store.
@@ -44,14 +62,16 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEF
 @export var super_wheels: PowerUpConfig
 ## The pickup placed on every 'B' tile.
 @export var dual_brushes: PowerUpConfig
-## Wander seed of the pet that starts on the 'P' tile.
+## Wander seed of the cat that starts on the 'P' tile.
 @export var pet_seed: int = 1
+## Wander (and nap timing) seed of the dog that starts on the 'G' tile.
+@export var dog_seed: int = 2
 ## Optional battery tuning for this level. Null uses the level scene's default battery.
 @export var battery_config: BatteryConfig
 
 @export_group("Room look")
-## Appliance walls: each entry is {"cell": Vector2i, "kind": StringName} with kind "hob", "sink"
-## or "fridge". The cell must be a wall. Only the look reads this (story-009); collision ignores it.
+## Appliance walls: each entry is {"cell": Vector2i, "kind": StringName} with a kind from
+## `APPLIANCE_KINDS` (hob, sink, fridge, sofa, tv, bookshelf, plant, bed, toybox, desk). The cell must be a wall. Only the look reads this (story-009); collision ignores it.
 @export var appliances: Array[Dictionary] = []
 
 @export_group("Stars and coins")
@@ -77,7 +97,46 @@ func is_wall(cell: Vector2i) -> bool:
 	return _symbol_at(cell) == WALL
 
 
-## The first tile marked `symbol` (use START, DOCK or PET: validation guarantees exactly one).
+## Colour index (0..2) of the door on `cell`, or -1 when it is not a door.
+func door_colour(cell: Vector2i) -> int:
+	return DOORS.find(_symbol_at(cell))
+
+
+## Colour index (0..2) of the switch on `cell`, or -1 when it is not a switch.
+func switch_colour(cell: Vector2i) -> int:
+	return SWITCHES.find(_symbol_at(cell))
+
+
+## Every door tile with its colour index.
+func get_door_cells() -> Dictionary[Vector2i, int]:
+	return _colour_cells(true)
+
+
+## Every switch tile with its colour index.
+func get_switch_cells() -> Dictionary[Vector2i, int]:
+	return _colour_cells(false)
+
+
+## Every tile marked as a sock.
+func get_sock_cells() -> Array[Vector2i]:
+	return _cells_of(SOCK)
+
+
+## Every tile marked as a spill.
+func get_spill_cells() -> Array[Vector2i]:
+	return _cells_of(SPILL)
+
+
+## True when the layout has at least one tile marked `symbol`.
+func has_symbol(symbol: String) -> bool:
+	for row: String in layout:
+		if row.contains(symbol):
+			return true
+	return false
+
+
+## The first tile marked `symbol` (use START, DOCK, PET or DOG: validation allows at most one of each).
+## Returns (-1, -1) when there is none.
 func find_cell(symbol: String) -> Vector2i:
 	for y: int in layout.size():
 		var x: int = layout[y].find(symbol)
@@ -137,8 +196,11 @@ func build_mess_plan() -> Dictionary[Vector2i, MessType]:
 
 
 ## Checks the level and returns one readable message per problem (empty = valid): rows of
-## equal length, only legend symbols, exactly one S, D and P, power-up configs for W / B,
-## a usable mess mix, and every floor tile reachable from the start.
+## equal length, only legend symbols, exactly one S and D, at most one P and one G with at least
+## one of them, power-up configs for W / B,
+## a usable mess mix, a switch for every door colour and a door for every switch colour, and
+## every non-wall tile reachable from the start once the switches are used in a workable order
+## (so no switch sits behind its own door).
 func validate() -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
 	if layout.is_empty():
@@ -154,15 +216,30 @@ func validate() -> PackedStringArray:
 	if not problems.is_empty():
 		return problems
 	var all_tiles: String = "".join(layout)
-	for symbol: String in [START, DOCK, PET]:
+	for symbol: String in [START, DOCK]:
 		if all_tiles.count(symbol) != 1:
 			problems.append("%s: layout needs exactly one '%s' but has %d." % [id, symbol, all_tiles.count(symbol)])
+	var cats: int = all_tiles.count(PET)
+	var dogs: int = all_tiles.count(DOG)
+	if cats > 1:
+		problems.append("%s: layout has %d cats ('%s'); at most one is allowed." % [id, cats, PET])
+	if dogs > 1:
+		problems.append("%s: layout has %d dogs ('%s'); at most one is allowed." % [id, dogs, DOG])
+	if cats == 0 and dogs == 0:
+		problems.append("%s: layout has no pet; add a cat ('%s'), a dog ('%s') or both." % [id, PET, DOG])
 	var appliance_cells: Dictionary[Vector2i, StringName] = get_appliance_cells()
 	for cell: Vector2i in appliance_cells:
 		if not is_wall(cell) or _symbol_at(cell) != WALL:
 			problems.append("%s: appliance at %s is not on a wall tile." % [id, cell])
 		if not APPLIANCE_KINDS.has(appliance_cells[cell]):
 			problems.append("%s: appliance at %s has unknown kind '%s'." % [id, cell, appliance_cells[cell]])
+	for colour: int in DOORS.length():
+		var doors: int = all_tiles.count(DOORS[colour])
+		var switches: int = all_tiles.count(SWITCHES[colour])
+		if doors > 0 and switches == 0:
+			problems.append("%s: door '%s' has no switch '%s' to open it." % [id, DOORS[colour], SWITCHES[colour]])
+		if switches > 0 and doors == 0:
+			problems.append("%s: switch '%s' has no door '%s' to open." % [id, SWITCHES[colour], DOORS[colour]])
 	if all_tiles.contains(SUPER_WHEELS) and super_wheels == null:
 		problems.append("%s: layout has a 'W' tile but super_wheels is not set." % id)
 	if all_tiles.contains(DUAL_BRUSHES) and dual_brushes == null:
@@ -188,7 +265,7 @@ func validate() -> PackedStringArray:
 		problems.append("%s: layout has no tile that can hold mess." % id)
 	var reached: int = _count_reachable(find_cell(START))
 	if reached != floor_tiles:
-		problems.append("%s: %d of %d floor tiles cannot be reached from the start." % [id, floor_tiles - reached, floor_tiles])
+		problems.append("%s: %d of %d floor tiles cannot be reached from the start (with doors, a switch may sit behind its own door)." % [id, floor_tiles - reached, floor_tiles])
 	return problems
 
 
@@ -200,18 +277,51 @@ func _symbol_at(cell: Vector2i) -> String:
 
 func _holds_mess(cell: Vector2i) -> bool:
 	var symbol: String = _symbol_at(cell)
-	return symbol == FLOOR or symbol == PET
+	return symbol == FLOOR or symbol == PET or symbol == DOG
 
 
-## Number of non-wall tiles connected to `from` (four-way flood fill).
+## Every tile marked `symbol`, row by row.
+func _cells_of(symbol: String) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y: int in layout.size():
+		for x: int in layout[y].length():
+			if layout[y][x] == symbol:
+				cells.append(Vector2i(x, y))
+	return cells
+
+
+## Every tile of the door (or switch) symbols with its colour index.
+func _colour_cells(doors: bool) -> Dictionary[Vector2i, int]:
+	var cells: Dictionary[Vector2i, int] = {}
+	for y: int in layout.size():
+		for x: int in layout[y].length():
+			var cell: Vector2i = Vector2i(x, y)
+			var colour: int = door_colour(cell) if doors else switch_colour(cell)
+			if colour != -1:
+				cells[cell] = colour
+	return cells
+
+
+## Number of non-wall tiles the bot can reach from `from` (four-way flood fill) when every door
+## starts closed and a switch it rolls over opens its colour. Repeats until no new colour opens.
 func _count_reachable(from: Vector2i) -> int:
-	var seen: Dictionary[Vector2i, bool] = {from: true}
-	var queue: Array[Vector2i] = [from]
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		for dir: Vector2i in DIRECTIONS:
-			var next_cell: Vector2i = here + dir
-			if not seen.has(next_cell) and not is_wall(next_cell):
-				seen[next_cell] = true
-				queue.append(next_cell)
-	return seen.size()
+	var opened: Dictionary[int, bool] = {}
+	while true:
+		var seen: Dictionary[Vector2i, bool] = {from: true}
+		var queue: Array[Vector2i] = [from]
+		var opened_one: bool = false
+		while not queue.is_empty():
+			var here: Vector2i = queue.pop_back()
+			var colour: int = switch_colour(here)
+			if colour != -1 and not opened.has(colour):
+				opened[colour] = true
+				opened_one = true
+			for dir: Vector2i in DIRECTIONS:
+				var next_cell: Vector2i = here + dir
+				var door: int = door_colour(next_cell)
+				if not seen.has(next_cell) and not is_wall(next_cell) and (door == -1 or opened.has(door)):
+					seen[next_cell] = true
+					queue.append(next_cell)
+		if not opened_one:
+			return seen.size()
+	return 0

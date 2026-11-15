@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundConfig" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="SoundConfig" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/config/sound_config.gd" id="1_cfg"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/power_on.wav" id="2_power_on"]
@@ -7,24 +7,36 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/power_up.wav" id="5_power_up"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/dock.wav" id="6_dock"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/level_clear.wav" id="7_clear"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_open.wav" id="8_door_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sock_tangle.wav" id="9_sock"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/spill_slide.wav" id="10_spill"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/dog_yip.wav" id="11_dog_yip"]
 
 [resource]
 script = ExtResource("1_cfg")
 streams = Dictionary[StringName, AudioStream]({
 &"bump": ExtResource("3_bump"),
 &"dock": ExtResource("6_dock"),
+&"dog_yip": ExtResource("11_dog_yip"),
+&"door_open": ExtResource("8_door_open"),
 &"level_clear": ExtResource("7_clear"),
 &"power_on": ExtResource("2_power_on"),
 &"power_up": ExtResource("5_power_up"),
-&"slurp": ExtResource("4_slurp")
+&"slurp": ExtResource("4_slurp"),
+&"sock_tangle": ExtResource("9_sock"),
+&"spill_slide": ExtResource("10_spill")
 })
 volumes_db = Dictionary[StringName, float]({
 &"bump": -4.0,
 &"dock": -3.0,
+&"dog_yip": -3.0,
+&"door_open": -3.0,
 &"level_clear": -3.0,
 &"power_on": -3.0,
 &"power_up": -3.0,
-&"slurp": -6.0
+&"slurp": -6.0,
+&"sock_tangle": -3.0,
+&"spill_slide": -4.0
 })
 slurp_pitch_step = 0.06
 slurp_max_steps = 12

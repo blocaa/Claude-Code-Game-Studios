@@ -10,7 +10,11 @@ extends Node2D
 ## which of the four cells are walls. The piece art is authored in grey and tinted by
 ## `RoomLookConfig.get_wall_tint()`. Each family of pieces is packed into one runtime atlas so the
 ## floor and the walls cost a handful of draw calls, not one per tile.
-## Implements: design/art/art-bible.md sections 2, 4, 6; story-009-kitchen-room-look.
+## Doors and switches (story-016) are drawn as sprites on top of the floor; `open_doors` slides a
+## colour's doors away and presses its switches (instantly under `reduce_motion`).
+## Floor hazards (story-017): a puddle sprite per spill tile and a sock sprite per sock tile; `poof_sock`
+## shrinks a sock away with a few sparkles (instantly under `reduce_motion`).
+## Implements: design/art/art-bible.md sections 2, 4, 6; story-009-kitchen-room-look, story-016-doors-and-switches, story-017-socks-and-spills.
 
 ## Side of one exported tile texture in pixels (48 px logical at the 3x export).
 const TEXTURE_PX: int = 144
@@ -21,11 +25,18 @@ const WALL_PIECES: PackedStringArray = [
 	"outer_nw", "outer_ne", "outer_se", "outer_sw",
 	"inner_nw", "inner_ne", "inner_se", "inner_sw",
 ]
-## Floor tiles: three scuffed variants, then the clean one; `env_floor_<name>.png`.
+## Floor tiles: three scuffed variants, then the clean one; `<RoomLookConfig.floor_prefix><name>.png`.
 const FLOOR_PIECES: PackedStringArray = ["dirty_a", "dirty_b", "dirty_c", "clean"]
 const FLOOR_DIRTY_VARIANTS: int = 3
-## Appliance kinds that have a symbol; `env_symbol_<kind>.png`.
-const SYMBOL_KINDS: PackedStringArray = ["hob", "sink", "fridge"]
+## Appliance kinds that have a symbol; `env_symbol_<kind>.png`. Every kind needs its PNG (the atlas loads
+## them all): Kitchen appliances, the Living Room furniture (story-018), then the Kids' Room furniture (story-019).
+const SYMBOL_KINDS: PackedStringArray = ["hob", "sink", "fridge", "sofa", "tv", "bookshelf", "plant", "bed", "toybox", "desk"]
+## The drawn symbol of each door / switch colour pair, by colour index: `env_door_<shape>.png` and
+## `env_switch_<shape>.png`. The shape tells the pairs apart when colour does not.
+const PAIR_SHAPES: PackedStringArray = ["circle", "triangle", "square"]
+
+## When true, doors open and switches press at once, with no slide or sink animation.
+var reduce_motion: bool = false
 
 var _config: RoomLookConfig
 var _data: LevelData
@@ -41,6 +52,13 @@ var _glint_timer: float = 0.0
 var _won: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _redraw_pending: bool = false
+var _theme: HudTheme
+var _layer_scale: float = 1.0
+## Door and switch sprites by colour index.
+var _door_sprites: Dictionary[int, Array] = {}
+var _switch_sprites: Dictionary[int, Array] = {}
+## Sock sprites by tile.
+var _sock_sprites: Dictionary[Vector2i, Sprite2D] = {}
 
 
 ## Builds the view. `mess_cells` are the tiles that start dirty (every other floor tile starts
@@ -52,7 +70,9 @@ func setup(level_data: LevelData, cell_size: int, config: RoomLookConfig, mess_c
 	_config = config
 	_rng.seed = level_data.mess_seed
 	z_index = -20
+	_theme = HudTheme.shared()
 	var layer_scale: float = float(cell_size) / float(TEXTURE_PX)
+	_layer_scale = layer_scale
 	var size: Vector2i = level_data.get_size()
 	_add_backdrop(backdrop_bottom)
 	_floor = _make_layer(_build_floor_set(), Vector2.ZERO, layer_scale, 0)
@@ -79,7 +99,13 @@ func setup(level_data: LevelData, cell_size: int, config: RoomLookConfig, mess_c
 	for cell: Vector2i in appliances:
 		var index: int = SYMBOL_KINDS.find(String(appliances[cell]))
 		if index != -1:
-			symbols.set_cell(cell, 0, Vector2i(index, 0))
+			symbols.set_cell(cell, 0, _atlas_coords(index))
+	for cell: Vector2i in level_data.get_spill_cells():
+		_add_hazard_sprite(cell, "env_hazard_spill.png", 1)
+	for cell: Vector2i in level_data.get_sock_cells():
+		_sock_sprites[cell] = _add_hazard_sprite(cell, "env_hazard_sock.png", 2)
+	_add_pair_sprites(level_data.get_switch_cells(), "env_switch_", _switch_sprites, 1, true)
+	_add_pair_sprites(level_data.get_door_cells(), "env_door_", _door_sprites, 2, false)
 	_add_glow(Vector2(size.x * cell_size, size.y * cell_size))
 	_glints = _GlintLayer.new()
 	_glints.z_index = 4
@@ -140,6 +166,81 @@ func show_cleared() -> void:
 	tween.tween_property(_glow, "modulate:a", 1.0, _config.win_tween_seconds)
 	for i: int in _config.win_sparkle_count:
 		_add_sparkle(_glint_cells[_rng.randi_range(0, _glint_cells.size() - 1)], _config.sparkle_size_px)
+
+
+## The doors of `colour_index` slide away (over `HudTheme.door_open_seconds`, then they are gone and
+## the floor shows) with a few sparkles over `cells`, and the switches of that colour show pressed.
+func open_doors(colour_index: int, cells: Array[Vector2i]) -> void:
+	for cell: Vector2i in cells:
+		for i: int in _theme.door_sparkle_count:
+			_add_sparkle(cell, _config.sparkle_size_px)
+	for sprite: Sprite2D in _door_sprites.get(colour_index, []):
+		if reduce_motion:
+			sprite.queue_free()
+			continue
+		# Slide into the wall line: shrink along the axis the door sits in, pinned to one edge.
+		var cell: Vector2i = sprite.get_meta("cell")
+		var along_x: bool = _data.is_wall(cell + Vector2i.LEFT) and _data.is_wall(cell + Vector2i.RIGHT)
+		var tween: Tween = sprite.create_tween()
+		tween.tween_property(sprite, "scale:x" if along_x else "scale:y", 0.0, _theme.door_open_seconds)
+		tween.tween_callback(sprite.queue_free)
+	_door_sprites.erase(colour_index)
+	for sprite: Sprite2D in _switch_sprites.get(colour_index, []):
+		var pressed_scale: Vector2 = Vector2.ONE * _layer_scale * _theme.switch_pressed_scale
+		if reduce_motion:
+			sprite.scale = pressed_scale
+			sprite.modulate = _theme.switch_pressed_tint
+			continue
+		var tween: Tween = sprite.create_tween().set_parallel(true)
+		tween.tween_property(sprite, "scale", pressed_scale, _theme.switch_press_seconds)
+		tween.tween_property(sprite, "modulate", _theme.switch_pressed_tint, _theme.switch_press_seconds)
+
+
+## The sock on `cell` shrinks away with a few sparkles; instant (no sparkles) under reduced motion.
+## Does nothing when the tile has no sock sprite.
+func poof_sock(cell: Vector2i) -> void:
+	var sprite: Sprite2D = _sock_sprites.get(cell)
+	if sprite == null:
+		return
+	_sock_sprites.erase(cell)
+	if reduce_motion:
+		sprite.queue_free()
+		return
+	for i: int in _theme.sock_poof_sparkle_count:
+		_add_sparkle(cell, _config.sparkle_size_px)
+	var tween: Tween = sprite.create_tween()
+	tween.tween_property(sprite, "scale", Vector2.ZERO, _theme.sock_poof_seconds)
+	tween.tween_callback(sprite.queue_free)
+
+
+## A centred sprite of `file_name` in the middle of `cell` (a sock or a puddle).
+func _add_hazard_sprite(cell: Vector2i, file_name: String, z: int) -> Sprite2D:
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = load(_config.texture_dir + file_name) as Texture2D
+	sprite.position = (Vector2(cell) + Vector2(0.5, 0.5)) * float(_cell_size)
+	sprite.scale = Vector2.ONE * _layer_scale
+	sprite.z_index = z
+	add_child(sprite)
+	return sprite
+
+
+## One sprite per door (or switch) tile, filed under its colour index in `store`. A `centered`
+## sprite scales about its middle (a switch sinking); the others about their top-left corner.
+func _add_pair_sprites(cells: Dictionary[Vector2i, int], prefix: String, store: Dictionary[int, Array], z: int, centered: bool) -> void:
+	var corner_to_middle: Vector2 = Vector2.ONE * float(_cell_size) * 0.5 if centered else Vector2.ZERO
+	for cell: Vector2i in cells:
+		var colour: int = cells[cell]
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.texture = load(_config.texture_dir + prefix + PAIR_SHAPES[colour] + ".png") as Texture2D
+		sprite.centered = centered
+		sprite.position = Vector2(cell) * float(_cell_size) + corner_to_middle
+		sprite.scale = Vector2.ONE * _layer_scale
+		sprite.z_index = z
+		sprite.set_meta("cell", cell)
+		add_child(sprite)
+		if not store.has(colour):
+			store[colour] = []
+		store[colour].append(sprite)
 
 
 ## Starts a sparkle at a spot inside `cell`, unless the pool is full.
@@ -213,7 +314,7 @@ func _new_tile_set() -> TileSet:
 func _build_floor_set() -> TileSet:
 	var tile_set: TileSet = _new_tile_set()
 	var tones: Array[Color] = [_config.floor_color, _config.floor_color, _config.floor_color, _config.get_clean_tone()]
-	_add_atlas(tile_set, "env_floor_", FLOOR_PIECES, tones)
+	_add_atlas(tile_set, _config.floor_prefix, FLOOR_PIECES, tones)
 	return tile_set
 
 

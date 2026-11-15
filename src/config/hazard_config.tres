@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HazardConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/hazards/hazard_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+tangle_seconds = 1.0
+tangle_wiggle_degrees = 12.0
+tangle_wiggle_hz = 6.0
+slide_speed_tiles_per_second = 3.6

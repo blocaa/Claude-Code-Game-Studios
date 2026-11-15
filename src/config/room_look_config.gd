@@ -8,6 +8,10 @@ extends Resource
 @export_group("Textures")
 ## Folder holding the env_* PNGs exported by tools/export_art.gd.
 @export_dir var texture_dir: String = "res://assets/art/env/"
+## File-name prefix of this room's four floor tiles in `texture_dir`: `<prefix>dirty_a.png`,
+## `dirty_b`, `dirty_c` and `clean`. The Kitchen uses the sand tiles ("env_floor_"), the Living
+## Room its wood planks ("env_floor_wood_", story-018-living-room).
+@export var floor_prefix: String = "env_floor_"
 
 @export_group("Floor")
 ## Dirty floor: Kitchen Oat (art bible section 4).

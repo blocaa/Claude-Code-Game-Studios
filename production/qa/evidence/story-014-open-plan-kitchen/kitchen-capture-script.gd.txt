@@ -1,0 +1,84 @@
+extends SceneTree
+## Story 014 capture: the level select with six Kitchens, then each Kitchen at the start (with the
+## steering pad) and played by a depth-first tour to the level-end card. The tour is a smoke test
+## (does every level play from start to the end card?), not a star test: it wastes battery and the
+## pet may catch the bot, so a fail card also counts as "reached the end".
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/story-014-open-plan-kitchen/"
+const SPEED: float = 4.0
+var _flow: GameFlow
+var _tour: Array[Vector2i] = []
+var _step: int = 0
+var _vacuum: Vacuum
+var _level: Level
+var _ended: bool = false
+var _result: LevelResult
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png(OUT + name)
+	print("saved ", name)
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _initialize() -> void:
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	_flow.level_ended.connect(func(r: LevelResult) -> void:
+		_ended = true
+		_result = r)
+	await _wait(0.6)
+	print("levels listed: ", _flow.levels.size())
+	await _shot("00-level-select-six-kitchens.png")
+	for index: int in _flow.levels.size():
+		var data: LevelData = _flow.levels[index]
+		_ended = false
+		_flow.level_select.level_chosen.emit(data)
+		await _wait(1.0)
+		_level = _flow.current_level
+		_vacuum = _level.vacuum
+		print("%s scale=%.3f tile=%.1fpx maze_bottom=%.0f pad_top=%.0f" % [data.id, _level.scale.x, _level.cell_size * _level.scale.x,
+				_level.position.y + data.get_size().y * _level.cell_size * _level.scale.y, _level.hud.get("_pad").get_global_rect().position.y])
+		await _shot("%02d-%s-start.png" % [index + 1, data.id])
+		_tour = _build_tour(data.find_cell(LevelData.START))
+		_step = 0
+		_vacuum.cell_entered.connect(func(_c: Vector2i) -> void:
+			_step += 1
+			_request_next())
+		_request_next()
+		Engine.time_scale = SPEED
+		var waited: float = 0.0
+		while not _ended and waited < 240.0:
+			await _wait(0.5)
+			waited += 0.5 * (1.0 if Engine.time_scale == 0.0 else 1.0)
+		Engine.time_scale = 1.0
+		print("%s ended=%s won=%s stars=%d cleaned=%d%% combo=%d bars=%d" % [data.id, _ended, _result.won if _ended else false,
+				_result.stars if _ended else -1, roundi(_result.cleaned_fraction * 100.0) if _ended else -1, _result.best_combo if _ended else -1, _result.bars_left if _ended else -1])
+		await _wait(1.2)
+		await _shot("%02d-%s-end-card.png" % [index + 1, data.id])
+		_flow.level_end.select_pressed.emit()
+		await _wait(0.4)
+	quit()
+func _request_next() -> void:
+	if _step + 1 < _tour.size():
+		_vacuum.request_heading(_tour[_step + 1] - _tour[_step])
+func _build_tour(start: Vector2i) -> Array[Vector2i]:
+	var tour: Array[Vector2i] = [start]
+	var visited: Dictionary[Vector2i, bool] = {start: true}
+	var stack: Array[Vector2i] = [start]
+	while not stack.is_empty():
+		var here: Vector2i = stack.back()
+		var next_cell: Vector2i = here
+		for dir: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+			var candidate: Vector2i = here + dir
+			if not visited.has(candidate) and not _level.is_wall(candidate):
+				next_cell = candidate
+				break
+		if next_cell == here:
+			stack.pop_back()
+			if not stack.is_empty():
+				tour.append(stack.back())
+		else:
+			visited[next_cell] = true
+			stack.append(next_cell)
+			tour.append(next_cell)
+	return tour

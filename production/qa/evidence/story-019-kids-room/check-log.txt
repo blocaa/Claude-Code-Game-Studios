@@ -1,0 +1,55 @@
+Story 019 check log — 2026-11-15
+
+## Level check (tools/check_levels.gd, exit 0)
+kitchen_01: 11x11 floor=71 open3+=82% deadend=0 tile=48.0px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_02: 11x12 floor=78 open3+=82% deadend=0 tile=45.7px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_03: 12x12 floor=82 open3+=68% deadend=0 tile=45.0px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_04: 13x12 floor=86 open3+=52% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_05: 13x12 floor=90 open3+=72% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=4 ok
+kitchen_06: 13x12 floor=94 open3+=80% deadend=1 tile=41.5px door_colours=1 socks=0 spills=0 cat=1 dog=0 battery_target=4 ok
+living_01: 13x13 floor=99 open3+=72% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+living_02: 13x13 floor=102 open3+=69% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=0 dog=1 battery_target=3 ok
+living_03: 13x13 floor=105 open3+=72% deadend=0 tile=41.5px door_colours=0 socks=2 spills=0 cat=1 dog=0 battery_target=3 ok
+living_04: 13x13 floor=108 open3+=80% deadend=0 tile=41.5px door_colours=0 socks=2 spills=3 cat=0 dog=1 battery_target=4 ok
+living_05: 13x13 floor=111 open3+=82% deadend=0 tile=41.5px door_colours=0 socks=2 spills=5 cat=1 dog=1 battery_target=4 ok
+living_06: 13x13 floor=112 open3+=87% deadend=0 tile=41.5px door_colours=1 socks=2 spills=5 cat=1 dog=1 battery_target=4 ok
+kids_01: 13x13 floor=113 open3+=96% deadend=0 tile=41.5px door_colours=0 socks=2 spills=0 cat=1 dog=0 battery_target=3 ok
+kids_02: 13x13 floor=114 open3+=95% deadend=0 tile=41.5px door_colours=0 socks=2 spills=3 cat=0 dog=1 battery_target=3 ok
+kids_03: 13x13 floor=115 open3+=95% deadend=0 tile=41.5px door_colours=1 socks=2 spills=3 cat=1 dog=0 battery_target=3 ok
+kids_04: 13x13 floor=116 open3+=95% deadend=0 tile=41.5px door_colours=1 socks=2 spills=4 cat=1 dog=1 battery_target=4 ok
+kids_05: 13x13 floor=117 open3+=93% deadend=0 tile=41.5px door_colours=2 socks=3 spills=4 cat=1 dog=1 battery_target=4 ok
+kids_06: 13x13 floor=118 open3+=92% deadend=0 tile=41.5px door_colours=3 socks=2 spills=5 cat=1 dog=1 battery_target=4 ok
+levels checked: 18
+
+## Capture A (kids-capture-script.gd.txt; pets active, greedy tour bot at 4x, does not dodge pets)
+kids_01 scale=0.865 tile=41.5px pets=1 dog=false
+kids_01 pets ended won=false stars=0 cleaned=67% combo=72 (target 50) bars=5 (target 3) caught_out=true
+kids_02 scale=0.865 tile=41.5px pets=1 dog=true
+kids_02 pets ended won=false stars=0 cleaned=48% combo=50 (target 52) bars=5 (target 3) caught_out=true
+kids_03 scale=0.865 tile=41.5px pets=1 dog=false
+kids_03 pets ended won=true stars=3 cleaned=100% combo=79 (target 54) bars=5 (target 3) caught_out=false
+kids_04 scale=0.865 tile=41.5px pets=2 dog=true
+kids_04 pets ended won=true stars=2 cleaned=100% combo=55 (target 56) bars=5 (target 4) caught_out=false
+kids_05 scale=0.865 tile=41.5px pets=2 dog=true
+kids_05 pets ended won=false stars=0 cleaned=73% combo=72 (target 58) bars=5 (target 4) caught_out=true
+kids_06 scale=0.865 tile=41.5px pets=2 dog=true
+kids_06 pets ended won=false stars=0 cleaned=71% combo=33 (target 60) bars=5 (target 4) caught_out=true
+
+## Solver check (kids-solver-script.gd.txt; pets frozen, best policy per level from an offline search; writes 20-25)
+kids_01 FROZEN ended won=true stars=3 cleaned=100% combo=107 (target 50) bars=5 (target 3)
+kids_02 FROZEN ended won=true stars=3 cleaned=100% combo=105 (target 52) bars=5 (target 3)
+kids_03 FROZEN ended won=true stars=3 cleaned=100% combo=69 (target 54) bars=5 (target 3)
+kids_04 FROZEN ended won=true stars=3 cleaned=100% combo=102 (target 56) bars=5 (target 4)
+kids_05 FROZEN ended won=true stars=3 cleaned=100% combo=65 (target 58) bars=5 (target 4)
+kids_06 FROZEN ended won=true stars=3 cleaned=100% combo=89 (target 60) bars=5 (target 4)
+
+## Level select (kids-level-select-script.gd.txt; writes 26-31)
+kitchen: 6 levels, unlocked=true, coming_soon=false
+living_room: 6 levels, unlocked=true, coming_soon=false
+kids_room: 6 levels, unlocked=true, coming_soon=false
+levels in all rooms: 18
+
+## Regression captures (--write-movie, --fixed-fps 60)
+- story_005 to 2100 frames: kitchen_01 won at frame 1923, 3 stars (unchanged)
+- story_006 to 900 frames: 13 CHECK PASS, 0 FAIL
+- story_007 to 950 frames: 22 CHECK PASS, 0 FAIL

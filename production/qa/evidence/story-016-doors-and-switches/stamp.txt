@@ -1,0 +1,17 @@
+Reviewed-Content-Hash: src/gameplay/level/level_data.gd 53e05669f4647dcb2acb80724777bf216ff16881
+Reviewed-Content-Hash: src/gameplay/level/door_state.gd 3a218cf3c7c85fa28c944197ff1cae1597117875
+Reviewed-Content-Hash: src/gameplay/level/level.gd ff904b4109b02e120f47c8b64277ed4ee0f3f678
+Reviewed-Content-Hash: src/gameplay/level/room_view.gd 2564b017c6b97f6392828ff0fd5a8137eae49338
+Reviewed-Content-Hash: src/config/hud_theme.gd 91439e165c953bcebf09ab21abca77023d940a21
+Reviewed-Content-Hash: src/config/sound_config.gd cb2b66e10c154f3c478853bd7ecf40c7dac1ea7c
+Reviewed-Content-Hash: src/config/sound_config.tres 173b6ea770f779d1ac76ea5979be0a99262d7452
+Reviewed-Content-Hash: src/audio/audio_router.gd ff3eb46eb8a5c9085b0100908eec2d8804d94cf0
+Reviewed-Content-Hash: tools/make_sfx.gd 714ff365617e25622eac8e137bd87d18dcf30676
+Reviewed-Content-Hash: tools/check_levels.gd acc7262a252303f90717c5ceca66519bdea2919f
+Reviewed-Content-Hash: assets/data/levels/kitchen_06.tres 98727f0f758298853f5c4b2bb38357b89195465d
+Reviewed-Content-Hash: assets/art/source/env_door_circle.svg cc79199298247ce186f9ab99349f0bb54a451598
+Reviewed-Content-Hash: assets/art/source/env_door_triangle.svg 3b73dc90f5f3d7c51f71940bd4467dd9846f54e1
+Reviewed-Content-Hash: assets/art/source/env_door_square.svg 4b69fbac954c3c6420b2f59b4f641f87bd9e7c7d
+Reviewed-Content-Hash: assets/art/source/env_switch_circle.svg b755c73584174c38d974912dc095bbeda46a9b34
+Reviewed-Content-Hash: assets/art/source/env_switch_triangle.svg 061236fb1716e86e40436fef530a3f105f3b9230
+Reviewed-Content-Hash: assets/art/source/env_switch_square.svg 86b110ec927a78147287e34aed414396e1466b59

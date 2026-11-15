@@ -1,12 +1,12 @@
 # Story 018: Living Room (look, dog, 6 levels)
 
 > **Epic**: Sweep Bots! MVP
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-05
+> **Last Updated**: 2026-11-14
 
 ## Context
 
@@ -51,12 +51,17 @@
 
 ## Files
 
-- `src/config/room_look_living.tres` (new), `assets/data/rooms/living_room.tres`
-- `assets/data/levels/living_01.tres` … `living_06.tres` (new)
-- `src/gameplay/hazards/pet.gd`, `src/config/pet_config.gd`, `src/config/pet_dog.tres` (new)
-- `assets/art/source/` furniture, floor and dog SVGs; dog sound in `tools/make_sfx.gd`
-
----
+- `src/config/pet_config.gd`, `src/gameplay/hazards/pet.gd` (naps; one pet script, one config per animal)
+- `src/config/pet_dog.tres` (new: the dog, 2.3 tiles/s, naps)
+- `src/gameplay/level/level_data.gd` (dog letter G, pet rules, furniture kinds)
+- `src/gameplay/level/level.gd`, `level.tscn` (pets list, dog spawn, pet_woke_up)
+- `src/gameplay/level/room_view.gd` (furniture kinds, floor prefix, symbol atlas fix)
+- `src/config/room_look_config.gd` (floor_prefix), `src/config/room_look_living.tres` (new)
+- `src/vfx/bot_feel.gd` (catch hop away from the nearest pet)
+- `src/config/sound_config.gd`, `sound_config.tres`, `src/audio/audio_router.gd`, `tools/make_sfx.gd`, `assets/audio/sfx/dog_yip.wav` (dog yip)
+- `tools/check_levels.gd` (living levels, cat/dog counts)
+- `assets/data/rooms/living_room.tres`, `assets/data/levels/living_01.tres` … `living_06.tres` (new)
+- `assets/art/source/cat_dog_body_tan.svg`, `cat_dog_nap_tan.svg`, `env_floor_wood_*.svg`, `env_symbol_{sofa,tv,bookshelf,plant}.svg` (+ exported PNGs)
 
 ## QA Test Cases
 
@@ -76,3 +81,12 @@
 
 - Depends on: `production/epics/sweep-bots/story-015-rooms-and-unlocks.md`, `production/epics/sweep-bots/story-017-socks-and-spills.md`
 - Unlocks: story-019
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-14
+**Criteria**: 7/7 passing (none deferred)
+**Deviations**: Floors are 99–112 tiles, not 118 (13×13 cap with the pad; no grain per the art bible). Dog art is named `cat_dog_*` to match the art bible's family list.
+**Test Evidence**: `production/qa/evidence/story-018-living-room/` (16 screenshots), signed off in `production/qa/evidence/story-018-living-room-evidence.md`; logic tests waived at qa.level minimal
+**Reviewed by**: self, no independent review

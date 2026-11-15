@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs>
+<clipPath id="sock"><path d="M13 7 H28 V24 H36 C41 24 44 27.5 44 32 C44 36.5 41 40 36 40 H21 C16 40 13 36 13 31 Z"/></clipPath>
+</defs>
+<g transform="translate(-4 0)">
+<path d="M13 7 H28 V24 H36 C41 24 44 27.5 44 32 C44 36.5 41 40 36 40 H21 C16 40 13 36 13 31 Z" fill="#33264D" opacity="0.18" transform="translate(2 2)"/>
+<path d="M13 7 H28 V24 H36 C41 24 44 27.5 44 32 C44 36.5 41 40 36 40 H21 C16 40 13 36 13 31 Z" fill="#FFFFFF"/>
+<g clip-path="url(#sock)">
+<rect x="10" y="5" width="22" height="8" fill="#A0643C"/>
+<rect x="10" y="16.5" width="22" height="2.8" fill="#A0643C"/>
+<rect x="10" y="21.3" width="22" height="2.8" fill="#A0643C"/>
+<rect x="38" y="22" width="10" height="20" fill="#A0643C"/>
+<rect x="10" y="32" width="9" height="10" fill="#A0643C"/>
+</g>
+<path d="M13 13 H28" fill="none" stroke="#33264D" stroke-width="2"/>
+<path d="M13 7 H28 V24 H36 C41 24 44 27.5 44 32 C44 36.5 41 40 36 40 H21 C16 40 13 36 13 31 Z" fill="none" stroke="#33264D" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg>

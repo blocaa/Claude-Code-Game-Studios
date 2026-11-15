@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RoomData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/config/room_data.gd" id="1_room"]
+[ext_resource type="Script" path="res://src/gameplay/level/level_data.gd" id="2_ld"]
+[ext_resource type="Resource" path="res://src/config/room_look_kitchen.tres" id="3_look"]
+[ext_resource type="Resource" path="res://assets/data/levels/kitchen_01.tres" id="4_k1"]
+[ext_resource type="Resource" path="res://assets/data/levels/kitchen_02.tres" id="5_k2"]
+[ext_resource type="Resource" path="res://assets/data/levels/kitchen_03.tres" id="6_k3"]
+[ext_resource type="Resource" path="res://assets/data/levels/kitchen_04.tres" id="7_k4"]
+[ext_resource type="Resource" path="res://assets/data/levels/kitchen_05.tres" id="8_k5"]
+[ext_resource type="Resource" path="res://assets/data/levels/kitchen_06.tres" id="9_k6"]
+
+[resource]
+script = ExtResource("1_room")
+id = &"kitchen"
+display_name = "Kitchen"
+look = ExtResource("3_look")
+levels = Array[ExtResource("2_ld")]([ExtResource("4_k1"), ExtResource("5_k2"), ExtResource("6_k3"), ExtResource("7_k4"), ExtResource("8_k5"), ExtResource("9_k6")])
+stars_to_unlock = 0

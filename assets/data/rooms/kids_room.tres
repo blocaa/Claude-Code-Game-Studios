@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RoomData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/config/room_data.gd" id="1_room"]
+[ext_resource type="Script" path="res://src/gameplay/level/level_data.gd" id="2_ld"]
+[ext_resource type="Resource" path="res://src/config/room_look_kids.tres" id="3_look"]
+[ext_resource type="Resource" path="res://assets/data/levels/kids_01.tres" id="4_l1"]
+[ext_resource type="Resource" path="res://assets/data/levels/kids_02.tres" id="5_l2"]
+[ext_resource type="Resource" path="res://assets/data/levels/kids_03.tres" id="6_l3"]
+[ext_resource type="Resource" path="res://assets/data/levels/kids_04.tres" id="7_l4"]
+[ext_resource type="Resource" path="res://assets/data/levels/kids_05.tres" id="8_l5"]
+[ext_resource type="Resource" path="res://assets/data/levels/kids_06.tres" id="9_l6"]
+
+[resource]
+script = ExtResource("1_room")
+id = &"kids_room"
+display_name = "Kids' Room"
+look = ExtResource("3_look")
+levels = Array[ExtResource("2_ld")]([ExtResource("4_l1"), ExtResource("5_l2"), ExtResource("6_l3"), ExtResource("7_l4"), ExtResource("8_l5"), ExtResource("9_l6")])
+stars_to_unlock = 25

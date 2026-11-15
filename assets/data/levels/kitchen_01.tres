@@ -6,20 +6,20 @@
 [ext_resource type="Resource" path="res://src/config/mess_types/blue_glitter.tres" id="4_blue"]
 [ext_resource type="Resource" path="res://src/config/mess_types/yellow_popcorn.tres" id="5_yellow"]
 [ext_resource type="Resource" path="res://src/config/mess_types/green_dust_bunny.tres" id="6_green"]
-[ext_resource type="Resource" path="res://src/config/power_ups/super_wheels.tres" id="7_wheels"]
-[ext_resource type="Resource" path="res://src/config/power_ups/dual_brushes.tres" id="8_brushes"]
+[ext_resource type="Resource" path="res://src/config/power_ups/super_wheels.tres" id="9_wheels"]
+[ext_resource type="Resource" path="res://src/config/power_ups/dual_brushes.tres" id="10_brushes"]
 
 [resource]
 script = ExtResource("1_ld")
 id = &"kitchen_01"
 display_name = "Kitchen 1"
-layout = PackedStringArray("###########", "#S........#", "#.##...##.#", "#........W#", "#.#.###.#.#", "#....P....#", "#.##.#.##.#", "#B........#", "#.#.....#.#", "#....D....#", "###########")
+layout = PackedStringArray("###########", "#S........#", "#..##.##..#", "#.........#", "#.W.....B.#", "#...#P#...#", "#.........#", "#..##.##..#", "#.........#", "#....D....#", "###########")
 mess_types = Array[ExtResource("2_mt")]([ExtResource("3_pink"), ExtResource("4_blue"), ExtResource("5_yellow"), ExtResource("6_green")])
 mess_weights = PackedInt32Array(3, 3, 2, 2)
 mess_run_length = 3
 mess_seed = 11
-super_wheels = ExtResource("7_wheels")
-dual_brushes = ExtResource("8_brushes")
+super_wheels = ExtResource("9_wheels")
+dual_brushes = ExtResource("10_brushes")
 pet_seed = 1
 clean_one_star_fraction = 0.8
 clean_two_star_fraction = 1.0
@@ -27,4 +27,4 @@ combo_target = 15
 battery_bars_target = 3
 coins_per_star = 10
 
-appliances = Array[Dictionary]([{"cell": Vector2i(3, 0), "kind": &"hob"}, {"cell": Vector2i(6, 0), "kind": &"sink"}, {"cell": Vector2i(9, 0), "kind": &"fridge"}, {"cell": Vector2i(0, 6), "kind": &"hob"}])
+appliances = Array[Dictionary]([{"cell": Vector2i(2, 0), "kind": &"fridge"}, {"cell": Vector2i(5, 0), "kind": &"hob"}, {"cell": Vector2i(8, 0), "kind": &"sink"}, {"cell": Vector2i(0, 6), "kind": &"hob"}])

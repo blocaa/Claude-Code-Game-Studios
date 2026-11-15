@@ -1,12 +1,12 @@
 # Story 014: Open-plan Kitchen (6 levels)
 
 > **Epic**: Sweep Bots! MVP
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Config/Data
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-05
+> **Last Updated**: 2026-11-14
 
 ## Context
 
@@ -52,11 +52,11 @@
 
 ## Files
 
-- `assets/data/levels/kitchen_01.tres` … `kitchen_06.tres`
-- `src/ui/level_select/level_select.gd` (only if the level list is not already data-driven)
-- `tools/check_levels.gd` (new: reachability and dead-end check)
-
----
+- `assets/data/levels/kitchen_01.tres`, `kitchen_02.tres`, `kitchen_03.tres` (new open-plan layouts, same ids)
+- `assets/data/levels/kitchen_04.tres`, `kitchen_05.tres`, `kitchen_06.tres` (new)
+- `src/gameplay/level/game_flow.tscn` (level list: six Kitchens)
+- `src/ui/level_select/level_select.gd` (level cards scroll; inset focus ring)
+- `tools/check_levels.gd` (new: validate, dead ends, open floor, tile size, floor growth)
 
 ## QA Test Cases
 
@@ -68,7 +68,7 @@
 
 **Story Type**: Config/Data
 **Required evidence**: smoke check (advisory) — the level check script's output, plus a screenshot of each new layout in `production/qa/evidence/story-014-open-plan-kitchen/`
-**Status**: [ ] Not yet created
+**Status**: [x] Created (production/qa/evidence/story-014-open-plan-kitchen/)
 
 ---
 
@@ -76,3 +76,12 @@
 
 - Depends on: `production/epics/sweep-bots/story-013-steering-pad.md` (screen space for the board)
 - Unlocks: story-015
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-14
+**Criteria**: 7/7 passing (open feel, difficulty order and 3-star winnability confirmed by the owner's play-test; the rest by the level check and retained screenshots)
+**Deviations**: Advisory — `src/ui/level_select/level_select.gd` changed so the six level cards scroll (the story said only if the list was not data-driven; the owner chose scrolling over waiting for story 015). Out of scope for awareness — `src/config/hud_theme.gd` changed for the owner's 2026-11-14 request to shrink the steering pad from 200 to 150 px.
+**Test Evidence**: production/qa/evidence/story-014-open-plan-kitchen/ (check-log.txt, 6 level screenshots + end cards, level-select scroll images, stamp.txt); no smoke report (waived at qa.level minimal). `00-` and `09-` images predate the scroll fix and the 150 px pad.
+**Reviewed by**: self, no independent review

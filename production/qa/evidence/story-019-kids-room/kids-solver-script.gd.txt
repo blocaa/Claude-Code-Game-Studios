@@ -1,0 +1,211 @@
+extends SceneTree
+## Solver check for story 019: for each Kids level, search tour-bot policies offline (direction order,
+## keep heading, fewest-free-neighbours rule, switches first), estimating the best combo from the cell
+## sequence (a run breaks after more than GAP steps without mess). Then play the best policy in the real
+## level at 4x with the pets frozen and report the real stars, combo and battery.
+const GAP: int = 3
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/story-019-kids-room/"
+const R: Vector2i = Vector2i.RIGHT
+const DN: Vector2i = Vector2i.DOWN
+const L: Vector2i = Vector2i.LEFT
+const U: Vector2i = Vector2i.UP
+## The best policy per level found by the offline search (estimate) and confirmed in-game.
+var BEST: Array = [
+	{"order": [R, DN, U, L], "keep": false, "warn": false, "switch_first": true},
+	{"order": [R, DN, U, L], "keep": false, "warn": true, "switch_first": true},
+	{"order": [DN, R, L, U], "keep": false, "warn": false, "switch_first": false},
+	{"order": [DN, R, U, L], "keep": false, "warn": false, "switch_first": true},
+	{"order": [R, DN, U, L], "keep": false, "warn": false, "switch_first": true},
+	{"order": [DN, U, L, R], "keep": false, "warn": false, "switch_first": true},
+]
+const SPEED: float = 4.0
+var _flow: GameFlow
+var _level: Level
+var _ended: bool = false
+var _result: LevelResult
+var _visited: Dictionary[Vector2i, bool] = {}
+var _opened: Dictionary[int, bool] = {}
+var _heading: Vector2i = Vector2i.RIGHT
+var _policy: Dictionary = {}
+var _data: LevelData
+var _mess: Dictionary[Vector2i, MessType] = {}
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _initialize() -> void:
+	create_timer(900.0).timeout.connect(func() -> void:
+		print("TIMEOUT")
+		quit(1))
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	_flow.level_ended.connect(func(r: LevelResult) -> void:
+		_ended = true
+		_result = r)
+	await _wait(0.6)
+	var kids: RoomData = _flow.rooms[2]
+	for index: int in kids.levels.size():
+		var data: LevelData = kids.levels[index]
+		_data = data
+		_policy = BEST[index]
+		_flow.level_select.level_chosen.emit(data)
+		await _wait(1.0)
+		_level = _flow.current_level
+		await _play(data)
+		await _wait(1.2)
+		await process_frame
+		await process_frame
+		root.get_texture().get_image().save_png(OUT + "%02d-%s-solver-win-card.png" % [index + 20, data.id])
+		print("saved %02d-%s-solver-win-card.png" % [index + 20, data.id])
+		_flow.level_end.select_pressed.emit()
+		await _wait(0.4)
+	quit()
+func _orders() -> Array:
+	var dirs: Array = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+	var out: Array = []
+	for a: Vector2i in dirs:
+		for b: Vector2i in dirs:
+			for c: Vector2i in dirs:
+				for d: Vector2i in dirs:
+					var o: Array = [a, b, c, d]
+					var ok: bool = true
+					for i: int in 4:
+						if o.count(o[i]) > 1:
+							ok = false
+					if ok:
+						out.append(o)
+	return out
+func _simulate() -> int:
+	_visited = {}
+	_opened = {}
+	_heading = Vector2i.RIGHT
+	var cell: Vector2i = _data.find_cell(LevelData.START)
+	_visited[cell] = true
+	_mess = _data.build_mess_plan()
+	var mess: Dictionary[Vector2i, MessType] = _mess
+	var run: int = 0
+	var best: int = 0
+	var gap: int = 0
+	for i: int in 2000:
+		var dir: Vector2i = _choose(cell)
+		if dir == Vector2i.ZERO:
+			break
+		cell += dir
+		_heading = dir
+		var fresh: bool = not _visited.has(cell)
+		_visited[cell] = true
+		var colour: int = _data.switch_colour(cell)
+		if colour != -1:
+			_opened[colour] = true
+		if fresh and mess.has(cell):
+			run = run + 1 if gap <= GAP else 1
+			gap = 0
+			best = maxi(best, run)
+		else:
+			gap += 1
+			if _data.get_sock_cells().has(cell):
+				gap += GAP + 1
+	return best
+func _play(data: LevelData) -> void:
+	_ended = false
+	for pet: Pet in _level.pets:
+		pet.set_physics_process(false)
+	_visited = {}
+	_opened = {}
+	_heading = Vector2i.RIGHT
+	_mess = data.build_mess_plan()
+	var start: Vector2i = data.find_cell(LevelData.START)
+	_visited[start] = true
+	_level.vacuum.cell_entered.connect(_on_cell)
+	var dir: Vector2i = _choose(start)
+	_heading = dir
+	_level.vacuum.request_heading(dir)
+	Engine.time_scale = SPEED
+	var waited: float = 0.0
+	while not _ended and waited < 150.0:
+		await _wait(0.5)
+		waited += 0.5
+	Engine.time_scale = 1.0
+	if _ended:
+		print("%s FROZEN ended won=%s stars=%d cleaned=%d%% combo=%d (target %d) bars=%d (target %d)" % [data.id, _result.won, _result.stars, roundi(_result.cleaned_fraction * 100.0), _result.best_combo, data.combo_target, _result.bars_left, data.battery_bars_target])
+	else:
+		print("%s did not end" % data.id)
+func _on_cell(cell: Vector2i) -> void:
+	_visited[cell] = true
+	var colour: int = _data.switch_colour(cell)
+	if colour != -1:
+		_opened[colour] = true
+	var dir: Vector2i = _choose(cell)
+	if dir != Vector2i.ZERO:
+		_heading = dir
+		_level.vacuum.request_heading(dir)
+func _passable(cell: Vector2i, hazards: bool = true) -> bool:
+	if _data.is_wall(cell):
+		return false
+	if not hazards and (_data.get_sock_cells().has(cell) or _data.get_spill_cells().has(cell)):
+		return false
+	var door: int = _data.door_colour(cell)
+	return door == -1 or _opened.has(door)
+func _wanted(cell: Vector2i) -> bool:
+	return _mess.has(cell) and not _visited.has(cell)
+func _free_neighbours(cell: Vector2i) -> int:
+	var n: int = 0
+	for dir: Vector2i in LevelData.DIRECTIONS:
+		if _passable(cell + dir, false) and _wanted(cell + dir):
+			n += 1
+	return n
+## The next heading from `cell` under `_policy`, or ZERO when no mess is left to reach.
+func _choose(cell: Vector2i) -> Vector2i:
+	var unopened: Dictionary[Vector2i, bool] = {}
+	var sw: Dictionary[Vector2i, int] = _data.get_switch_cells()
+	for c: Vector2i in sw:
+		if not _opened.has(sw[c]):
+			unopened[c] = true
+	if _policy.get("switch_first", false) and not unopened.is_empty():
+		var step: Vector2i = _bfs(cell, unopened, false)
+		if step == Vector2i.ZERO:
+			step = _bfs(cell, unopened, true)
+		if step != Vector2i.ZERO:
+			return step
+	var order: Array = _policy["order"].duplicate()
+	if _policy["keep"]:
+		order.push_front(_heading)
+	var pick: Vector2i = Vector2i.ZERO
+	var pick_free: int = 99
+	for dir: Vector2i in order:
+		var c: Vector2i = cell + dir
+		if _passable(c, false) and _wanted(c):
+			if not _policy["warn"]:
+				return dir
+			var f: int = _free_neighbours(c)
+			if f < pick_free:
+				pick_free = f
+				pick = dir
+	if pick != Vector2i.ZERO:
+		return pick
+	for hazards: bool in [false, true]:
+		var step: Vector2i = _bfs(cell, {}, hazards)
+		if step != Vector2i.ZERO:
+			return step
+	if not unopened.is_empty():
+		return _bfs(cell, unopened, true)
+	return Vector2i.ZERO
+## First step of a shortest path to the nearest goal (or, with no goals, the nearest tile still holding mess).
+func _bfs(cell: Vector2i, goals: Dictionary[Vector2i, bool], hazards: bool) -> Vector2i:
+	var prev: Dictionary[Vector2i, Vector2i] = {cell: cell}
+	var queue: Array[Vector2i] = [cell]
+	var head: int = 0
+	while head < queue.size():
+		var here: Vector2i = queue[head]
+		head += 1
+		var hit: bool = goals.has(here) if not goals.is_empty() else _wanted(here)
+		if hit and here != cell:
+			var step: Vector2i = here
+			while prev[step] != cell:
+				step = prev[step]
+			return step - cell
+		for dir: Vector2i in LevelData.DIRECTIONS:
+			var n: Vector2i = here + dir
+			if not prev.has(n) and _passable(n, hazards):
+				prev[n] = here
+				queue.append(n)
+	return Vector2i.ZERO

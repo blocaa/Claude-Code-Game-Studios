@@ -2,7 +2,7 @@ class_name SoundConfig
 extends Resource
 ## Tunable values for the sound effects: which stream plays for each game event, how loud, how the
 ## slurp's pitch climbs with the combo, and how often a wall bump may sound.
-## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set.
+## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set, story-018-living-room.
 
 ## Event ids the `AudioRouter` plays; the keys of `streams` and `volumes_db`.
 const EVENT_POWER_ON: StringName = &"power_on"
@@ -10,7 +10,12 @@ const EVENT_BUMP: StringName = &"bump"
 const EVENT_SLURP: StringName = &"slurp"
 const EVENT_POWER_UP: StringName = &"power_up"
 const EVENT_DOCK: StringName = &"dock"
+const EVENT_DOOR_OPEN: StringName = &"door_open"
+const EVENT_SOCK_TANGLE: StringName = &"sock_tangle"
+const EVENT_SPILL_SLIDE: StringName = &"spill_slide"
 const EVENT_LEVEL_CLEAR: StringName = &"level_clear"
+## A pet wakes from a nap (the dog's yip, a warning that it moves again; story-018).
+const EVENT_DOG_YIP: StringName = &"dog_yip"
 
 ## The sound played for each event id. An event without a stream is silent.
 @export var streams: Dictionary[StringName, AudioStream] = {}

@@ -1,0 +1,18 @@
+Owner change 2026-11-14: "The navigation is too big and taking up real estate" -> pad 200 -> 150 px (owner picked 150 of 150/130 previews).
+hud_theme.gd: pad_diameter 200->150, pad_bottom_margin 24->16, pad_knob_diameter 84->63, pad_dead_zone 18->14, pad_arrow_size 40->30.
+Replaces story-013 AC-1's 'at least 200 px across'.
+
+## Pad capture (pad-capture-script.gd.txt, story-013 script with a new output folder)
+kitchen_02 scale=(0.951389, 0.951389) pos=(18.83333, 232.0) pad rect=[P: (231.0, 794.0), S: (150.0, 150.0)]
+maze bottom=780.000003814697 pad top=794.0
+saved 01-kitchen2-pad-idle.png
+heading before=(0, 0)
+saved 02-kitchen2-right-arrow-held.png
+after right press heading=(1, 0) cell=(4.51, 1.0)
+saved 03-kitchen2-knob-dragged-down.png
+held down -> turned down: true cell=(5.0, 1.116667)
+released: knob back, heading=(0, 1) held=(0, 0)
+saved 04-kitchen2-released.png
+swipe up on room: heading before=(0, 1) after=(0, -1)
+kitchen_01 scale=(1.0, 1.0)
+saved 05-kitchen1-pad-idle.png

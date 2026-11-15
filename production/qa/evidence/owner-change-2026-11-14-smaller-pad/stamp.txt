@@ -1,0 +1,3 @@
+Reviewed-Content-Hash: src/config/hud_theme.gd 7ef05e8e2d0db5c3db8eb4684bc34f7e6eed704d
+Reviewed-Content-Hash: src/ui/hud/steering_pad.gd c3eefa06872c7e2bfe3b46d754089a5439e3598d
+Reviewed-Content-Hash: src/ui/hud/hud.gd 828c1ea19fca87c53b4a7eb6df6910d1c061974e

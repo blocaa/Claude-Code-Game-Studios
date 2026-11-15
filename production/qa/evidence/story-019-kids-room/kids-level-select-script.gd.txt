@@ -1,0 +1,42 @@
+extends SceneTree
+## Story 019 capture, part 2: the level select across all three rooms (6 + 6 + 6 = 18 levels). With an
+## in-memory profile at 27 stars every room is open; each room's list is shot at the top and scrolled to
+## the bottom so all six of its levels are seen.
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/story-019-kids-room/"
+var _flow: GameFlow
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png(OUT + name)
+	print("saved ", name)
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _initialize() -> void:
+	create_timer(120.0).timeout.connect(func() -> void:
+		print("TIMEOUT")
+		quit(1))
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	await _wait(0.6)
+	var stars: Dictionary[StringName, int] = _flow.save_service.profile.best_stars
+	for index: int in range(1, 7):
+		stars[StringName("kitchen_%02d" % index)] = 3
+	for index: int in range(1, 4):
+		stars[StringName("living_%02d" % index)] = 3
+	var total: int = 0
+	for room: RoomData in _flow.rooms:
+		total += room.levels.size()
+		print("%s: %d levels, unlocked=%s, coming_soon=%s" % [room.id, room.levels.size(), room.is_unlocked(stars), room.levels.is_empty()])
+	print("levels in all rooms: %d" % total)
+	var number: int = 26
+	for room: RoomData in _flow.rooms:
+		_flow.show_room_levels(room)
+		await _wait(0.8)
+		await _shot("%02d-level-select-%s-top.png" % [number, room.id])
+		var scroll: ScrollContainer = _flow.level_select.get("_scroll") as ScrollContainer
+		scroll.scroll_vertical = 100000
+		await _wait(0.5)
+		await _shot("%02d-level-select-%s-bottom.png" % [number + 1, room.id])
+		number += 2
+	quit()

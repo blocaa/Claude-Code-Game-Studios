@@ -1,0 +1,38 @@
+Story 016 check log — 2026-11-14
+
+## Parse check: ok for level_data.gd, door_state.gd, level.gd, room_view.gd, hud_theme.gd, sound_config.gd, audio_router.gd, check_levels.gd, make_sfx.gd
+
+## Level check: godot --headless --path . -s res://tools/check_levels.gd
+kitchen_01: 11x11 floor=71 open3+=82% deadend=0 tile=48.0px door_colours=0 battery_target=3 ok
+kitchen_02: 11x12 floor=78 open3+=82% deadend=0 tile=45.7px door_colours=0 battery_target=3 ok
+kitchen_03: 12x12 floor=82 open3+=68% deadend=0 tile=45.0px door_colours=0 battery_target=3 ok
+kitchen_04: 13x12 floor=86 open3+=52% deadend=0 tile=41.5px door_colours=0 battery_target=3 ok
+kitchen_05: 13x12 floor=90 open3+=72% deadend=0 tile=41.5px door_colours=0 battery_target=4 ok
+kitchen_06: 13x12 floor=94 open3+=80% deadend=1 tile=41.5px door_colours=1 battery_target=4 ok
+levels checked: 6
+
+## Door capture (doors-capture-script.gd.txt; Kitchen 6, pet paused for the capture)
+door (9, 3) switch (1, 9) closed=true is_wall(door)=true
+saved 01-kitchen6-door-closed.png
+drive below door: true
+pushed into closed door: cell=(11, 5) bumps +2 still closed=true
+saved 02-bot-stopped-at-closed-door.png
+drive to switch: true
+saved 03-switch-pressed-door-sliding.png
+after switch: door closed=false is_wall(door)=false sounds has door_open=true
+saved 04-door-open-switch-pressed.png
+drive through doorway into pocket: true
+saved 05-bot-inside-pocket.png
+Note: 'pushed into closed door' — the bot auto-bumped off the closed door (2 bump events) and turned away to (11,5), exactly as off a wall.
+
+## validate() probes (programmer agent, scratchpad probe.gd): Kitchen 6 valid; door without switch rejected; switch without door rejected; switch behind its own door rejected (11 of 94 floor tiles unreachable); pair 2 valid; DoorState opens once and emits once.
+## Engine check (godot-gdscript-specialist, read-only): no findings.
+06-door-and-switch-closeup.png: door (left), switch before (middle) and after press (right), cropped 3x from 01 and 04.
+
+## Regression captures (--write-movie, --fixed-fps 60)
+- story_005 to 2100 frames: kitchen_01 won at frame 1923, 3 stars (unchanged)
+- story_006 to 900 frames: 13 CHECK PASS, 0 FAIL
+- story_007 to 950 frames: 22 CHECK PASS, 0 FAIL
+PROBE closed: pet sees door as blocked=true bot sees door as blocked=true mess on door tile=false mess on switch tile=false
+PROBE after switch: pet sees door as blocked=false bot=false
+PROBE switch pressed again: door still open=true

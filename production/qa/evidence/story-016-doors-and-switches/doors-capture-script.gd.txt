@@ -1,0 +1,96 @@
+extends SceneTree
+## Story 016 capture: Kitchen 6 with its door closed, the bot bumping off the closed door, rolling onto
+## the switch (door sliding open, switch pressed, door_open sound event), and the bot driving through
+## the open doorway into the pocket. The pet is paused so it cannot end the run (capture only).
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/story-016-doors-and-switches/"
+var _flow: GameFlow
+var _level: Level
+var _path: Array[Vector2i] = []
+var _step: int = 0
+var _bumps: int = 0
+var _sounds: Array[StringName] = []
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png(OUT + name)
+	print("saved ", name)
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _cell() -> Vector2i:
+	var t: Vector2 = _level.vacuum.get_tile_position()
+	return Vector2i(roundi(t.x), roundi(t.y))
+func _bfs(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var prev: Dictionary = {from: from}
+	var queue: Array[Vector2i] = [from]
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_front()
+		if here == to:
+			break
+		for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+			var n: Vector2i = here + d
+			if not prev.has(n) and not _level.is_wall(n):
+				prev[n] = here
+				queue.append(n)
+	var path: Array[Vector2i] = []
+	if not prev.has(to):
+		return path
+	var c: Vector2i = to
+	while c != from:
+		path.push_front(c)
+		c = prev[c]
+	path.push_front(from)
+	return path
+func _drive(to: Vector2i) -> bool:
+	_path = _bfs(_cell(), to)
+	if _path.is_empty():
+		print("no path to ", to)
+		return false
+	_step = 0
+	if _path.size() > 1:
+		_level.vacuum.request_heading(_path[1] - _path[0])
+	var waited: float = 0.0
+	while _cell() != to and waited < 20.0:
+		await _wait(0.05)
+		waited += 0.05
+	return _cell() == to
+func _on_cell(c: Vector2i) -> void:
+	var i: int = _path.find(c)
+	if i >= 0 and i + 1 < _path.size():
+		_level.vacuum.request_heading(_path[i + 1] - _path[i])
+func _initialize() -> void:
+	create_timer(90.0).timeout.connect(func() -> void:
+		print("TIMEOUT")
+		quit(1))
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	await _wait(0.5)
+	_flow.audio_router.sound_triggered.connect(func(e: StringName, _p: float, _m: bool) -> void: _sounds.append(e))
+	_flow.level_select.level_chosen.emit(_flow.rooms[0].levels[5])
+	await _wait(0.8)
+	_level = _flow.current_level
+	(_level.get("_pet") as Node).set_physics_process(false)
+	_level.vacuum.cell_entered.connect(_on_cell)
+	_level.vacuum.bumped.connect(func() -> void: _bumps += 1)
+	var door: Vector2i = _level.level_data.get_door_cells().keys()[0]
+	var sw: Vector2i = _level.level_data.get_switch_cells().keys()[0]
+	print("door ", door, " switch ", sw, " closed=", _level.door_state.is_closed(door), " is_wall(door)=", _level.is_wall(door))
+	await _shot("01-kitchen6-door-closed.png")
+	var below: Vector2i = door + Vector2i.DOWN
+	print("drive below door: ", await _drive(below))
+	var bumps_before: int = _bumps
+	_level.vacuum.request_heading(Vector2i.UP)
+	await _wait(0.8)
+	print("pushed into closed door: cell=", _cell(), " bumps +", _bumps - bumps_before, " still closed=", _level.door_state.is_closed(door))
+	await _shot("02-bot-stopped-at-closed-door.png")
+	print("drive to switch: ", await _drive(sw))
+	await _wait(0.12)
+	await _shot("03-switch-pressed-door-sliding.png")
+	await _wait(0.8)
+	print("after switch: door closed=", _level.door_state.is_closed(door), " is_wall(door)=", _level.is_wall(door), " sounds has door_open=", _sounds.has(&"door_open"))
+	await _shot("04-door-open-switch-pressed.png")
+	var inside: Vector2i = door + Vector2i.UP
+	print("drive through doorway into pocket: ", await _drive(inside))
+	await _wait(0.3)
+	await _shot("05-bot-inside-pocket.png")
+	quit()

@@ -1,12 +1,12 @@
 # Story 017: Socks and spills
 
 > **Epic**: Sweep Bots! MVP
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-05
+> **Last Updated**: 2026-11-14
 
 ## Context
 
@@ -51,12 +51,18 @@
 
 ## Files
 
-- `src/gameplay/hazards/hazard_config.gd` (new) and `src/config/hazard_config.tres`
-- `src/gameplay/hazards/floor_hazards.gd` (new), `src/gameplay/level/level_data.gd`, `level.gd`
-- `src/gameplay/movement/grid_mover.gd`, `src/gameplay/vacuum/vacuum.gd`
-- `assets/art/source/hazard_sock.svg`, `hazard_spill.svg` (new), sound in `tools/make_sfx.gd`
-
----
+- `src/gameplay/hazards/hazard_config.gd` (new), `src/config/hazard_config.tres` (new)
+- `src/gameplay/hazards/floor_hazards.gd` (new: sock/spill rules)
+- `src/gameplay/level/level_data.gd` (legend x sock, ~ spill)
+- `src/gameplay/level/level.gd`, `level.tscn` (hazard wiring, signals, no hazards after a win)
+- `src/gameplay/movement/grid_mover.gd` (slide and lock)
+- `src/gameplay/vacuum/vacuum.gd` (tangle, slide)
+- `src/gameplay/level/room_view.gd` (sock and puddle sprites, sock poof)
+- `src/vfx/bot_feel.gd` (dizzy eyes and wiggle)
+- `src/config/hud_theme.gd` (Hazards group)
+- `src/config/sound_config.gd`, `sound_config.tres`, `src/audio/audio_router.gd`, `tools/make_sfx.gd`, `assets/audio/sfx/sock_tangle.wav`, `spill_slide.wav` (two sounds)
+- `assets/art/source/env_hazard_sock.svg`, `env_hazard_spill.svg`, `bot_eyes_dizzy.svg` (+ exported PNGs)
+- `tools/check_levels.gd` (socks and spills per level)
 
 ## QA Test Cases
 
@@ -68,7 +74,7 @@
 
 **Story Type**: Logic
 **Required evidence**: unit test waived at qa.level minimal; retained screenshots of a tangle and a slide in `production/qa/evidence/story-017-socks-and-spills/`
-**Status**: [ ] Not yet created
+**Status**: [x] Created (production/qa/evidence/story-017-socks-and-spills/)
 
 ---
 
@@ -76,3 +82,12 @@
 
 - Depends on: `production/epics/sweep-bots/story-014-open-plan-kitchen.md` (level check script)
 - Unlocks: story-018, story-019
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-14
+**Criteria**: 7/7 passing (tangle, slide, Super Wheels and pet catch confirmed by scripted runs on a test copy of Kitchen 1; looks by retained screenshots and the owner's pass); how the hazards FEEL is DEFERRED to a playtest of stories 018-019, since no shipped level uses them yet (owner accepted the scripted run)
+**Deviations**: Advisory — art files are `env_hazard_sock.svg` / `env_hazard_spill.svg` (art bible naming has no "hazard" folder), not the story's `hazard_*`; files beyond the story's list changed (owner-approved): `bot_eyes_dizzy.svg`, `bot_feel.gd`, `hud_theme.gd` (Hazards group), `sound_config.gd/.tres`, `audio_router.gd`, `tools/make_sfx.gd`, `room_view.gd`, `level.tscn`, `tools/check_levels.gd`; the sock poofs when the tangle ends rather than when touched; no shipped level uses socks or spills yet.
+**Test Evidence**: production/qa/evidence/story-017-socks-and-spills/ (5 screenshots, check-log.txt with probes, stamp.txt); unit test waived at qa.level minimal.
+**Reviewed by**: self, no independent review

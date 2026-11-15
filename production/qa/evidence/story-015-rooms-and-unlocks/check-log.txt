@@ -1,0 +1,40 @@
+Story 015 check log — 2026-11-14
+
+## Parse check (godot-parse-check.gd): ok for room_data.gd, room_card.gd, level_select.gd, game_flow.gd, player_profile.gd, save_service.gd, hud_theme.gd
+
+## Rooms capture + save round trip (rooms-capture-script.gd.txt; in-memory profile for the screens, scratch file for the save)
+fresh rooms: ["kitchen:OPEN", "living_room:LOCKED", "kids_room:LOCKED"]
+saved 01-rooms-fresh.png
+saved 02-locked-kids-room-tapped.png
+after locked tap: level_select visible=true cards=3
+kitchen list cards=6 back visible=true
+saved 03-kitchen-level-list.png
+playing kitchen_01 look=res://src/config/room_look_kitchen.tres
+saved 04-kitchen1-playing-room-look.png
+after Home: cards=6 back visible=true
+saved 05-home-returns-to-kitchen-list.png
+after Back: cards=3
+Living Room card scale at 0.58 s (pop peak) = (1.178457, 1.178457)
+saved 06-living-room-unlock-pop.png
+saved 07-living-room-coming-soon.png
+rooms_seen after pop: [&"living_room"]
+second visit Living Room card scale at 0.12 s = (1.0, 1.0) (1,1 = no second pop)
+saved 08-kids-room-unlocked-at-18-of-25.png
+total stars=18 states=["OPEN", "COMING_SOON", "LOCKED"]
+v1 load: coins=925 stars={ &"kitchen_01": 3, &"kitchen_02": 2 } sound_on=false rooms_seen=[]
+saved file: version=2.0 rooms_seen=["living_room"] coins=925.0
+reload v2: coins=925 stars={ &"kitchen_01": 3, &"kitchen_02": 2 } sound_on=false rooms_seen=[&"living_room"]
+
+Notes:
+- 'second visit ... scale at 0.12 s' is taken before a pop would start (0.42 s); the once-only pop is shown by rooms_seen holding living_room after the first visit.
+- The unlock pop grows the card to 1.18x; the scroll area clips the card's sides while it is big (06).
+- Kids' Room (25 stars) cannot unlock yet: Kitchen has 18 stars and Living Room has no levels until story 018.
+
+## Regression captures (--write-movie, --fixed-fps 60)
+- story_005 to 2100 frames: kitchen_01 won at frame 1923, 3 stars (same as before this story)
+- story_006 to 900 frames: 13 CHECK PASS, 0 FAIL
+- story_007 to 950 frames: 22 CHECK PASS, 0 FAIL
+- 006 and 007 end with the known "1 resources still in use" exit warning
+
+## Engine check (godot-gdscript-specialist, read-only): no blocking findings; low-risk note that a container re-sort during a wobble or pop resets rotation/scale for one frame.
+CHECK room look from RoomData: true backdrop=(1.0, 0.0, 1.0, 1.0)

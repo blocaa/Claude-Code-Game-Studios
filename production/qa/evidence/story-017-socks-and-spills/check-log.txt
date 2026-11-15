@@ -1,0 +1,37 @@
+Story 017 check log — 2026-11-14
+
+## Parse check: ok for all 13 changed/new .gd files (incl. level.gd after the win guard fix)
+
+## Level check
+kitchen_01: 11x11 floor=71 open3+=82% deadend=0 tile=48.0px door_colours=0 socks=0 spills=0 battery_target=3 ok
+kitchen_02: 11x12 floor=78 open3+=82% deadend=0 tile=45.7px door_colours=0 socks=0 spills=0 battery_target=3 ok
+kitchen_03: 12x12 floor=82 open3+=68% deadend=0 tile=45.0px door_colours=0 socks=0 spills=0 battery_target=3 ok
+kitchen_04: 13x12 floor=86 open3+=52% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 battery_target=3 ok
+kitchen_05: 13x12 floor=90 open3+=72% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 battery_target=4 ok
+kitchen_06: 13x12 floor=94 open3+=80% deadend=1 tile=41.5px door_colours=1 socks=0 spills=0 battery_target=4 ok
+levels checked: 6
+
+## Hazard capture (hazards-capture-script.gd.txt; in-memory Kitchen 1 copy, top row '#S.x.~~~..#', pet paused)
+layout valid: true socks=1 spills=3
+saved 01-sock-and-spills-placed.png
+reached sock and tangled: true
+while tangled: moving=false tile=(3.0, 1.0)
+saved 02-tangled-on-sock-dizzy.png
+tangle lasted ~1329 ms (config 1.0 s)
+reached spill and sliding: true
+saved 03-sliding-on-spill.png
+during slide: heading=(1, 0) (DOWN was requested)
+saved 04-after-slide.png
+cells entered: [(2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1)]
+sounds: sock_tangle=true spill_slide=1 sock tile cleared=true spill stays=true
+Note: '~1329 ms' includes this script's screenshot frames and polling; the programmer's frame-stepped probe measured exactly 60 frames = 1.000 s, unchanged by Super Wheels x2.
+
+## Programmer probe (scratchpad probe_hazards.gd, frame-stepped, exit 0): tangle held 1.000 s with Super Wheels x2, is_moving false, LEFT ignored; slide 3.60 tiles/s, DOWN ignored, held pad DOWN taken at the first tile off the puddle; slide into a wall ends with one bump and auto-turn.
+## Engine check (godot-gdscript-specialist, read-only): no API problems; fixed: a winning pickup on a sock tile no longer tangles after the win (level.gd guard). Not fixed (no visible effect): one frame at normal speed when a slide starts mid-frame.
+
+## Regression captures (--write-movie, --fixed-fps 60)
+- story_005 to 2100 frames: kitchen_01 won at frame 1923, 3 stars (unchanged)
+- story_006 to 900 frames: 13 CHECK PASS, 0 FAIL
+- story_007 to 950 frames: 22 CHECK PASS, 0 FAIL
+PROBE bot tangled=true at (3.0, 1.0) catches before=0
+PROBE pet next to the tangled bot: catches=1 bars after=[5] bot still tangled=true

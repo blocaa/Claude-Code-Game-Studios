@@ -1,12 +1,12 @@
 # Story 013: Steering pad
 
 > **Epic**: Sweep Bots! MVP
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-05
+> **Last Updated**: 2026-11-14
 
 ## Context
 
@@ -72,7 +72,7 @@
 
 **Story Type**: UI
 **Required evidence**: retained screenshots of a level with the pad (idle and with a lit arrow) in `production/qa/evidence/story-013-steering-pad/`
-**Status**: [ ] Not yet created
+**Status**: [x] Created (production/qa/evidence/story-013-steering-pad/)
 
 ---
 
@@ -80,3 +80,14 @@
 
 - Depends on: none (stories 001–012 are Complete)
 - Unlocks: story-014 (open-plan layouts are tuned with the pad in place)
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-14
+**Criteria**: 8/8 passing (behaviour criteria confirmed by the owner's play-test; layout criteria by retained screenshots)
+**Deviations**: Advisory only — `steering_pad.gd` draws the knob highlight and arrow shade with fixed proportions (0.3, 0.18, 0.08, 0.12); drawing proportions, not gameplay values.
+**Test Evidence**: production/qa/evidence/story-013-steering-pad/ (5 screenshots, check-log.txt, stamp.txt)
+**Reviewed by**: self, no independent review
+
+**Owner change 2026-11-14**: "The navigation is too big and taking up real estate" — the pad is now 150 px across (knob 63, arrows 30, dead zone 14), replacing AC-1's "at least 200 px". Evidence: `production/qa/evidence/owner-change-2026-11-14-smaller-pad/`.

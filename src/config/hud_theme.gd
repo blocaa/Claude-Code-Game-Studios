@@ -60,18 +60,20 @@ const WGHT_TAG: int = 2003265652
 @export_group("Steering pad")
 ## The round steering pad at the bottom of the play screen (story-013): its diameter, its gap
 ## from the bottom edge, and how far right of the screen centre it sits (the paws pill is on its left).
-@export var pad_diameter: float = 200.0
-@export var pad_bottom_margin: float = 24.0
+## Owner change 2026-11-14: 200 -> 150 px (the pad took too much of the screen); knob, arrows and
+## dead zone shrank with it.
+@export var pad_diameter: float = 150.0
+@export var pad_bottom_margin: float = 16.0
 @export var pad_center_offset_x: float = 36.0
 ## Space kept between the bottom of the room and the top of the pad.
 @export var pad_board_gap: float = 14.0
 ## The knob in the middle, and how far (px) it must move before it steers.
-@export var pad_knob_diameter: float = 84.0
-@export var pad_dead_zone: float = 18.0
+@export var pad_knob_diameter: float = 63.0
+@export var pad_dead_zone: float = 14.0
 ## A press counts for the pad up to this share of its radius beyond its edge (easier for small fingers).
 @export var pad_touch_slop: float = 0.15
 ## The four arrows: size, distance from the centre (share of the radius) and the lit colour.
-@export var pad_arrow_size: float = 40.0
+@export var pad_arrow_size: float = 30.0
 @export var pad_arrow_reach: float = 0.66
 @export var pad_lit_color: Color = Color("FFC21A")
 ## Knob return speed when let go (share of the way back per second, higher is faster).
@@ -156,6 +158,56 @@ const WGHT_TAG: int = 2003265652
 @export var appear_from: float = 0.8
 @export var appear_time: float = 0.22
 @export var appear_stagger: float = 0.05
+
+@export_group("Room cards")
+## The room cards on the level select (story-015). Card height (well above the 96 px touch minimum)
+## and the space between the card's edge, its picture and its text.
+## 160 keeps all three room cards on a 540x960 screen without scrolling.
+@export var room_card_height: float = 160.0
+@export var room_card_pad: float = 24.0
+## The picture of the room's floor and walls: side, wall thickness and corner radius.
+@export var room_picture_size: float = 120.0
+@export var room_picture_wall: float = 16.0
+@export var room_picture_radius: int = 20
+## The row under the room name (stars, stars still needed or "Coming soon"): its height, its icon
+## size and the gap between icon and text.
+@export var room_stats_height: float = 72.0
+@export var room_stats_icon_size: float = 40.0
+@export var room_stats_gap: float = 10.0
+## The padlock over a locked room's picture (size) and the veil laid over that picture.
+@export var room_lock_size: float = 64.0
+@export var room_locked_veil: Color = Color(1.0, 1.0, 1.0, 0.45)
+## How faint a "coming soon" card is (alpha of the whole card).
+@export_range(0.0, 1.0, 0.05) var room_soon_alpha: float = 0.6
+## Refused tap on a locked or coming-soon card: wobble angle (radians), seconds per swing and number
+## of swings; the card's red ring (the only feedback under reduced motion) stays this many seconds.
+@export var room_wobble_angle: float = 0.1
+@export var room_wobble_step: float = 0.05
+@export var room_wobble_swings: int = 3
+@export var room_denied_flash_time: float = 0.5
+## Unlock pop: scale reached, total time, share of the time spent growing (the rest settles back
+## to 1.0) and the pause after the card has appeared.
+@export var room_pop_scale: float = 1.18
+@export var room_pop_time: float = 0.45
+@export_range(0.0, 1.0, 0.05) var room_pop_up_share: float = 0.4
+@export var room_pop_delay: float = 0.15
+
+@export_group("Doors and switches")
+## A door slab slides away over this many seconds when its switch is pressed (instant under reduced motion).
+@export var door_open_seconds: float = 0.35
+## A pressed switch plate sinks to this share of its size and dims to `switch_pressed_tint`, taking
+## `switch_press_seconds` to do it.
+@export_range(0.5, 1.0, 0.01) var switch_pressed_scale: float = 0.86
+@export var switch_pressed_tint: Color = Color(0.68, 0.68, 0.74, 1.0)
+@export var switch_press_seconds: float = 0.12
+## Sparkles that pop over each door tile as it opens.
+@export var door_sparkle_count: int = 3
+
+@export_group("Hazards")
+## A sock shrinks away over this many seconds when the bot is free of it (instant under reduced motion).
+@export var sock_poof_seconds: float = 0.25
+## Sparkles that pop over the tile as the sock goes.
+@export var sock_poof_sparkle_count: int = 4
 
 @export_group("Reward sequence")
 ## Pause before the first star, so the card has popped in.

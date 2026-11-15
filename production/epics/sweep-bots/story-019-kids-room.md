@@ -1,12 +1,12 @@
 # Story 019: Kids' Room (look and 6 levels)
 
 > **Epic**: Sweep Bots! MVP
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-05
+> **Last Updated**: 2026-11-15
 
 ## Context
 
@@ -49,11 +49,13 @@
 
 ## Files
 
-- `src/config/room_look_kids.tres` (new), `assets/data/rooms/kids_room.tres`
-- `assets/data/levels/kids_01.tres` … `kids_06.tres` (new)
-- `assets/art/source/` furniture and floor SVGs
-
----
+- `src/config/room_look_kids.tres` (new: sky-blue carpet, lilac walls, peach backdrop, floor prefix `env_floor_carpet_`)
+- `assets/data/rooms/kids_room.tres` (kids look, six levels; still unlocks at 25 stars)
+- `assets/data/levels/kids_01.tres` … `kids_06.tres` (new, 13x13, floor 113–118)
+- `src/gameplay/level/level_data.gd` (furniture kinds bed, toybox, desk)
+- `src/gameplay/level/room_view.gd` (bed, toybox, desk symbols)
+- `tools/check_levels.gd` (checks kids_* after kitchen_* and living_*)
+- `assets/art/source/env_floor_carpet_{dirty_a,dirty_b,dirty_c,clean}.svg`, `env_symbol_{bed,toybox,desk}.svg` (+ exported PNGs in `assets/art/env/`)
 
 ## QA Test Cases
 
@@ -73,3 +75,12 @@
 
 - Depends on: `production/epics/sweep-bots/story-016-doors-and-switches.md`, `production/epics/sweep-bots/story-018-living-room.md`
 - Unlocks: none
+
+---
+
+## Completion Notes
+**Completed**: 2026-11-15
+**Criteria**: 6/6 passing (none deferred)
+**Deviations**: `level_data.gd`, `room_view.gd` and `check_levels.gd` changed outside the planned file list (new furniture kinds and the third room's check). Kids 4 adds nothing new; Kids 5 and 6 each add one door colour. The solver's 3-star proof used frozen pets; the owner confirmed it by playing with live pets.
+**Test Evidence**: `production/qa/evidence/story-019-kids-room/` (31 screenshots), signed off in `production/qa/evidence/story-019-kids-room-evidence.md`; logic tests waived at qa.level minimal
+**Reviewed by**: self, no independent review

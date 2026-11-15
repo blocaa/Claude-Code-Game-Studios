@@ -5,7 +5,7 @@ extends SceneTree
 ## changing a recipe, then re-import so Godot picks up the files:
 ##   godot --headless --path . -s res://tools/make_sfx.gd
 ##   godot --headless --path . --import
-## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set.
+## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set, story-018-living-room.
 
 enum Wave { SINE, SQUARE, TRIANGLE }
 
@@ -31,6 +31,10 @@ func _init() -> void:
 	_write("slurp", _slurp())
 	_write("power_up", _power_up())
 	_write("dock", _dock())
+	_write("door_open", _door_open())
+	_write("sock_tangle", _sock_tangle())
+	_write("spill_slide", _spill_slide())
+	_write("dog_yip", _dog_yip())
 	_write("level_clear", _level_clear())
 	quit()
 
@@ -76,6 +80,46 @@ func _dock() -> PackedFloat32Array:
 	_add(buf, 0.0, Wave.TRIANGLE, 330.0, 660.0, 0.18, 0.55, 1.0)
 	_add(buf, 0.20, Wave.SINE, 880.0, 880.0, 0.12, 0.5, 1.5)
 	_add(buf, 0.32, Wave.SINE, 1175.0, 1175.0, 0.22, 0.5, 1.5)
+	return buf
+
+
+## Short wooden clack, then a bright rising chime: a door sliding open.
+func _door_open() -> PackedFloat32Array:
+	var buf: PackedFloat32Array = PackedFloat32Array()
+	_add(buf, 0.0, Wave.SQUARE, 320.0, 140.0, 0.06, 0.35, 2.0)
+	_add(buf, 0.04, Wave.SINE, 520.0, 1040.0, 0.16, 0.5, 1.2)
+	_add(buf, 0.14, Wave.TRIANGLE, E6, E6, 0.16, 0.3, 1.5)
+	_add(buf, 0.20, Wave.SINE, 1568.0, 1568.0, 0.22, 0.28, 1.5)
+	return buf
+
+
+## Soft thud, then a wobbling boing that settles: the bot caught in a sock.
+func _sock_tangle() -> PackedFloat32Array:
+	var buf: PackedFloat32Array = PackedFloat32Array()
+	_add(buf, 0.0, Wave.TRIANGLE, 170.0, 70.0, 0.12, 0.6, 2.0)
+	_add(buf, 0.05, Wave.SINE, 230.0, 460.0, 0.11, 0.5, 1.2)
+	_add(buf, 0.16, Wave.SINE, 460.0, 210.0, 0.12, 0.42, 1.2)
+	_add(buf, 0.28, Wave.SINE, 210.0, 380.0, 0.11, 0.32, 1.2)
+	_add(buf, 0.39, Wave.SINE, 380.0, 190.0, 0.14, 0.24, 1.4)
+	return buf
+
+
+## A quick slippery whoop: the pitch dips, then swoops up.
+func _spill_slide() -> PackedFloat32Array:
+	var buf: PackedFloat32Array = PackedFloat32Array()
+	_add(buf, 0.0, Wave.SINE, 900.0, 320.0, 0.13, 0.5, 0.8)
+	_add(buf, 0.13, Wave.SINE, 320.0, 1150.0, 0.2, 0.5, 1.2)
+	_add(buf, 0.13, Wave.TRIANGLE, 640.0, 2300.0, 0.2, 0.14, 1.5)
+	return buf
+
+
+## Two short, friendly rising yips: the dog waking from a nap (story-018).
+func _dog_yip() -> PackedFloat32Array:
+	var buf: PackedFloat32Array = PackedFloat32Array()
+	_add(buf, 0.0, Wave.SINE, 620.0, 980.0, 0.075, 0.55, 1.2)
+	_add(buf, 0.0, Wave.TRIANGLE, 1240.0, 1960.0, 0.075, 0.15, 1.5)
+	_add(buf, 0.12, Wave.SINE, 780.0, 1250.0, 0.10, 0.55, 1.4)
+	_add(buf, 0.12, Wave.TRIANGLE, 1560.0, 2500.0, 0.10, 0.14, 1.6)
 	return buf
 
 

@@ -1,0 +1,48 @@
+Story 014 check log — 2026-11-14 (re-captured after the owner shrank the pad to 150 px)
+
+## Level check: godot --headless --path . -s res://tools/check_levels.gd
+kitchen_01: 11x11 floor=71 open3+=82% deadend=0 tile=48.0px battery_target=3 ok
+kitchen_02: 11x12 floor=78 open3+=82% deadend=0 tile=45.7px battery_target=3 ok
+kitchen_03: 12x12 floor=82 open3+=68% deadend=0 tile=45.0px battery_target=3 ok
+kitchen_04: 13x12 floor=86 open3+=52% deadend=0 tile=41.5px battery_target=3 ok
+kitchen_05: 13x12 floor=90 open3+=72% deadend=0 tile=41.5px battery_target=4 ok
+kitchen_06: 13x12 floor=94 open3+=78% deadend=0 tile=41.5px battery_target=4 ok
+levels checked: 6
+exit 0
+
+## Kitchen capture (kitchen-capture-script.gd.txt; depth-first tour bot, 4x speed, does not dodge the cat)
+levels listed: 6
+saved 00-level-select-six-kitchens.png
+kitchen_01 scale=1.000 tile=48.0px maze_bottom=760 pad_top=794
+saved 01-kitchen_01-start.png
+kitchen_01 ended=true won=true stars=3 cleaned=100% combo=54 bars=5
+saved 01-kitchen_01-end-card.png
+kitchen_02 scale=0.951 tile=45.7px maze_bottom=780 pad_top=794
+saved 02-kitchen_02-start.png
+kitchen_02 ended=true won=true stars=3 cleaned=100% combo=71 bars=5
+saved 02-kitchen_02-end-card.png
+kitchen_03 scale=0.938 tile=45.0px maze_bottom=772 pad_top=794
+saved 03-kitchen_03-start.png
+kitchen_03 ended=true won=false stars=1 cleaned=94% combo=38 bars=5
+saved 03-kitchen_03-end-card.png
+kitchen_04 scale=0.865 tile=41.5px maze_bottom=730 pad_top=794
+saved 04-kitchen_04-start.png
+kitchen_04 ended=true won=false stars=0 cleaned=49% combo=40 bars=5
+saved 04-kitchen_04-end-card.png
+kitchen_05 scale=0.865 tile=41.5px maze_bottom=730 pad_top=794
+saved 05-kitchen_05-start.png
+kitchen_05 ended=true won=true stars=3 cleaned=100% combo=39 bars=5
+saved 05-kitchen_05-end-card.png
+kitchen_06 scale=0.865 tile=41.5px maze_bottom=730 pad_top=794
+saved 06-kitchen_06-start.png
+kitchen_06 ended=true won=true stars=3 cleaned=100% combo=37 bars=5
+saved 06-kitchen_06-end-card.png
+
+## Level select scroll (level-select-scroll-script.gd.txt, taken with the 200 px pad; the level select has no pad)
+garage button stays at y=712; wheel scroll to 404 px brings Kitchen 6 to y=552; a click on it -> level_started kitchen_06 (09 shows the old 200 px pad)
+
+## Regression captures (--write-movie, --fixed-fps 60)
+- story_005 to 2100 frames: kitchen_01 (new layout) won at frame 1923, 3 stars, 100% cleaned, combo 54
+- story_006 to 900 frames: 13 CHECK PASS, 0 FAIL
+- story_007 to 950 frames: 22 CHECK PASS, 0 FAIL
+- 006 and 007 end with the known engine exit warning "1 resources still in use" (--quit-after stops mid-sound; logged before in story-012 and the colour pass)

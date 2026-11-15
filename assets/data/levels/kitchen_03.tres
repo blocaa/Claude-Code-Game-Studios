@@ -15,7 +15,7 @@
 script = ExtResource("1_ld")
 id = &"kitchen_03"
 display_name = "Kitchen 3"
-layout = PackedStringArray("###########", "#S..#.#..W#", "#.#.#.#.#.#", "#.#.....#.#", "#...#P#...#", "#....D....#", "#.#.#.#.#.#", "#.#.....#.#", "#B..#.#...#", "#.........#", "###########")
+layout = PackedStringArray("############", "#S.........#", "#.###..###.#", "#..........#", "#..#.##.#..#", "#...WP.....#", "#..#.##.#..#", "#..........#", "#.##....##.#", "#B.........#", "#....D.....#", "############")
 mess_types = Array[ExtResource("2_mt")]([ExtResource("3_pink"), ExtResource("4_blue"), ExtResource("5_yellow"), ExtResource("6_green"), ExtResource("7_rainbow"), ExtResource("8_gold")])
 mess_weights = PackedInt32Array(3, 3, 2, 2, 1, 1)
 mess_run_length = 3
@@ -29,4 +29,4 @@ combo_target = 25
 battery_bars_target = 3
 coins_per_star = 20
 
-appliances = Array[Dictionary]([{"cell": Vector2i(2, 0), "kind": &"sink"}, {"cell": Vector2i(5, 0), "kind": &"hob"}, {"cell": Vector2i(8, 0), "kind": &"fridge"}, {"cell": Vector2i(0, 5), "kind": &"sink"}])
+appliances = Array[Dictionary]([{"cell": Vector2i(3, 0), "kind": &"sink"}, {"cell": Vector2i(6, 0), "kind": &"fridge"}, {"cell": Vector2i(9, 0), "kind": &"hob"}, {"cell": Vector2i(0, 5), "kind": &"fridge"}])

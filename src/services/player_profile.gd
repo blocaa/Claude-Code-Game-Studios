@@ -1,7 +1,7 @@
 class_name PlayerProfile
 extends RefCounted
-## Everything that is saved about the player: coins, unlocked paid items, the look the bot wears
-## and the best stars per level. Plain data plus the rules for changing it; it does no I/O (see
+## Everything that is saved about the player: coins, unlocked paid items, the look the bot wears,
+## the best stars per level and the rooms whose unlock pop was shown. Plain data plus the rules for changing it; it does no I/O (see
 ## `SaveService`). Coins never go below 0.
 ## Implements: design/game-brief.md MVP feature 6 + "Core loop"; story-006-garage-save.
 
@@ -15,6 +15,8 @@ var look: Dictionary[StringName, StringName] = {}
 var best_stars: Dictionary[StringName, int] = {}
 ## False when the player turned the game's sound off (story-007). New profiles start with sound on.
 var sound_on: bool = true
+## Ids of rooms whose unlock pop was already shown (used as a set; story-015).
+var rooms_seen: Dictionary[StringName, bool] = {}
 
 
 ## A new player: no coins, nothing unlocked, the catalog's default look.

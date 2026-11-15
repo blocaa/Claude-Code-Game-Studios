@@ -1,0 +1,58 @@
+Story 018 check log — 2026-11-14
+
+## Level check
+kitchen_01: 11x11 floor=71 open3+=82% deadend=0 tile=48.0px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_02: 11x12 floor=78 open3+=82% deadend=0 tile=45.7px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_03: 12x12 floor=82 open3+=68% deadend=0 tile=45.0px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_04: 13x12 floor=86 open3+=52% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+kitchen_05: 13x12 floor=90 open3+=72% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=4 ok
+kitchen_06: 13x12 floor=94 open3+=80% deadend=1 tile=41.5px door_colours=1 socks=0 spills=0 cat=1 dog=0 battery_target=4 ok
+living_01: 13x13 floor=99 open3+=72% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=1 dog=0 battery_target=3 ok
+living_02: 13x13 floor=102 open3+=69% deadend=0 tile=41.5px door_colours=0 socks=0 spills=0 cat=0 dog=1 battery_target=3 ok
+living_03: 13x13 floor=105 open3+=72% deadend=0 tile=41.5px door_colours=0 socks=2 spills=0 cat=1 dog=0 battery_target=3 ok
+living_04: 13x13 floor=108 open3+=80% deadend=0 tile=41.5px door_colours=0 socks=2 spills=3 cat=0 dog=1 battery_target=4 ok
+living_05: 13x13 floor=111 open3+=82% deadend=0 tile=41.5px door_colours=0 socks=2 spills=5 cat=1 dog=1 battery_target=4 ok
+living_06: 13x13 floor=112 open3+=87% deadend=0 tile=41.5px door_colours=1 socks=2 spills=5 cat=1 dog=1 battery_target=4 ok
+levels checked: 12
+
+## Living capture (living-capture-script.gd.txt; in-memory profile at 10 stars; depth-first tour bot at 4x, does not dodge pets)
+saved 01-room-cards-living-room-unlocked.png
+saved 02-living-room-level-list.png
+living_01 scale=0.865 tile=41.5px pets=1 dog=false
+saved 03-living_01-start.png
+living_01 ended won=true stars=3 cleaned=100% combo=75 bars=5 caught_out=false
+saved 10-living_01-end-card.png
+living_02 scale=0.865 tile=41.5px pets=1 dog=true
+saved 04-living_02-start.png
+living_02 dog napping=true after ~3.3 s
+saved 09-living_02-dog-napping.png
+living_02 ended won=false stars=1 cleaned=97% combo=93 bars=5 caught_out=true
+saved 11-living_02-end-card.png
+living_03 scale=0.865 tile=41.5px pets=1 dog=false
+saved 05-living_03-start.png
+living_03 ended won=true stars=2 cleaned=100% combo=34 bars=4 caught_out=false
+saved 12-living_03-end-card.png
+living_04 scale=0.865 tile=41.5px pets=1 dog=true
+saved 06-living_04-start.png
+living_04 ended won=false stars=0 cleaned=53% combo=40 bars=5 caught_out=true
+saved 13-living_04-end-card.png
+living_05 scale=0.865 tile=41.5px pets=2 dog=true
+saved 07-living_05-start.png
+living_05 ended won=false stars=1 cleaned=80% combo=72 bars=5 caught_out=true
+saved 14-living_05-end-card.png
+living_06 scale=0.865 tile=41.5px pets=2 dog=true
+saved 08-living_06-start.png
+living_06 ended won=false stars=1 cleaned=88% combo=44 bars=5 caught_out=true
+saved 15-living_06-end-card.png
+Note: living_02 ended caught_out with only the dog in the level, so a dog catch counts like a cat catch.
+
+## Fix found by this capture
+room_view.gd placed furniture symbols at Vector2i(index, 0) but the atlas wraps every 4 tiles, so tv, bookshelf and plant (index 4-6) drew nothing. Now uses _atlas_coords(index). 03-08 were re-captured after the fix (all four furniture symbols visible).
+
+## Programmer probes (scratchpad probe_dog.gd): dog 2.29 tiles/s, cat 1.89 tiles/s; dog naps ~5 s in for ~2.5 s, emits woke_up; validate() rejects no pet and two G; G-only level has no cat node.
+## Engine check (godot-gdscript-specialist, read-only): no findings.
+
+## Regression captures (--write-movie, --fixed-fps 60)
+- story_005 to 2100 frames: kitchen_01 won at frame 1923, 3 stars (unchanged)
+- story_006 to 900 frames: 13 CHECK PASS, 0 FAIL
+- story_007 to 950 frames: 22 CHECK PASS, 0 FAIL

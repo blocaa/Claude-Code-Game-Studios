@@ -1,0 +1,87 @@
+extends SceneTree
+## Story 015 capture: room cards (fresh, locked tap, unlock pop at 10 stars, Kids' Room at 25),
+## a room's level list, a level with its room's look, Home and Back, and a save round trip
+## (a version 1 Kitchen-only save loads, saves as version 2 with rooms_seen, and reloads).
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/story-015-rooms-and-unlocks/"
+const SAVE: String = "C:/Users/Blal/AppData/Local/Temp/claude/90ebd0f2cd2ddab1/ab0d48e0-8d25-4729-9999-bf18e0c0d0ff/scratchpad/k15-save.json"
+var _flow: GameFlow
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png(OUT + name)
+	print("saved ", name)
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _cards() -> Array[Node]:
+	return (_flow.level_select.get("_cards") as Node).get_children()
+func _initialize() -> void:
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	await _wait(0.8)
+	var states: Array = _cards().map(func(c: Node) -> String: return "%s:%s" % [(c as RoomCard).room.id, RoomCard.State.keys()[(c as RoomCard).state]])
+	print("fresh rooms: ", states)
+	await _shot("01-rooms-fresh.png")
+	(_cards()[2] as RoomCard).pressed.emit()
+	await _wait(0.08)
+	await _shot("02-locked-kids-room-tapped.png")
+	print("after locked tap: level_select visible=", _flow.level_select.visible, " cards=", _cards().size())
+	await _wait(0.8)
+	(_cards()[0] as RoomCard).pressed.emit()
+	await _wait(0.6)
+	print("kitchen list cards=", _cards().size(), " back visible=", _flow.level_select.back_button.visible)
+	await _shot("03-kitchen-level-list.png")
+	_flow.level_select.level_chosen.emit(_flow.rooms[0].levels[0])
+	await _wait(1.0)
+	print("playing ", _flow.current_level.level_data.id, " look=", _flow.current_level.room_look.resource_path)
+	await _shot("04-kitchen1-playing-room-look.png")
+	_flow.current_level.hud.home_requested.emit()
+	await _wait(0.6)
+	print("after Home: cards=", _cards().size(), " back visible=", _flow.level_select.back_button.visible)
+	await _shot("05-home-returns-to-kitchen-list.png")
+	_flow.level_select.back_button.pressed.emit()
+	await _wait(0.6)
+	print("after Back: cards=", _cards().size())
+	# 10 stars: Living Room unlocks (no levels yet -> coming soon) and pops once.
+	var stars: Dictionary[StringName, int] = _flow.save_service.profile.best_stars
+	stars[&"kitchen_01"] = 3
+	stars[&"kitchen_02"] = 3
+	stars[&"kitchen_03"] = 3
+	stars[&"kitchen_04"] = 1
+	_flow.show_room_select()
+	await _wait(0.58)
+	print("Living Room card scale at 0.58 s (pop peak) = ", (_cards()[1] as Control).scale)
+	await _shot("06-living-room-unlock-pop.png")
+	await _wait(1.0)
+	await _shot("07-living-room-coming-soon.png")
+	print("rooms_seen after pop: ", _flow.save_service.profile.rooms_seen.keys())
+	_flow.show_room_select()
+	await _wait(0.12)
+	var scale_now: Vector2 = (_cards()[1] as Control).scale
+	print("second visit Living Room card scale at 0.12 s = ", scale_now, " (1,1 = no second pop)")
+	stars[&"kitchen_04"] = 3
+	stars[&"kitchen_05"] = 3
+	stars[&"kitchen_06"] = 3
+	stars[&"kitchen_03"] = 3
+	_flow.show_room_select()
+	await _wait(1.0)
+	await _shot("08-kids-room-unlocked-at-18-of-25.png")
+	print("total stars=", RoomData.total_stars(stars), " states=", _cards().map(func(c: Node) -> String: return RoomCard.State.keys()[(c as RoomCard).state]))
+	# Save round trip on a scratch file (never the player's real save).
+	var catalog: PartsCatalog = load("res://src/config/parts_catalog.tres")
+	var look: Dictionary = {}
+	for layer: StringName in catalog.get_default_look():
+		look[String(layer)] = String(catalog.get_default_look()[layer])
+	var v1: Dictionary = {"version": 1, "coins": 925, "unlocked": [], "look": look, "best_stars": {"kitchen_01": 3, "kitchen_02": 2}, "sound_on": false}
+	var f: FileAccess = FileAccess.open(SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(v1))
+	f.close()
+	var service: SaveService = SaveService.new(FileSaveStore.new(SAVE), catalog)
+	var p: PlayerProfile = service.load_profile()
+	print("v1 load: coins=", p.coins, " stars=", p.best_stars, " sound_on=", p.sound_on, " rooms_seen=", p.rooms_seen.keys())
+	service.mark_room_seen(&"living_room")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	print("saved file: version=", saved["version"], " rooms_seen=", saved.get("rooms_seen"), " coins=", saved["coins"])
+	var again: PlayerProfile = SaveService.new(FileSaveStore.new(SAVE), catalog).load_profile()
+	print("reload v2: coins=", again.coins, " stars=", again.best_stars, " sound_on=", again.sound_on, " rooms_seen=", again.rooms_seen.keys())
+	quit()

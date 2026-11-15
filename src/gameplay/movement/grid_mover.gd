@@ -2,7 +2,9 @@ class_name GridMover
 extends RefCounted
 ## Pure grid-steering logic: position, heading, wall checks and auto-bump.
 ## No scene dependency; the wall query is injected so tests can fake a grid.
-## Implements: design/game-brief.md MVP feature 1; story-001-grid-steering.
+## A sliding bot (story-017, a spill) keeps its heading at the slide speed with steering held off,
+## and a locked bot (a sock tangle) does not move and ignores steering requests.
+## Implements: design/game-brief.md MVP feature 1 + Phase 2 item 4; story-001-grid-steering, story-017-socks-and-spills.
 
 ## Emitted each time the bot reaches the centre of a new tile (never for the start tile).
 signal cell_entered(entered_cell: Vector2i)
@@ -27,6 +29,9 @@ var _requested: Vector2i = Vector2i.ZERO
 ## A heading the player is holding (the steering pad, story-013): taken at the first tile centre
 ## where it is open, and silently waited for where it is blocked (no bump). ZERO when nothing is held.
 var held_heading: Vector2i = Vector2i.ZERO
+## Slide speed in tiles per second while sliding, 0 when not (see `begin_slide`).
+var _slide_speed: float = 0.0
+var _locked: bool = false
 
 
 ## `p_is_wall` is a Callable taking a Vector2i cell and returning bool (true = wall).
@@ -48,7 +53,10 @@ static func heading_from_vector(v: Vector2) -> Vector2i:
 
 ## Queues a new heading. It is applied at the next tile centre, never mid-tile.
 ## A request that points into a wall at that centre is ignored.
+## Ignored while sliding or locked.
 func request_heading(new_heading: Vector2i) -> void:
+	if _locked or is_sliding():
+		return
 	_requested = new_heading
 
 
@@ -63,9 +71,46 @@ func get_tile_position() -> Vector2:
 	return Vector2(cell) + Vector2(heading) * progress
 
 
-## Moves the bot by `config.move_speed_tiles_per_second * speed_multiplier * delta` tiles.
+## True while the bot is locked in place (`set_locked`).
+func is_locked() -> bool:
+	return _locked
+
+
+## Locks the bot in place (a sock tangle) or releases it. While locked `advance` does nothing and the
+## bot keeps its heading, so it carries on from where it stands when released. Safe to call from a
+## `cell_entered` handler: the move in progress stops at that tile centre.
+func set_locked(locked: bool) -> void:
+	_locked = locked
+
+
+## True while the bot slides (a spill).
+func is_sliding() -> bool:
+	return _slide_speed > 0.0
+
+
+## Starts a slide: the bot keeps its heading at `speed_tiles_per_second` (ignoring `speed_multiplier`)
+## and steering is held off (requests are dropped, the held heading waits) until `end_slide`, or until
+## the tile ahead is blocked at a tile centre (the normal wall handling then applies). Does nothing
+## when the bot has no heading or the speed is not above 0.
+func begin_slide(speed_tiles_per_second: float) -> void:
+	if heading == Vector2i.ZERO or speed_tiles_per_second <= 0.0:
+		return
+	_slide_speed = speed_tiles_per_second
+	_requested = Vector2i.ZERO
+
+
+## Ends a slide: normal speed and steering resume at the next tile centre.
+func end_slide() -> void:
+	_slide_speed = 0.0
+
+
+## Moves the bot by `config.move_speed_tiles_per_second * speed_multiplier * delta` tiles (the slide
+## speed while sliding). Does nothing while locked.
 func advance(delta: float) -> void:
-	var remaining: float = _config.move_speed_tiles_per_second * speed_multiplier * delta
+	if _locked:
+		return
+	var speed: float = _slide_speed if is_sliding() else _config.move_speed_tiles_per_second * speed_multiplier
+	var remaining: float = speed * delta
 	while remaining > 0.0:
 		if progress == 0.0:
 			_steer_at_centre()
@@ -77,12 +122,18 @@ func advance(delta: float) -> void:
 			progress = 0.0
 			remaining -= to_centre
 			cell_entered.emit(cell)
+			if _locked:
+				return
 		else:
 			progress += remaining
 			remaining = 0.0
 
 
 func _steer_at_centre() -> void:
+	if is_sliding():
+		if not _is_wall.call(cell + heading):
+			return
+		end_slide()
 	var blocked: bool = false
 	if _requested != Vector2i.ZERO:
 		if _is_wall.call(cell + _requested):

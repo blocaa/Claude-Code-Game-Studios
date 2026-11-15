@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://src/gameplay/level/game_flow.gd" id="1_flow"]
 [ext_resource type="PackedScene" path="res://src/gameplay/level/level.tscn" id="2_level"]
-[ext_resource type="Script" path="res://src/gameplay/level/level_data.gd" id="3_ld"]
-[ext_resource type="Resource" path="res://assets/data/levels/kitchen_01.tres" id="4_k1"]
-[ext_resource type="Resource" path="res://assets/data/levels/kitchen_02.tres" id="5_k2"]
-[ext_resource type="Resource" path="res://assets/data/levels/kitchen_03.tres" id="6_k3"]
+[ext_resource type="Resource" path="res://assets/data/rooms/kitchen.tres" id="3_kitchen"]
+[ext_resource type="Resource" path="res://assets/data/rooms/living_room.tres" id="4_living"]
+[ext_resource type="Resource" path="res://assets/data/rooms/kids_room.tres" id="5_kids"]
+[ext_resource type="Script" path="res://src/config/room_data.gd" id="6_rd"]
 [ext_resource type="Script" path="res://src/ui/level_select/level_select.gd" id="7_select"]
 [ext_resource type="Script" path="res://src/ui/level_end/level_end.gd" id="8_end"]
 [ext_resource type="Resource" path="res://src/config/parts_catalog.tres" id="9_cat"]
@@ -15,7 +15,7 @@
 
 [node name="GameFlow" type="Node"]
 script = ExtResource("1_flow")
-levels = Array[ExtResource("3_ld")]([ExtResource("4_k1"), ExtResource("5_k2"), ExtResource("6_k3")])
+rooms = Array[ExtResource("6_rd")]([ExtResource("3_kitchen"), ExtResource("4_living"), ExtResource("5_kids")])
 level_scene = ExtResource("2_level")
 catalog = ExtResource("9_cat")
 

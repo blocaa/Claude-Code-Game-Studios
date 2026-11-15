@@ -8,7 +8,9 @@ extends Node2D
 ## droop, power-up glow, bolt pulse while docked) last as long as their cause.
 ## Low battery means the bars are at or below `BatteryConfig.amber_at_bars` (the HUD's amber state).
 ## Eye priority: a momentary expression, then zz (battery empty), then worried (low), then neutral.
-## Implements: story-011-feel-pass; design/art/art-bible.md sections 5, 7 and 8.
+## A sock tangle (story-017) shows dizzy eyes and a wiggle for as long as the bot is tangled; the wiggle
+## is skipped under the level's `reduce_motion`.
+## Implements: story-011-feel-pass, story-017-socks-and-spills; design/art/art-bible.md sections 5, 7 and 8.
 
 const EYES_NEUTRAL: Texture2D = preload("res://assets/art/bot/bot_eyes_neutral.png")
 const EYES_HAPPY: Texture2D = preload("res://assets/art/bot/bot_eyes_happy.png")
@@ -17,6 +19,7 @@ const EYES_WIDE: Texture2D = preload("res://assets/art/bot/bot_eyes_wide.png")
 const EYES_CLOSED_HAPPY: Texture2D = preload("res://assets/art/bot/bot_eyes_closed_happy.png")
 const EYES_WORRIED: Texture2D = preload("res://assets/art/bot/bot_eyes_worried.png")
 const EYES_ZZ: Texture2D = preload("res://assets/art/bot/bot_eyes_zz.png")
+const EYES_DIZZY: Texture2D = preload("res://assets/art/bot/bot_eyes_dizzy.png")
 const EYES_BLINK: Texture2D = preload("res://assets/art/bot/bot_eyes_blink.png")
 const DOT: Texture2D = preload("res://assets/art/vfx/vfx_dot_white.png")
 const SPARKLE: Texture2D = preload("res://assets/art/vfx/vfx_sparkle_white.png")
@@ -49,6 +52,9 @@ var _bump_lockout: float = 0.0
 # Eyes.
 var _eyes_tex: Texture2D
 var _eyes_left: float = 0.0
+
+# The sock tangle wiggle: seconds since the tangle began.
+var _tangle_t: float = 0.0
 
 # Persistent states.
 var _low: bool = false
@@ -91,6 +97,7 @@ func _ready() -> void:
 	_low = _battery.get_bars() <= _battery.config.amber_at_bars and not _battery.is_empty()
 	_empty = _battery.is_empty()
 	_vacuum.bumped.connect(_on_bumped)
+	_level.sock_tangled.connect(func(_cell: Vector2i) -> void: _tangle_t = 0.0)
 	_vacuum.cell_entered.connect(_on_cell_entered)
 	_level.mess_spawner.mess_picked_up.connect(_on_mess_picked_up)
 	_battery.bars_changed.connect(_on_bars_changed)
@@ -163,15 +170,26 @@ func _on_battery_empty() -> void:
 
 
 func _on_battery_caught(_bars_left: int) -> void:
+	# Hop away from whichever pet caught the bot: the nearest one (story-018: the cat, the dog or both).
 	var away: Vector2 = Vector2.DOWN
-	if _pet != null and _vacuum.position.distance_to(_pet.position) > 0.01:
-		away = (_vacuum.position - _pet.position).normalized()
+	var catcher: Pet = _nearest_pet()
+	if catcher != null and _vacuum.position.distance_to(catcher.position) > 0.01:
+		away = (_vacuum.position - catcher.position).normalized()
 	_start_pulse(config.catch_amp, config.catch_seconds)
 	_hop_dir = away
 	_hop_px = config.catch_hop_tiles * float(_level.cell_size)
 	_wobble = deg_to_rad(config.catch_wobble_degrees)
 	_wobble_cycles = config.catch_wobble_cycles
 	_show_eyes(EYES_WIDE, config.eyes_hold_seconds)
+
+
+## The level's pet closest to the bot, or null when it has none.
+func _nearest_pet() -> Pet:
+	var nearest: Pet = null
+	for pet: Pet in _level.pets:
+		if nearest == null or _vacuum.position.distance_to(pet.position) < _vacuum.position.distance_to(nearest.position):
+			nearest = pet
+	return nearest
 
 
 func _on_docked() -> void:
@@ -251,9 +269,17 @@ func _update_pose(delta: float) -> void:
 	_droop = move_toward(_droop, 1.0 if _empty else 0.0, delta / maxf(config.droop_seconds, 0.001))
 	squash += config.droop_amp * _droop
 
+	var tangled: bool = _vacuum.is_tangled()
+	if tangled:
+		_tangle_t += delta
+		if not _level.reduce_motion:
+			spin += deg_to_rad(_level.hazard_config.tangle_wiggle_degrees) * sin(TAU * _level.hazard_config.tangle_wiggle_hz * _tangle_t)
+
 	_eyes_left = maxf(_eyes_left - delta, 0.0)
 	var eyes: Texture2D = EYES_NEUTRAL
-	if _eyes_left > 0.0:
+	if tangled:
+		eyes = EYES_DIZZY
+	elif _eyes_left > 0.0:
 		eyes = _eyes_tex
 	elif _empty:
 		eyes = EYES_ZZ

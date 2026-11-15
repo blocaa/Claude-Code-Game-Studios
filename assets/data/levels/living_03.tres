@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/level/level_data.gd" id="1_ld"]
+[ext_resource type="Script" path="res://src/config/mess_type.gd" id="2_mt"]
+[ext_resource type="Resource" path="res://src/config/mess_types/pink_crumbs.tres" id="3_pink"]
+[ext_resource type="Resource" path="res://src/config/mess_types/blue_glitter.tres" id="4_blue"]
+[ext_resource type="Resource" path="res://src/config/mess_types/yellow_popcorn.tres" id="5_yellow"]
+[ext_resource type="Resource" path="res://src/config/mess_types/green_dust_bunny.tres" id="6_green"]
+[ext_resource type="Resource" path="res://src/config/mess_types/rainbow_brick.tres" id="7_rainbow"]
+[ext_resource type="Resource" path="res://src/config/mess_types/gold_coin.tres" id="8_gold"]
+[ext_resource type="Resource" path="res://src/config/power_ups/super_wheels.tres" id="9_wheels"]
+[ext_resource type="Resource" path="res://src/config/power_ups/dual_brushes.tres" id="10_brushes"]
+
+[resource]
+script = ExtResource("1_ld")
+id = &"living_03"
+display_name = "Living Room 3"
+layout = PackedStringArray("#############", "#S..........#", "#.##.....##.#", "#.....x.....#", "#.#.......#.#", "#...W...P...#", "#.#.......#.#", "#.....#.....#", "#.#..#..#...#", "#....x....B.#", "#.##.....##.#", "#.....D.....#", "#############")
+mess_types = Array[ExtResource("2_mt")]([ExtResource("3_pink"), ExtResource("4_blue"), ExtResource("5_yellow"), ExtResource("6_green"), ExtResource("7_rainbow"), ExtResource("8_gold")])
+mess_weights = PackedInt32Array(3, 3, 2, 2, 1, 1)
+mess_run_length = 3
+mess_seed = 73
+super_wheels = ExtResource("9_wheels")
+dual_brushes = ExtResource("10_brushes")
+pet_seed = 7
+dog_seed = 8
+clean_one_star_fraction = 0.8
+clean_two_star_fraction = 1.0
+combo_target = 42
+battery_bars_target = 3
+coins_per_star = 45
+
+appliances = Array[Dictionary]([{"cell": Vector2i(3, 0), "kind": &"plant"}, {"cell": Vector2i(6, 0), "kind": &"bookshelf"}, {"cell": Vector2i(9, 0), "kind": &"tv"}, {"cell": Vector2i(0, 7), "kind": &"sofa"}])

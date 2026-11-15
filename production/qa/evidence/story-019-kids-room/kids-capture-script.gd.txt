@@ -1,0 +1,146 @@
+extends SceneTree
+## Story 019 capture: the room cards with all three rooms open (27 stars in an in-memory profile), the
+## Kids' Room level list, each Kids level at the start, then each level played at 4x by a greedy tour bot
+## (finish a straight run, otherwise walk to the nearest unvisited tile; it opens doors by stepping on the
+## switch first) to the level-end card. Phase A: pets active (a smoke test, the bot does not dodge, so a
+## fail card also counts as "reached the end"). Phase B: pets frozen, which is only a solver check that the
+## level can be won with 3 stars (clean, combo, battery); its win cards are saved too.
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/qa/evidence/story-019-kids-room/"
+const SPEED: float = 4.0
+var _flow: GameFlow
+var _level: Level
+var _ended: bool = false
+var _result: LevelResult
+var _visited: Dictionary[Vector2i, bool] = {}
+var _opened: Dictionary[int, bool] = {}
+var _heading: Vector2i = Vector2i.RIGHT
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	root.get_texture().get_image().save_png(OUT + name)
+	print("saved ", name)
+func _crop(name: String, rect: Rect2i, zoom: int) -> void:
+	await process_frame
+	await process_frame
+	var img: Image = root.get_texture().get_image().get_region(rect)
+	img.resize(rect.size.x * zoom, rect.size.y * zoom, Image.INTERPOLATE_LANCZOS)
+	img.save_png(OUT + name)
+	print("saved ", name)
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _initialize() -> void:
+	create_timer(1500.0).timeout.connect(func() -> void:
+		print("TIMEOUT")
+		quit(1))
+	DirAccess.make_dir_recursive_absolute(OUT)
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	_flow.level_ended.connect(func(r: LevelResult) -> void:
+		_ended = true
+		_result = r)
+	await _wait(0.6)
+	var stars: Dictionary[StringName, int] = _flow.save_service.profile.best_stars
+	for index: int in range(1, 7):
+		stars[StringName("kitchen_%02d" % index)] = 3
+	for index: int in range(1, 4):
+		stars[StringName("living_%02d" % index)] = 3
+	_flow.show_room_select()
+	await _wait(1.2)
+	await _shot("01-room-cards-all-three-rooms.png")
+	var kids: RoomData = _flow.rooms[2]
+	_flow.show_room_levels(kids)
+	await _wait(0.8)
+	await _shot("02-kids-room-level-list.png")
+	_flow.show_level_select()
+	await _wait(0.5)
+	for index: int in kids.levels.size():
+		var data: LevelData = kids.levels[index]
+		_flow.level_select.level_chosen.emit(data)
+		await _wait(1.0)
+		_level = _flow.current_level
+		print("%s scale=%.3f tile=%.1fpx pets=%d dog=%s" % [data.id, _level.scale.x, _level.cell_size * _level.scale.x, _level.pets.size(), _level.dog != null])
+		await _shot("%02d-%s-start.png" % [index + 3, data.id])
+		if data.id == &"kids_06":
+			await _crop("16-closeup-left-half-2x.png", Rect2i(0, 232, 270, 270), 2)
+			await _crop("17-closeup-right-half-2x.png", Rect2i(270, 232, 270, 270), 2)
+			await _crop("18-closeup-bottom-left-2x.png", Rect2i(0, 502, 270, 270), 2)
+			await _crop("19-closeup-bottom-right-2x.png", Rect2i(270, 502, 270, 270), 2)
+		await _play(data, false)
+		await _wait(1.2)
+		await _shot("%02d-%s-end-card.png" % [index + 9, data.id])
+		_flow.level_end.select_pressed.emit()
+		await _wait(0.4)
+	print("--- phase B: pets frozen (solver check) ---")
+	for index: int in kids.levels.size():
+		var data: LevelData = kids.levels[index]
+		_flow.level_select.level_chosen.emit(data)
+		await _wait(1.0)
+		_level = _flow.current_level
+		await _play(data, true)
+		await _wait(1.2)
+		await _shot("%02d-%s-solver-win-card.png" % [index + 20, data.id])
+		_flow.level_end.select_pressed.emit()
+		await _wait(0.4)
+	quit()
+func _play(data: LevelData, freeze_pets: bool) -> void:
+	_ended = false
+	if freeze_pets:
+		for pet: Pet in _level.pets:
+			pet.set_physics_process(false)
+	_visited = {}
+	_opened = {}
+	_heading = Vector2i.RIGHT
+	var start: Vector2i = data.find_cell(LevelData.START)
+	_visited[start] = true
+	_level.vacuum.cell_entered.connect(_on_cell)
+	_request(start)
+	Engine.time_scale = SPEED
+	var waited: float = 0.0
+	while not _ended and waited < 150.0:
+		await _wait(0.5)
+		waited += 0.5
+	Engine.time_scale = 1.0
+	if _ended:
+		print("%s %s ended won=%s stars=%d cleaned=%d%% combo=%d (target %d) bars=%d (target %d) caught_out=%s" % [data.id, "FROZEN" if freeze_pets else "pets", _result.won, _result.stars, roundi(_result.cleaned_fraction * 100.0), _result.best_combo, data.combo_target, _result.bars_left, data.battery_bars_target, _result.caught_out])
+	else:
+		print("%s did not end within the wait; visited %d" % [data.id, _visited.size()])
+func _on_cell(cell: Vector2i) -> void:
+	_visited[cell] = true
+	var colour: int = _level.level_data.switch_colour(cell)
+	if colour != -1:
+		_opened[colour] = true
+	_request(cell)
+func _passable(cell: Vector2i) -> bool:
+	var d: LevelData = _level.level_data
+	if d.is_wall(cell):
+		return false
+	var door: int = d.door_colour(cell)
+	return door == -1 or _opened.has(door)
+func _request(cell: Vector2i) -> void:
+	var order: Array[Vector2i] = [_heading, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+	for dir: Vector2i in order:
+		var c: Vector2i = cell + dir
+		if _passable(c) and not _visited.has(c):
+			_heading = dir
+			_level.vacuum.request_heading(dir)
+			return
+	# Nothing unvisited next door: BFS to the nearest unvisited tile and take the first step.
+	var prev: Dictionary[Vector2i, Vector2i] = {cell: cell}
+	var queue: Array[Vector2i] = [cell]
+	var head: int = 0
+	while head < queue.size():
+		var here: Vector2i = queue[head]
+		head += 1
+		if here != cell and not _visited.has(here):
+			var step: Vector2i = here
+			while prev[step] != cell:
+				step = prev[step]
+			_heading = step - cell
+			_level.vacuum.request_heading(_heading)
+			return
+		for dir: Vector2i in LevelData.DIRECTIONS:
+			var n: Vector2i = here + dir
+			if not prev.has(n) and _passable(n):
+				prev[n] = here
+				queue.append(n)
