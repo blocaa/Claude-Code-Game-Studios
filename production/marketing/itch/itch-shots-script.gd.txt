@@ -1,0 +1,147 @@
+extends SceneTree
+## itch.io screenshots: real gameplay captured at 2x (run with --resolution 1080x1920).
+## Each level is played by a tour bot with the pets frozen in place, paused part-way, and shot.
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/marketing/itch/"
+var _flow: GameFlow
+var _level: Level
+var _ended: bool = false
+var _visited: Dictionary[Vector2i, bool] = {}
+var _opened: Dictionary[int, bool] = {}
+var _heading: Vector2i = Vector2i.RIGHT
+var _stop_at: int = 100000
+
+func _shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	var img: Image = root.get_texture().get_image()
+	img.save_png(OUT + name)
+	print("saved ", name, " ", img.get_size())
+
+func _wait(s: float) -> void:
+	await create_timer(s, true, false, true).timeout
+
+func _initialize() -> void:
+	create_timer(600.0, true, false, true).timeout.connect(func() -> void:
+		print("TIMEOUT")
+		quit(1))
+	DirAccess.make_dir_recursive_absolute(OUT)
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	_flow.level_ended.connect(func(_r: LevelResult) -> void: _ended = true)
+	await _wait(0.6)
+	_flow.set_sound_on(false)
+	var stars: Dictionary[StringName, int] = _flow.save_service.profile.best_stars
+	for i: int in range(2, 7):
+		stars[StringName("kitchen_%02d" % i)] = 3
+	_flow.save_service.profile.coins = 140
+	for i: int in range(1, 6):
+		stars[StringName("living_%02d" % i)] = 3 if i != 4 else 2
+	for i: int in range(1, 3):
+		stars[StringName("kids_%02d" % i)] = 3
+	for room: RoomData in _flow.rooms:
+		_flow.save_service.mark_room_seen(room.id)
+	await _mid_play(&"kitchen_04", 0.62, "02-kitchen.png")
+	await _mid_play(&"living_05", 0.5, "03-living-room.png")
+	await _mid_play(&"kids_06", 0.4, "04-kids-room.png")
+	_flow.set_sound_on(true)
+	_flow.show_room_select()
+	await _wait(1.5)
+	await _shot("05-rooms.png")
+	_flow.set_sound_on(false)
+	# A full 3-star clean of Kitchen 1 for the reward card.
+	_flow.start_level(_find(&"kitchen_01"))
+	await _wait(1.0)
+	_level = _flow.current_level
+	_stop_at = 100000
+	await _play()
+	await _wait(5.0)
+	await _shot("01-three-stars.png")
+	_flow.show_garage()
+	await _wait(1.2)
+	await _shot("06-garage.png")
+	quit()
+
+func _find(id: StringName) -> LevelData:
+	for room: RoomData in _flow.rooms:
+		for d: LevelData in room.levels:
+			if d.id == id:
+				return d
+	return null
+
+func _mid_play(id: StringName, share: float, name: String) -> void:
+	var data: LevelData = _find(id)
+	_flow.start_level(data)
+	await _wait(1.0)
+	_level = _flow.current_level
+	var floor_tiles: int = 0
+	for y: int in data.layout.size():
+		for x: int in data.layout[y].length():
+			if not data.is_wall(Vector2i(x, y)):
+				floor_tiles += 1
+	_stop_at = int(floor_tiles * share)
+	await _play()
+	Engine.time_scale = 1.0
+	await _wait(0.4)
+	await _shot(name)
+
+func _play() -> void:
+	_ended = false
+	for pet: Pet in _level.pets:
+		pet.set_physics_process(false)
+	_visited = {}
+	_opened = {}
+	_heading = Vector2i.RIGHT
+	var start: Vector2i = _level.level_data.find_cell(LevelData.START)
+	_visited[start] = true
+	_level.vacuum.cell_entered.connect(_on_cell)
+	_request(start)
+	Engine.time_scale = 4.0
+	var waited: float = 0.0
+	while not _ended and _visited.size() < _stop_at and waited < 120.0:
+		await _wait(0.05)
+		waited += 0.05
+	Engine.time_scale = 1.0
+	print(_level.level_data.id, " visited=", _visited.size(), " ended=", _ended)
+
+func _on_cell(cell: Vector2i) -> void:
+	_visited[cell] = true
+	var colour: int = _level.level_data.switch_colour(cell)
+	if colour != -1:
+		_opened[colour] = true
+	if _visited.size() >= _stop_at:
+		return
+	_request(cell)
+
+func _passable(cell: Vector2i) -> bool:
+	var d: LevelData = _level.level_data
+	if d.is_wall(cell):
+		return false
+	var door: int = d.door_colour(cell)
+	return door == -1 or _opened.has(door)
+
+func _request(cell: Vector2i) -> void:
+	for dir: Vector2i in [_heading, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+		var c: Vector2i = cell + dir
+		if _passable(c) and not _visited.has(c):
+			_heading = dir
+			_level.vacuum.request_heading(dir)
+			return
+	var prev: Dictionary[Vector2i, Vector2i] = {cell: cell}
+	var queue: Array[Vector2i] = [cell]
+	var head: int = 0
+	while head < queue.size():
+		var here: Vector2i = queue[head]
+		head += 1
+		if here != cell and not _visited.has(here):
+			var step: Vector2i = here
+			while prev[step] != cell:
+				step = prev[step]
+			_heading = step - cell
+			_level.vacuum.request_heading(_heading)
+			return
+		for dir: Vector2i in LevelData.DIRECTIONS:
+			var n: Vector2i = here + dir
+			if not prev.has(n) and _passable(n):
+				prev[n] = here
+				queue.append(n)

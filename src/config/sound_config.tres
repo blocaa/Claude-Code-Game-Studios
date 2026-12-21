@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundConfig" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="SoundConfig" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/config/sound_config.gd" id="1_cfg"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/power_on.wav" id="2_power_on"]
@@ -11,6 +11,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/sock_tangle.wav" id="9_sock"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/spill_slide.wav" id="10_spill"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/dog_yip.wav" id="11_dog_yip"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/lobby_loop.wav" id="12_lobby"]
 
 [resource]
 script = ExtResource("1_cfg")
@@ -42,3 +43,7 @@ slurp_pitch_step = 0.06
 slurp_max_steps = 12
 bump_cooldown_seconds = 0.25
 max_voices = 8
+music_stream = ExtResource("12_lobby")
+music_volume_db = -9.0
+music_fade_in_seconds = 1.5
+music_fade_out_seconds = 0.8

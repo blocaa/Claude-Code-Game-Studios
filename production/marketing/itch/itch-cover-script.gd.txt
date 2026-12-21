@@ -1,0 +1,118 @@
+extends SceneTree
+## itch.io cover (630x500, rendered at 2x with --resolution 1260x1000): title, a big bot cleaning a strip
+## of Kitchen floor (clean tiles behind it, mess ahead), the cat and the dog chasing. All art is the game's own.
+const OUT: String = "C:/Users/Blal/Projects/SweepBots/.claude/worktrees/robot-vacuum-maze-game-a09722/production/marketing/itch/"
+const W: float = 630.0
+const H: float = 500.0
+const TILE: float = 74.0
+const FLOOR_TOP: float = 282.0
+const INK: Color = Color("33264D")
+const SKY: Color = Color("8ADBFF")
+
+func _tex(path: String) -> Texture2D:
+	return load(path) as Texture2D
+
+func _sprite(parent: Node, path: String, pos: Vector2, size: float, flip: bool = false) -> TextureRect:
+	var t: TextureRect = TextureRect.new()
+	t.texture = _tex(path)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.size = Vector2(size, size)
+	t.position = pos - Vector2(size, size) * 0.5
+	t.flip_h = flip
+	parent.add_child(t)
+	return t
+
+func _initialize() -> void:
+	create_timer(30.0).timeout.connect(func() -> void: quit(1))
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	root.content_scale_size = Vector2i(int(W), int(H))
+	var theme: HudTheme = HudTheme.shared()
+	var canvas: Control = Control.new()
+	canvas.size = Vector2(W, H)
+	root.add_child(canvas)
+	var bg: ColorRect = ColorRect.new()
+	bg.color = SKY
+	bg.size = Vector2(W, H)
+	canvas.add_child(bg)
+	# Floor strip: clean tiles behind the bot, dirty ahead, slightly tilted so it reads as a room.
+	var floor_band: Control = Control.new()
+	floor_band.position = Vector2(-40, FLOOR_TOP)
+	floor_band.rotation_degrees = -4.0
+	canvas.add_child(floor_band)
+	var rim: Panel = Panel.new()
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(0.941176, 0.886275, 0.784314)
+	box.border_color = INK
+	box.set_border_width_all(6)
+	box.set_corner_radius_all(18)
+	rim.add_theme_stylebox_override("panel", box)
+	rim.position = Vector2(-10, -12)
+	rim.size = Vector2(W + 120, TILE * 3 + 24)
+	floor_band.add_child(rim)
+	var dirty: Array[String] = ["a", "b", "c"]
+	var mess: Array[String] = ["mess_crumbs_pink", "mess_glitter_blue", "mess_popcorn_yellow", "mess_dust_green", "mess_brick_striped"]
+	for row: int in 3:
+		for col: int in 10:
+			var x: float = col * TILE
+			var clean: bool = col <= 3 and row == 1 or col <= 2
+			var tile: String = "res://assets/art/env/env_floor_clean.png" if clean else "res://assets/art/env/env_floor_dirty_%s.png" % dirty[(row + col) % 3]
+			var t: TextureRect = TextureRect.new()
+			t.texture = _tex(tile)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.size = Vector2(TILE, TILE)
+			t.position = Vector2(x, row * TILE)
+			if not clean:
+				t.modulate = Color(0.941176, 0.886275, 0.784314)
+			floor_band.add_child(t)
+			var centre: Vector2 = floor_band.get_transform() * Vector2(x + TILE * 0.5, row * TILE + TILE * 0.5)
+			var blocked: bool = false
+			for spot: Vector2 in [Vector2(205, FLOOR_TOP + TILE * 1.5 - 32), Vector2(445, FLOOR_TOP + 30), Vector2(560, FLOOR_TOP + 95)]:
+				if centre.distance_to(spot) < 70.0:
+					blocked = true
+			if not clean and not blocked:
+				_sprite(floor_band, "res://assets/art/mess/%s.png" % mess[(row * 3 + col) % mess.size()], Vector2(x + TILE * 0.5, row * TILE + TILE * 0.5), TILE * 0.62)
+	# The bot (the game's own default look), big, heading right along the middle row.
+	var flow: GameFlow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	var preview: BotPreview = BotPreview.new()
+	preview.look = VacuumLook.from_layers(flow.catalog.get_default_look(), flow.catalog)
+	preview.size = Vector2(150, 150)
+	preview.position = Vector2(205, FLOOR_TOP + TILE * 1.5 - 32) - preview.size * 0.5
+	canvas.add_child(preview)
+	flow.free()
+	_sprite(canvas, "res://assets/art/vfx/vfx_sparkle_white.png", Vector2(92, FLOOR_TOP + 52), 38)
+	_sprite(canvas, "res://assets/art/vfx/vfx_sparkle_white.png", Vector2(140, FLOOR_TOP + 138), 26)
+	# The pets, coming the other way.
+	_sprite(canvas, "res://assets/art/cat/cat_body_lilac.png", Vector2(445, FLOOR_TOP + 30), 112)
+	_sprite(canvas, "res://assets/art/cat/cat_dog_body_tan.png", Vector2(560, FLOOR_TOP + 95), 124)
+	# Title and line.
+	var title: Label = Label.new()
+	title.text = "Sweep Bots!"
+	title.add_theme_font_override("font", theme.get_font(700))
+	title.add_theme_font_size_override("font_size", 104)
+	title.add_theme_color_override("font_color", INK)
+	title.add_theme_color_override("font_outline_color", Color.WHITE)
+	title.add_theme_constant_override("outline_size", 22)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size = Vector2(W, 130)
+	title.position = Vector2(0, 26)
+	canvas.add_child(title)
+	var line: Label = Label.new()
+	line.text = "Clean every room. Dodge the pets!"
+	line.add_theme_font_override("font", theme.get_font(600))
+	line.add_theme_font_size_override("font_size", 30)
+	line.add_theme_color_override("font_color", INK)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.size = Vector2(W, 44)
+	line.position = Vector2(0, 160)
+	canvas.add_child(line)
+	for i: int in 4:
+		await process_frame
+	var img: Image = root.get_texture().get_image()
+	img.save_png(OUT + "cover-1260x1000.png")
+	var small: Image = img.duplicate() as Image
+	small.resize(int(W), int(H), Image.INTERPOLATE_LANCZOS)
+	small.save_png(OUT + "cover-630x500.png")
+	print("saved cover ", img.get_size())
+	quit()

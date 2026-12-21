@@ -1,8 +1,9 @@
 class_name SoundConfig
 extends Resource
 ## Tunable values for the sound effects: which stream plays for each game event, how loud, how the
-## slurp's pitch climbs with the combo, and how often a wall bump may sound.
-## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set, story-018-living-room.
+## slurp's pitch climbs with the combo, and how often a wall bump may sound. Also the lobby music:
+## its looping track, its volume and its fade times.
+## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set, story-018-living-room, story-020-lobby-music.
 
 ## Event ids the `AudioRouter` plays; the keys of `streams` and `volumes_db`.
 const EVENT_POWER_ON: StringName = &"power_on"
@@ -33,6 +34,16 @@ const EVENT_DOG_YIP: StringName = &"dog_yip"
 @export var bump_cooldown_seconds: float = 0.25
 ## Sounds that can play at the same time; a new one cuts off the oldest when all are busy.
 @export var max_voices: int = 8
+
+@export_group("Music")
+## The lobby music track; it must loop by itself (the WAV is imported with a forward loop). Empty means no music.
+@export var music_stream: AudioStream
+## Volume of the lobby music in decibels (0 = as recorded); keep it well below the effects.
+@export var music_volume_db: float = -9.0
+## Seconds the music takes to fade in when a lobby screen shows.
+@export var music_fade_in_seconds: float = 1.5
+## Seconds the music takes to fade out when a level starts.
+@export var music_fade_out_seconds: float = 0.8
 
 
 ## The slurp's pitch scale for the combo count after a pickup: `1 + step * min(count - 1, max_steps)`.

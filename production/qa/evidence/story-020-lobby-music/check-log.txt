@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+config: volume_db=-9.0 fade_in=1.5s fade_out=0.8s
+WAV: 705600 samples (32.00 s), first sample 0, last sample 0, wrap-around jump last->first 0
+WAV: peak 16384 (-6.0 dBFS), largest sample-to-sample jump inside the file 8440 at sample 628576 (28.51 s)
+imported stream: loop_mode=1 (0 disabled, 1 forward) loop_begin=0 loop_end=705599 length=32.00 s
+room cards, 0.4 s after start (fading in)            playing=true volume_db= -20.61 pos= 0.28s sound_on=true
+room cards, fade-in done                             playing=true volume_db=  -9.00 pos= 1.86s sound_on=true
+room's level list (no restart: position grows)       playing=true volume_db=  -9.00 pos= 2.42s sound_on=true
+Garage (no restart)                                  playing=true volume_db=  -9.00 pos= 2.89s sound_on=true
+back on room cards (no restart)                      playing=true volume_db=  -9.00 pos= 3.44s sound_on=true
+level started +0.4 s (fading out)                    playing=true volume_db= -15.15 pos= 3.81s sound_on=true
+level started +1.2 s (silent)                        playing=false volume_db=   -inf pos= 0.00s sound_on=true
+level-end card showing (still silent)                playing=false volume_db=   -inf pos= 0.00s sound_on=true
+Levels pressed: room's level list (fading in)        playing=true volume_db= -18.53 pos= 0.47s sound_on=true
+level list, fade-in done                             playing=true volume_db=  -9.00 pos= 2.51s sound_on=true
+level 2nd start (silent)                             playing=false volume_db=   -inf pos= 0.00s sound_on=true
+Home pressed (back on level list, music in)          playing=true volume_db=  -9.00 pos= 2.51s sound_on=true
+sound button OFF (immediately)                       playing=false volume_db=  -9.00 pos= 0.00s sound_on=false
+sound off, Garage shows (nothing plays)              playing=false volume_db=  -9.00 pos= 0.00s sound_on=false
+sound off, room cards (nothing plays)                playing=false volume_db=  -9.00 pos= 0.00s sound_on=false
+sound button ON on room cards (restored, fading in)  playing=true volume_db= -18.48 pos= 0.47s sound_on=true
+sound on, fade-in done                               playing=true volume_db=  -9.00 pos= 1.96s sound_on=true
+level started (silent)                               playing=false volume_db=   -inf pos= 0.00s sound_on=true
+sound off/on during a level (still silent)           playing=false volume_db=   -inf pos= 0.00s sound_on=true
+back to cards (music in again)                       playing=true volume_db= -18.50 pos= 0.47s sound_on=true
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

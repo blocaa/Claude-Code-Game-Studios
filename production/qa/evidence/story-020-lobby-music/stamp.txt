@@ -1,0 +1,6 @@
+Reviewed-Content-Hash: tools/make_music.gd 0dbd2c2e648fbaa9fca92723a3b44682e12511eb
+Reviewed-Content-Hash: assets/audio/music/lobby_loop.wav b0d7e3e46aecb9ddf80dba805ea1d92443e30de8
+Reviewed-Content-Hash: assets/audio/music/lobby_loop.wav.import 58b541a8396c2d977ee9391c2f8ac86a3d52c310
+Reviewed-Content-Hash: src/audio/audio_router.gd 91c1112a4b8d6e446b80d652d88d3f5d94d522ac
+Reviewed-Content-Hash: src/config/sound_config.gd 3f08a8c27dc87f1a57d81cc5c2ed98e7a6a63267
+Reviewed-Content-Hash: src/config/sound_config.tres 7ea7f8e86b2692c210c835049bc811e5ff399d13

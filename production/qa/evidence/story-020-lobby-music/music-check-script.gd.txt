@@ -1,0 +1,112 @@
+extends SceneTree
+## Story 020 check: the lobby music follows the screens and the sound switch. Drives a GameFlow with an
+## in-memory profile (save_path = "") and prints, after each step, whether the music player plays, its
+## volume in dB and its playback position (a position that keeps growing across screens = no restart).
+## Also reads the generated WAV and prints the loop-seam numbers, and the imported stream's loop settings.
+## Run: godot --headless --path . -s res://<this file saved as .gd>
+var _flow: GameFlow
+var _player: AudioStreamPlayer
+func _state(label: String) -> void:
+	print("%-52s playing=%s volume_db=%7.2f pos=%5.2fs sound_on=%s" % [label, _player.playing,
+			linear_to_db(_player.volume_linear), _player.get_playback_position() if _player.playing else 0.0,
+			_flow.audio_router.is_sound_on()])
+func _wait(s: float) -> void:
+	await create_timer(s).timeout
+func _result(stars: int) -> LevelResult:
+	var r: LevelResult = LevelResult.new()
+	r.level_id = _flow.current_level.level_data.id
+	r.won = true
+	r.stars = stars
+	return r
+func _seam() -> void:
+	var f: FileAccess = FileAccess.open("res://assets/audio/music/lobby_loop.wav", FileAccess.READ)
+	var bytes: PackedByteArray = f.get_buffer(f.get_length())
+	var at: int = 12
+	while at + 8 < bytes.size() and bytes.slice(at, at + 4).get_string_from_ascii() != "data":
+		at += 8 + bytes.decode_u32(at + 4)
+	var start: int = at + 8
+	var count: int = bytes.decode_u32(at + 4) / 2
+	var first: int = bytes.decode_s16(start)
+	var last: int = bytes.decode_s16(start + (count - 1) * 2)
+	var peak: int = 0
+	var jump: int = 0
+	var jump_at: int = 0
+	for i: int in count:
+		var v: int = bytes.decode_s16(start + i * 2)
+		peak = maxi(peak, absi(v))
+		if i > 0 and absi(v - bytes.decode_s16(start + (i - 1) * 2)) > jump:
+			jump = absi(v - bytes.decode_s16(start + (i - 1) * 2))
+			jump_at = i
+	print("WAV: %d samples (%.2f s), first sample %d, last sample %d, wrap-around jump last->first %d" % [count, count / 22050.0, first, last, absi(first - last)])
+	print("WAV: peak %d (%.1f dBFS), largest sample-to-sample jump inside the file %d at sample %d (%.2f s)" % [peak, linear_to_db(peak / 32768.0), jump, jump_at, jump_at / 22050.0])
+	var s: AudioStreamWAV = _flow.audio_router.config.music_stream as AudioStreamWAV
+	print("imported stream: loop_mode=%d (0 disabled, 1 forward) loop_begin=%d loop_end=%d length=%.2f s" % [s.loop_mode, s.loop_begin, s.loop_end, s.get_length()])
+func _initialize() -> void:
+	create_timer(120.0).timeout.connect(func() -> void:
+		print("TIMEOUT")
+		quit(1))
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	await process_frame
+	_player = _flow.audio_router.get("_music_player") as AudioStreamPlayer
+	var config: SoundConfig = _flow.audio_router.config
+	print("config: volume_db=%.1f fade_in=%.1fs fade_out=%.1fs" % [config.music_volume_db, config.music_fade_in_seconds, config.music_fade_out_seconds])
+	_seam()
+	await _wait(0.4)
+	_state("room cards, 0.4 s after start (fading in)")
+	await _wait(1.6)
+	_state("room cards, fade-in done")
+	_flow.show_room_levels(_flow.rooms[0])
+	await _wait(0.5)
+	_state("room's level list (no restart: position grows)")
+	_flow.show_garage()
+	await _wait(0.5)
+	_state("Garage (no restart)")
+	_flow.show_room_select()
+	await _wait(0.5)
+	_state("back on room cards (no restart)")
+	_flow.show_room_levels(_flow.rooms[0])
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.4)
+	_state("level started +0.4 s (fading out)")
+	await _wait(0.8)
+	_state("level started +1.2 s (silent)")
+	_flow.current_level.level_won.emit(_result(2))
+	await _wait(1.0)
+	_state("level-end card showing (still silent)")
+	_flow.level_end.select_pressed.emit()
+	await _wait(0.5)
+	_state("Levels pressed: room's level list (fading in)")
+	await _wait(2.0)
+	_state("level list, fade-in done")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(1.5)
+	_state("level 2nd start (silent)")
+	_flow.current_level.hud.home_requested.emit()
+	await _wait(2.5)
+	_state("Home pressed (back on level list, music in)")
+	_flow.set_sound_on(false)
+	_state("sound button OFF (immediately)")
+	_flow.show_garage()
+	await _wait(0.5)
+	_state("sound off, Garage shows (nothing plays)")
+	_flow.show_room_select()
+	await _wait(0.5)
+	_state("sound off, room cards (nothing plays)")
+	_flow.set_sound_on(true)
+	await _wait(0.5)
+	_state("sound button ON on room cards (restored, fading in)")
+	await _wait(1.5)
+	_state("sound on, fade-in done")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(1.5)
+	_state("level started (silent)")
+	_flow.set_sound_on(false)
+	_flow.set_sound_on(true)
+	await _wait(0.5)
+	_state("sound off/on during a level (still silent)")
+	_flow.show_room_select()
+	await _wait(0.5)
+	_state("back to cards (music in again)")
+	quit()
