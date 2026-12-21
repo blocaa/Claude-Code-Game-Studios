@@ -1,0 +1,120 @@
+# AAB checks on a throwaway-signed test bundle (same preset and code as the real release; signed with a test key, never for upload)
+# date: 2026-12-21
+
+## size
+53474730 bytes
+
+## manifest (bundletool dump manifest)
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:installLocation="0" android:versionCode="1" android:versionName="1.0.0" package="com.bmangat.sweepbots" platformBuildVersionCode="36" platformBuildVersionName="16">
+      
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+      
+  <supports-screens android:largeScreens="true" android:normalScreens="true" android:smallScreens="true" android:xlargeScreens="true"/>
+      
+  <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+      
+  <application android:allowBackup="false" android:appCategory="0" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:extractNativeLibs="false" android:hasFragileUserData="false" android:icon="@mipmap/icon" android:isGame="true" android:label="@string/godot_project_name_string" android:requestLegacyExternalStorage="false">
+            
+    <meta-data android:name="org.godotengine.rendering.method" android:value="gl_compatibility"/>
+            
+    <meta-data android:name="org.godotengine.editor.version" android:value="4.7.2.stable"/>
+            
+    <activity android:configChanges="0x00003ff4" android:excludeFromRecents="false" android:exported="false" android:launchMode="4" android:name="com.godot.game.GodotApp" android:resizeableActivity="true" android:screenOrientation="1" android:supportsPictureInPicture="true" android:theme="@style/GodotAppSplashTheme" android:windowSoftInputMode="0x00000010">
+        </activity>
+            
+    <activity-alias android:exported="true" android:name="com.godot.game.GodotAppLauncher" android:targetActivity="com.godot.game.GodotApp">
+                  
+      <intent-filter>
+                        
+        <action android:name="android.intent.action.MAIN"/>
+                        
+        <category android:name="android.intent.category.DEFAULT"/>
+                        
+        <category android:name="android.intent.category.LAUNCHER"/>
+                    
+      </intent-filter>
+              
+    </activity-alias>
+            
+    <profileable android:enabled="true" android:shell="true"/>
+     
+        
+    <meta-data android:name="org.godotengine.library.version" android:value="4.7.2.stable"/>
+            
+    <activity android:exported="false" android:name="org.godotengine.godot.utils.ProcessPhoenix" android:process=":phoenix" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+            
+    <provider android:authorities="com.bmangat.sweepbots.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+                  
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/godot_provider_paths"/>
+              
+    </provider>
+            
+    <provider android:authorities="com.bmangat.sweepbots.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+                  
+      <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup"/>
+              
+    </provider>
+            
+    <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP">
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.SKIP_FILE"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.SAVE_PROFILE"/>
+                    
+      </intent-filter>
+                  
+      <intent-filter>
+                        
+        <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION"/>
+                    
+      </intent-filter>
+              
+    </receiver>
+        
+  </application>
+  
+</manifest>
+
+## bundle config (alignment)
+{
+  "bundletool": {
+    "version": "1.16.0"
+  },
+  "optimizations": {
+    "splitsConfig": {
+    },
+    "uncompressNativeLibraries": {
+      "enabled": true,
+      "alignment": "PAGE_ALIGNMENT_16K"
+    },
+    "storeArchive": {
+      "enabled": true
+    }
+  },
+  "compression": {
+    "uncompressedGlob": ["**.3[gG]2", "**.3[gG][pP]", "**.3[gG][pP][pP]", "**.3[gG][pP][pP]2", "**.[aA][aA][cC]", "**.[aA][mM][rR]", "**.[aA][wW][bB]", "**.[gG][iI][fF]", "**.[iI][mM][yY]", "**.[jJ][eE][tT]", "**.[jJ][pP][eE][gG]", "**.[jJ][pP][gG]", "**.[mM]4[aA]", "**.[mM]4[vV]", "**.[mM][iI][dD]", "**.[mM][iI][dD][iI]", "**.[mM][kK][vV]", "**.[mM][pP]2", "**.[mM][pP]3", "**.[mM][pP]4", "**.[mM][pP][eE][gG]", "**.[mM][pP][gG]", "**.[oO][gG][gG]", "**.[oO][pP][uU][sS]", "**.[pP][nN][gG]", "**.[rR][tT][tT][tT][lL]", "**.[sS][mM][fF]", "**.[tT][fF][lL][iI][tT][eE]", "**.[wW][aA][vV]", "**.[wW][eE][bB][mM]", "**.[wW][eE][bB][pP]", "**.[wW][mM][aA]", "**.[wW][mM][vV]", "**.[xX][mM][fF]"]
+  }
+}
+
+## summary of the facts above
+- uses-permission lines in the manifest: 0 (none, so no INTERNET and no other permission)
+- targetSdkVersion 36, minSdkVersion 24, versionCode 1, versionName 1.0.0 (see the manifest above)
+- android:allowBackup=false; extractNativeLibs=false; bundle config alignment: PAGE_ALIGNMENT_16K
+
+## native libraries (python zipfile + NDK 28.1.13356709 llvm-objdump -p)
+base/lib/arm64-v8a/libc++_shared.so    LOAD segments align 2**14 (16 KB)
+base/lib/arm64-v8a/libgodot_android.so LOAD segments align 2**14 (16 KB)
+base/lib/armeabi-v7a/*.so: 32-bit, not covered by the 16 KB rule (64-bit devices only)
+AAB size: 53,474,730 bytes (51.0 MB), well under Google Play's 200 MB base limit

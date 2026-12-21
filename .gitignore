@@ -178,3 +178,12 @@ $RECYCLE.BIN/
 
 # === Exported builds (web build for playtesters) ===
 build/
+
+# === Android release (story 021) ===
+# The Gradle build template is regenerated from the export templates; signing keys and their
+# credentials never belong in the repository (the keystore itself lives outside the project).
+/android/build/
+/android/.build_version
+*.jks
+*.keystore
+export_credentials.cfg

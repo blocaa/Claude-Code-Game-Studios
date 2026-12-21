@@ -8,9 +8,12 @@ extends Node
 ## every win or fail, purchase and look change. A finished level raises its best stars if the new
 ## count is higher, and pays coins for NEW stars only: `max(0, stars - previous best) * coins_per_star`.
 ## It also owns the sound on/off setting (kept in the profile) and hands it to the `AudioRouter`.
+## The phone's Back button (and Escape on desktop) goes one screen back: a level or its end card -> that
+## room's levels, a room's levels -> the room cards, the Garage -> the room cards, and on the room cards
+## (the top screen) it asks "Quit Sweep Bots?" first (Stay closes the question, Quit ends the game).
 ## This is the entry scene's script (game_flow.tscn).
 ## Implements: design/game-brief.md MVP features 5 + 6 + 7 + Phase 2 item 3; story-005-levels-stars-scoring, story-006-garage-save,
-## story-007-placeholder-sound-set, story-015-rooms-and-unlocks.
+## story-007-placeholder-sound-set, story-015-rooms-and-unlocks, story-021-android-release.
 
 ## Emitted whenever the level select is opened (the room cards or a room's levels).
 signal level_select_shown
@@ -56,6 +59,8 @@ var sound_on: bool:
 		return save_service.profile.sound_on
 ## The running level; null on the level select.
 var current_level: Level
+## The "Quit Sweep Bots?" question shown by Back on the room cards; readable by capture helpers.
+var quit_confirm: QuitConfirm
 ## The level select screen.
 @onready var level_select: LevelSelect = $UiLayer/LevelSelect
 ## The end-of-level overlay.
@@ -85,6 +90,15 @@ func _ready() -> void:
 	level_end.next_pressed.connect(_start_next_level)
 	level_end.select_pressed.connect(_show_current_room_levels)
 	garage.closed.connect(show_room_select)
+	quit_confirm = QuitConfirm.new()
+	$UiLayer.add_child(quit_confirm)
+	quit_confirm.stay_pressed.connect(quit_confirm.close)
+	quit_confirm.quit_pressed.connect(get_tree().quit)
+	var back_input: BackInput = BackInput.new()
+	add_child(back_input)
+	back_input.back_requested.connect(go_back, CONNECT_DEFERRED)
+	# A phone may report no safe area while the game starts; read it again once the first frame is out.
+	get_tree().process_frame.connect(refresh_safe_area, CONNECT_ONE_SHOT)
 	show_room_select()
 
 
@@ -119,6 +133,41 @@ func show_room_levels(room: RoomData) -> void:
 	garage.visible = false
 	level_select.show_room_levels(room, best_stars, coins, sound_on)
 	level_select_shown.emit()
+
+
+## Reads the phone's safe-area insets again and re-places everything that uses them: the level list, the
+## Garage and, in a level, the maze, the HUD and the steering pad. Runs once after the first frame and
+## whenever the app returns to the foreground or regains focus on a phone (the insets can arrive late or
+## change when the system bars show and hide). Nothing moves on desktop and web, where the insets are zero.
+func refresh_safe_area() -> void:
+	level_select.apply_safe_area()
+	garage.apply_safe_area()
+	if current_level != null:
+		current_level.refit_to_screen()
+		current_level.hud.refresh_layout()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED \
+			or (what == NOTIFICATION_APPLICATION_FOCUS_IN and OS.has_feature("mobile")):
+		refresh_safe_area()
+
+
+## What the Back button does (also Escape on desktop): goes one screen back from where the player is.
+## A level (or its end card) abandons to that room's levels, a room's levels go to the room cards, the
+## Garage goes to the room cards (the only place it opens from), and the room cards ask whether to quit.
+## With the quit question open, Back answers Stay.
+func go_back() -> void:
+	if quit_confirm.visible:
+		quit_confirm.close()
+	elif current_level != null:
+		_show_current_room_levels()
+	elif garage.visible:
+		garage.close()
+	elif level_select.showing_rooms:
+		quit_confirm.open()
+	else:
+		show_room_select()
 
 
 ## Turns all game sound on or off, remembers the choice in the saved profile and updates the

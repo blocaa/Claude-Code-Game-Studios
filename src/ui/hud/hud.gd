@@ -42,18 +42,10 @@ func _exit_tree() -> void:
 
 
 ## How far the whole HUD (and the maze below it) is pushed down so it clears a phone's notch:
-## the platform's safe-area top inset (in canvas pixels) beyond the HUD's own top margin.
-## 0 on desktop, where the safe area is not a notch.
+## the top safe-area inset (see `SafeArea`) beyond the HUD's own top margin.
+## 0 on desktop and web, where there is no notch.
 func get_safe_shift() -> float:
-	if not (OS.has_feature("ios") or OS.has_feature("android")):
-		return 0.0
-	var safe: Rect2i = DisplayServer.get_display_safe_area()
-	var window_height: int = DisplayServer.window_get_size().y
-	if window_height <= 0:
-		return 0.0
-	var screen_top: int = DisplayServer.screen_get_position(DisplayServer.window_get_current_screen()).y
-	var inset: float = float(safe.position.y - screen_top) * get_viewport().get_visible_rect().size.y / float(window_height)
-	return clampf(inset - look.row1_top, 0.0, 200.0)
+	return maxf(SafeArea.get_insets(get_viewport()).y - look.row1_top, 0.0)
 
 
 func _bind() -> void:
@@ -94,6 +86,12 @@ func _bind() -> void:
 	_layout()
 
 
+## Lays the HUD out again, e.g. after the phone's safe-area insets changed. Does nothing before the HUD is built.
+func refresh_layout() -> void:
+	if _pad != null:
+		_layout()
+
+
 func _add_pill(pill: HudPill) -> HudPill:
 	add_child(pill)
 	pill.setup(look, _level)
@@ -105,36 +103,45 @@ func _set_icon(mess_type: MessType) -> void:
 	_target.icon = mess_type.texture
 
 
-## Height kept free at the bottom of the screen for the steering pad (the level fits the maze above it).
+## Height kept free at the bottom of the screen for the steering pad (the level fits the maze above it);
+## the pad sits above a phone's gesture bar.
 func get_bottom_reserve() -> float:
-	return look.pad_diameter + look.pad_bottom_margin + look.pad_board_gap
+	return look.pad_diameter + _pad_bottom_margin(SafeArea.get_insets(get_viewport())) + look.pad_board_gap
 
 
 ## Row 1: Pause (left), Cleaned, power-ups (right). Row 2: Combo, Battery, 3-star target.
 ## Bottom: the steering pad, a little right of centre, with the catches-left pill on its left.
+## A phone's safe-area insets (`SafeArea`) widen the side margins and lift the pad off the gesture bar.
 func _layout() -> void:
 	var width: float = get_viewport().get_visible_rect().size.x
+	var insets: Vector4 = SafeArea.get_insets(get_viewport())
 	var shift: float = get_safe_shift()
-	var margin: float = look.screen_margin
+	var margin_left: float = maxf(look.screen_margin, insets.x)
+	var margin_right: float = maxf(look.screen_margin, insets.z)
 	var gap: float = look.pill_gap
 	var top1: float = look.row1_top + shift
-	_place(_pause_button, margin, top1, look.pause_size, look.row1_height)
-	var cleaned_left: float = margin + look.pause_size + gap
-	var cleaned_right: float = width - margin - look.power_up_pill_width - gap
+	_place(_pause_button, margin_left, top1, look.pause_size, look.row1_height)
+	var cleaned_left: float = margin_left + look.pause_size + gap
+	var cleaned_right: float = width - margin_right - look.power_up_pill_width - gap
 	_place(_cleaned, cleaned_left, top1, cleaned_right - cleaned_left, look.row1_height)
-	_place(_power_ups, width - margin - look.power_up_pill_width, top1, look.power_up_pill_width, look.row1_height)
+	_place(_power_ups, width - margin_right - look.power_up_pill_width, top1, look.power_up_pill_width, look.row1_height)
 	var top2: float = look.row2_top + shift
-	var x: float = margin
+	var x: float = margin_left
 	_place(_combo, x, top2, look.combo_pill_width, look.row2_height)
 	x += look.combo_pill_width + gap
 	_place(_battery, x, top2, look.battery_pill_width, look.row2_height)
 	x += look.battery_pill_width + gap
-	_place(_target, x, top2, width - margin - x, look.row2_height)
+	_place(_target, x, top2, width - margin_right - x, look.row2_height)
 	var height: float = get_viewport().get_visible_rect().size.y
-	var pad_center: Vector2 = Vector2(width * 0.5 + look.pad_center_offset_x, height - look.pad_bottom_margin - look.pad_diameter * 0.5)
+	var pad_center: Vector2 = Vector2(width * 0.5 + look.pad_center_offset_x, height - _pad_bottom_margin(insets) - look.pad_diameter * 0.5)
 	_place(_pad, pad_center.x - look.pad_diameter * 0.5, pad_center.y - look.pad_diameter * 0.5, look.pad_diameter, look.pad_diameter)
-	_place(_catches, margin, pad_center.y - look.catch_pill_height * 0.5, look.catch_pill_width, look.catch_pill_height)
+	_place(_catches, margin_left, pad_center.y - look.catch_pill_height * 0.5, look.catch_pill_width, look.catch_pill_height)
 	_pause_button.pivot_offset = _pause_button.size * 0.5
+
+
+## The gap under the steering pad: its own margin, or the gesture bar when that is taller.
+func _pad_bottom_margin(insets: Vector4) -> float:
+	return maxf(look.pad_bottom_margin, insets.w)
 
 
 func _place(pill: Control, x: float, y: float, w: float, h: float) -> void:

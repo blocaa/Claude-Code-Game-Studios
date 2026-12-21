@@ -45,6 +45,7 @@ Follows the brief's Build order: steering + pickup + combos → power-ups → ba
 | 018 | Living Room (look, dog, 6 levels) | Visual/Feel | Complete | N/A (minimal) |
 | 019 | Kids' Room (look and 6 levels) | Visual/Feel | Complete | N/A (minimal) |
 | 020 | Lobby music | Integration | Complete | N/A (minimal) |
+| 021 | Android release for Google Play | Integration | Ready | N/A (minimal) |
 
 Stories 013–019 are Phase 2 (owner change 2026-11-05, see the brief).
 Story 020 is playtest feedback (owner, 2026-11-22), the first story in Production.

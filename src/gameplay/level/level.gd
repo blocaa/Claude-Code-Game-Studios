@@ -195,6 +195,12 @@ func _fit_to_screen(size: Vector2i) -> void:
 	position = Vector2((screen.x - maze.x * fit) * 0.5, top)
 
 
+## Places the maze again, e.g. after the phone's safe-area insets changed (they can read zero while the
+## game starts). Nothing moves when the insets are unchanged.
+func refit_to_screen() -> void:
+	_fit_to_screen(level_data.get_size())
+
+
 func _process(delta: float) -> void:
 	if _ended:
 		return

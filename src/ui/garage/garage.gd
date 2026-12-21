@@ -8,7 +8,8 @@ extends Control
 ## the part the open tab changes, every choice is a close-up of the bot already wearing it, and
 ## prices are a number beside a drawn coin (owner change 2026-11-05, Garage clarity).
 ## All state lives in the `SaveService` given to `open`; every purchase or choice is saved there.
-## Implements: design/game-brief.md MVP feature 6; story-006-garage-save.
+## On a phone its edges keep clear of a camera cutout and the gesture bar (`SafeArea`).
+## Implements: design/game-brief.md MVP feature 6; story-006-garage-save; story-021-android-release.
 
 ## Emitted after the bot's look changed; `layers` is the new look (layer id -> option id).
 signal look_changed(layers: Dictionary)
@@ -45,6 +46,7 @@ const TABS: Array = [
 var back_button: BigButton
 
 var _look: HudTheme = HudTheme.shared()
+var _margin_box: MarginContainer
 var _service: SaveService
 var _layer: StringName = PartsCatalog.LAYER_BODY
 var _counter: CoinCounter
@@ -60,14 +62,14 @@ func _ready() -> void:
 	background.color = _look.menu_sky
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, SCREEN_MARGIN)
-	add_child(margin)
+	_margin_box = MarginContainer.new()
+	_margin_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_margin_box)
+	apply_safe_area()
+	get_viewport().size_changed.connect(apply_safe_area)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", ROW_SEPARATION)
-	margin.add_child(rows)
+	_margin_box.add_child(rows)
 
 	_counter = CoinCounter.new()
 	rows.add_child(_counter)
@@ -96,6 +98,16 @@ func _ready() -> void:
 	back_button.icon_kind = &"back"
 	back_button.pressed.connect(close)
 	rows.add_child(back_button)
+
+
+## Keeps the screen's content inside the phone's safe area: each edge is `SCREEN_MARGIN`, or the
+## camera cutout / gesture bar gap when that is bigger. Runs on its own when the window changes size.
+func apply_safe_area() -> void:
+	var insets: Vector4 = SafeArea.get_insets(get_viewport())
+	_margin_box.add_theme_constant_override("margin_left", maxi(SCREEN_MARGIN, ceili(insets.x)))
+	_margin_box.add_theme_constant_override("margin_top", maxi(SCREEN_MARGIN, ceili(insets.y)))
+	_margin_box.add_theme_constant_override("margin_right", maxi(SCREEN_MARGIN, ceili(insets.z)))
+	_margin_box.add_theme_constant_override("margin_bottom", maxi(SCREEN_MARGIN, ceili(insets.w)))
 
 
 ## Opens the Garage on the body tab, showing and editing the profile held by `service`.

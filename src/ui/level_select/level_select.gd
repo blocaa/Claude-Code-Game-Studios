@@ -5,11 +5,11 @@ extends Control
 ## One room's levels (`show_room_levels`): the room's name as the title, one big card per level showing
 ## its name and best stars (drawn star shapes, 0..3), and a Back button instead of the Garage button.
 ## Tapping a level card requests that level. Display only: it reads what it is given and reports taps
-## as signals.
+## as signals. On a phone its edges keep clear of a camera cutout and the gesture bar (`SafeArea`).
 ## Look: menu sky, Cream cards with Toy Ink outlines, a Go Green play badge per level card, a Nav Blue
 ## Garage (or Back) button; no reading is needed to use it (art bible section 7).
 ## Implements: design/game-brief.md MVP feature 5 + Phase 2 item 3; story-005-levels-stars-scoring;
-## story-012-menus-reward-sequence; story-015-rooms-and-unlocks.
+## story-012-menus-reward-sequence; story-015-rooms-and-unlocks; story-021-android-release.
 
 ## Emitted when the player taps a level's card.
 signal level_chosen(level_data: LevelData)
@@ -41,8 +41,11 @@ var garage_button: BigButton
 var back_button: BigButton
 ## The big sound on/off button; readable by capture helpers.
 var sound_button: SoundToggle
+## True while the room cards show, false while one room's levels show (read by `GameFlow` for the back button).
+var showing_rooms: bool = true
 
 var _look: HudTheme
+var _margin_box: MarginContainer
 var _garage_bot: BotPreview
 var _title: Label
 var _scroll: ScrollContainer
@@ -56,14 +59,14 @@ func _ready() -> void:
 	background.color = _look.menu_sky
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, SCREEN_MARGIN)
-	add_child(margin)
+	_margin_box = MarginContainer.new()
+	_margin_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_margin_box)
+	apply_safe_area()
+	get_viewport().size_changed.connect(apply_safe_area)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", CARD_SEPARATION)
-	margin.add_child(rows)
+	_margin_box.add_child(rows)
 	var title_row: HBoxContainer = HBoxContainer.new()
 	rows.add_child(title_row)
 	_title = Label.new()
@@ -149,6 +152,16 @@ func show_room_levels(room: RoomData, best_stars: Dictionary[StringName, int], c
 	_focus_first_card(back_button)
 
 
+## Keeps the screen's content inside the phone's safe area: each edge is `SCREEN_MARGIN`, or the
+## camera cutout / gesture bar gap when that is bigger. Runs on its own when the window changes size.
+func apply_safe_area() -> void:
+	var insets: Vector4 = SafeArea.get_insets(get_viewport())
+	_margin_box.add_theme_constant_override("margin_left", maxi(SCREEN_MARGIN, ceili(insets.x)))
+	_margin_box.add_theme_constant_override("margin_top", maxi(SCREEN_MARGIN, ceili(insets.y)))
+	_margin_box.add_theme_constant_override("margin_right", maxi(SCREEN_MARGIN, ceili(insets.z)))
+	_margin_box.add_theme_constant_override("margin_bottom", maxi(SCREEN_MARGIN, ceili(insets.w)))
+
+
 ## Shows the sound button as on or off.
 func show_sound(sound_on: bool) -> void:
 	sound_button.sound_on = sound_on
@@ -161,6 +174,7 @@ func _open_screen(rooms_mode: bool, coins: int, sound_on: bool) -> void:
 		_cards.remove_child(old_card)
 		old_card.queue_free()
 	_scroll.scroll_vertical = 0
+	showing_rooms = rooms_mode
 	garage_button.visible = rooms_mode
 	back_button.visible = not rooms_mode
 	_coins.amount = coins

@@ -11,7 +11,11 @@ extends Node
 ## level start fades it out; the level select showing again fades it back in; sound off stops it. Its
 ## volume and fade times come from the `SoundConfig`. In the web build the browser keeps audio locked
 ## until the first tap, so the first tap restarts the track with a fresh fade-in.
-## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set, story-016-doors-and-switches, story-017-socks-and-spills, story-018-living-room, story-020-lobby-music.
+## When the app goes to the background on a phone (`NOTIFICATION_APPLICATION_PAUSED`, or losing focus
+## there) the music and every effect are paused where they are, and they carry on from the same spot
+## when the app returns. That pause is separate from the sound on/off switch (the muted bus), so a
+## sound that was off stays off and one that was on comes back on.
+## Implements: design/game-brief.md MVP feature 7; story-007-placeholder-sound-set, story-016-doors-and-switches, story-017-socks-and-spills, story-018-living-room, story-020-lobby-music, story-021-android-release.
 
 ## Emitted for every sound the router decides on. `muted` is true when sound is off and nothing
 ## was played. Display and capture helpers can listen; nothing in the game depends on it.
@@ -34,6 +38,10 @@ var _lobby_showing: bool = false
 ## Sum of `_process` deltas; the bump cooldown runs on it (deterministic when recording).
 var _clock: float = 0.0
 var _last_bump_time: float = -INF
+## True while the app is in the background: the music and the effects are paused and nothing new starts.
+var _suspended: bool = false
+## True when the music should have been brought in line with the screen while suspended; done on return.
+var _music_stale: bool = false
 
 
 func _ready() -> void:
@@ -52,6 +60,22 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+
+
+## The app was sent to the background or brought back. Focus changes count only on a phone: on desktop
+## and web, clicking another window must not silence the game.
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			_set_suspended(true)
+		NOTIFICATION_APPLICATION_RESUMED:
+			_set_suspended(false)
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if OS.has_feature("mobile"):
+				_set_suspended(true)
+		NOTIFICATION_APPLICATION_FOCUS_IN:
+			if OS.has_feature("mobile"):
+				_set_suspended(false)
 
 
 ## Starts listening to `flow`: every level it starts gets wired up.
@@ -74,6 +98,11 @@ func is_sound_on() -> bool:
 	return not AudioServer.is_bus_mute(AudioServer.get_bus_index(MASTER_BUS))
 
 
+## True while the app is in the background and the audio is paused.
+func is_suspended() -> bool:
+	return _suspended
+
+
 ## The first tap, click or key in the web build unlocks browser audio: the music then restarts from
 ## its beginning with a fresh fade-in (it may have "played" silently, and its fade-in run out, while
 ## the browser kept audio locked). Touch and mouse count on the RELEASE, because iOS Safari only
@@ -88,6 +117,19 @@ func _input(event: InputEvent) -> void:
 	set_process_input(false)
 	if _music_player.playing:
 		_music_player.stop()
+		_update_music()
+
+
+## Pauses (or continues) the music and every effect voice where they are. The sound switch is not
+## touched. Anything that changed the music's plan meanwhile is applied on return.
+func _set_suspended(suspended: bool) -> void:
+	if _suspended == suspended:
+		return
+	_suspended = suspended
+	_music_player.stream_paused = suspended
+	for voice: AudioStreamPlayer in _voices:
+		voice.stream_paused = suspended
+	if not suspended and _music_stale:
 		_update_music()
 
 
@@ -152,6 +194,10 @@ func _set_lobby_showing(showing: bool) -> void:
 ## screen shows and sound is on, and fades out then stops otherwise (stops at once when sound is off).
 ## A track that already plays keeps its position, so moving between lobby screens never restarts it.
 func _update_music() -> void:
+	if _suspended:
+		_music_stale = true
+		return
+	_music_stale = false
 	if _music_tween != null:
 		_music_tween.kill()
 	if not is_sound_on():
@@ -175,7 +221,7 @@ func _play(event: StringName, pitch_scale: float = 1.0) -> void:
 	var stream: AudioStream = config.streams.get(event)
 	var muted: bool = not is_sound_on()
 	sound_triggered.emit(event, pitch_scale, muted)
-	if stream == null or muted:
+	if stream == null or muted or _suspended:
 		return
 	var voice: AudioStreamPlayer = _voices[_next_voice]
 	for candidate: AudioStreamPlayer in _voices:

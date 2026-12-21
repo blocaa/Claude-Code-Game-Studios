@@ -1,0 +1,11 @@
+# debug APK (build/android/sweep-bots-debug.apk), final code, 2026-12-21
+164581164 bytes
+package: name='com.bmangat.sweepbots' versionCode='1' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+application-label:'Sweep Bots!'
+native-code: 'arm64-v8a' 'armeabi-v7a'
+uses-permission lines in the APK manifest: 0
+zipalign 16 KB check (arm64-v8a libs):
+164518498 kotlin/ranges/ranges.kotlin_builtins (OK - compressed)
+164519822 kotlin/reflect/reflect.kotlin_builtins (OK - compressed)
+Verification succesful

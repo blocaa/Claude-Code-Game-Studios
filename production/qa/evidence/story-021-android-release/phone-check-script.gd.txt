@@ -1,0 +1,414 @@
+extends SceneTree
+## Story 021 phone-behaviour check. Drives a GameFlow with an in-memory profile (save_path = "") in a
+## 864x1536 window and prints: the screen after every Back press (Android back notification and Escape),
+## the audio state around simulated app-paused / app-resumed notifications with sound on and off, the
+## safe-area insets for a simulated phone and what each screen does with them, and real touch events
+## (InputEventScreenTouch / ScreenDrag) on the buttons, the steering pad, the swipe area and the cards.
+## Run: godot --path . --resolution 864x1536 --audio-driver Dummy -s <this file saved as .gd>
+## Touch positions are window pixels: 864x1536 is exactly 1.6 times the 540x960 canvas.
+const SCALE: float = 1.6
+const SHOTS: String = "res://production/qa/evidence/story-021-android-release/"
+
+var _flow: GameFlow
+var _router: AudioRouter
+var _music: AudioStreamPlayer
+var _voices: Array[AudioStreamPlayer]
+
+
+func _wait(s: float) -> void:
+	await create_timer(s, true, false, true).timeout
+
+
+func _screen() -> String:
+	var base: String
+	if _flow.current_level != null:
+		base = "LEVEL END CARD" if _flow.level_end.visible else "LEVEL (paused=%s)" % paused
+	elif _flow.garage.visible:
+		base = "GARAGE"
+	elif _flow.level_select.showing_rooms:
+		base = "ROOM CARDS"
+	else:
+		base = "ROOM LEVEL LIST"
+	return base + (" + QUIT CONFIRM" if _flow.quit_confirm.visible else "")
+
+
+func _say(label: String) -> void:
+	print("%-58s -> %s" % [label, _screen()])
+
+
+## The Android back button: the OS sends this notification to every node of the window.
+func _android_back(label: String) -> void:
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(0.15)
+	_say(label)
+
+
+func _escape(label: String) -> void:
+	for pressed: bool in [true, false]:
+		var action: InputEventAction = InputEventAction.new()
+		action.action = &"ui_cancel"
+		action.pressed = pressed
+		Input.parse_input_event(action)
+	await _wait(0.15)
+	_say(label)
+
+
+func _touch(vp_pos: Vector2, pressed: bool, index: int = 0) -> void:
+	var t: InputEventScreenTouch = InputEventScreenTouch.new()
+	t.index = index
+	t.position = vp_pos * SCALE
+	t.pressed = pressed
+	Input.parse_input_event(t)
+
+
+func _drag(vp_pos: Vector2, vp_rel: Vector2, index: int = 0) -> void:
+	var d: InputEventScreenDrag = InputEventScreenDrag.new()
+	d.index = index
+	d.position = vp_pos * SCALE
+	d.relative = vp_rel * SCALE
+	Input.parse_input_event(d)
+
+
+func _tap(vp_pos: Vector2) -> void:
+	_touch(vp_pos, true)
+	await _wait(0.08)
+	_touch(vp_pos, false)
+	await _wait(0.25)
+
+
+func _center(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+
+func _shot(file_name: String) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOTS))
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(SHOTS + file_name))
+	print("screenshot saved: ", file_name)
+
+
+func _result(stars: int) -> LevelResult:
+	var r: LevelResult = LevelResult.new()
+	r.level_id = _flow.current_level.level_data.id
+	r.won = true
+	r.stars = stars
+	return r
+
+
+func _audio(label: String) -> void:
+	var paused_voices: int = 0
+	var playing_voices: int = 0
+	for v: AudioStreamPlayer in _voices:
+		paused_voices += 1 if v.stream_paused else 0
+		playing_voices += 1 if v.playing else 0
+	print("%-44s sound_on=%-5s bus_muted=%-5s suspended=%-5s music[playing=%-5s paused=%-5s pos=%5.2fs] voices[playing=%d paused=%d/%d]" % [
+			label, _router.is_sound_on(), AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")), _router.is_suspended(),
+			_music.playing, _music.stream_paused, _music.get_playback_position() if _music.playing else 0.0,
+			playing_voices, paused_voices, _voices.size()])
+
+
+func _initialize() -> void:
+	create_timer(180.0, true, false, true).timeout.connect(func() -> void:
+		print("TIMEOUT")
+		quit(1))
+	_flow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	_flow.set("save_path", "")
+	root.add_child(_flow)
+	await _wait(0.6)
+	_router = _flow.audio_router
+	_music = _router.get("_music_player") as AudioStreamPlayer
+	_voices.assign(_router.get("_voices"))
+	print("window=%s canvas=%s emulate_mouse_from_touch=%s quit_on_go_back=%s" % [DisplayServer.window_get_size(),
+			root.get_visible_rect().size, Input.emulate_mouse_from_touch, ProjectSettings.get_setting("application/config/quit_on_go_back", true)])
+
+	print("\n=== 1. BACK BUTTON ROUTING (Android back notification, then Escape) ===")
+	_say("start")
+	await _android_back("Back on the room cards (asks to quit)")
+	await _shot("quit-confirm.png")
+	await _android_back("Back with the question open (= Stay)")
+	await _escape("Escape on the room cards (asks to quit)")
+	await _escape("Escape with the question open (= Stay)")
+	await _android_back("Back again (asks)")
+	await _tap(_center(_flow.quit_confirm.find_children("*", "BigButton", true, false)[0] as Control))
+	_say("Stay button tapped with a finger")
+	_flow.show_room_levels(_flow.rooms[0])
+	await _wait(0.4)
+	_say("opened the Kitchen's level list")
+	await _android_back("Back on the level list")
+	_flow.show_garage()
+	await _wait(0.4)
+	_say("opened the Garage")
+	await _android_back("Back on the Garage")
+	_flow.show_room_levels(_flow.rooms[0])
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.6)
+	_say("started kitchen_01")
+	await _android_back("Back during a level")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.4)
+	_flow.current_level.hud.call("_open_pause")
+	await _wait(0.2)
+	_say("opened the pause menu")
+	await _android_back("Back with the pause menu open")
+	print("   tree paused after that: ", paused)
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.4)
+	_flow.current_level.level_won.emit(_result(2))
+	await _wait(0.8)
+	_say("level won, end card open")
+	await _android_back("Back on the level-end card")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.4)
+	await _escape("Escape during a level")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.4)
+	_flow.current_level.level_won.emit(_result(1))
+	await _wait(0.8)
+	await _escape("Escape on the level-end card")
+	await _android_back("Back on the level list again")
+	await _android_back("Back on the room cards (asks to quit)")
+
+	print("\n=== 2. BACKGROUND / FOREGROUND (app paused / resumed notifications) ===")
+	await _tap(_center(_flow.quit_confirm.find_children("*", "BigButton", true, false)[0] as Control))
+	_flow.set_sound_on(true)
+	_flow.show_room_select()
+	await _wait(2.2)
+	_audio("SOUND ON, room cards, music playing")
+	await _wait(0.5)
+	_audio("  +0.5 s (position grows)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_audio("  app PAUSED")
+	await _wait(0.6)
+	_audio("  0.6 s later in background (position frozen)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_audio("  app RESUMED")
+	await _wait(0.5)
+	_audio("  0.5 s after resume (carries on)")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.12)
+	_audio("level just started (power-on sound plays)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await _wait(0.1)
+	_audio("  app PAUSED mid-sound")
+	var before: int = 0
+	for v: AudioStreamPlayer in _voices:
+		before += 1 if v.playing else 0
+	_router.call("_play", &"bump")
+	var after: int = 0
+	for v: AudioStreamPlayer in _voices:
+		after += 1 if v.playing else 0
+	print("   a bump while in background starts nothing: playing voices %d -> %d" % [before, after])
+	_flow.show_room_select()
+	await _wait(1.0)
+	_audio("  level left while in background (music waits)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	await _wait(0.8)
+	_audio("  app RESUMED (music fades in as planned)")
+	_flow.set_sound_on(false)
+	await _wait(0.2)
+	_audio("SOUND OFF (button)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_audio("  app PAUSED")
+	await _wait(0.4)
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	await _wait(0.4)
+	_audio("  app RESUMED (still off)")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.2)
+	_router.call("_play", &"bump")
+	_audio("  sound off, level, bump (nothing plays)")
+	_flow.show_room_select()
+	await _wait(0.5)
+	_audio("  sound off, room cards (no music)")
+	_flow.set_sound_on(true)
+	await _wait(1.8)
+	_audio("SOUND ON again (music back)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_audio("  PAUSED twice (idempotent)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_audio("  RESUMED")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_audio("  window focus OUT on desktop (ignored: not a phone)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+
+	print("\n=== 3. SAFE AREAS ===")
+	var phone: PhoneConfig = PhoneConfig.shared()
+	print("config: safe_area_padding=%.1f max_inset=%.1f preview_insets=%s" % [phone.safe_area_padding, phone.max_inset, phone.preview_insets])
+	print("this desktop run: SafeArea.get_insets = ", SafeArea.get_insets(root), " (all zero: nothing moves)")
+	var window: Rect2i = Rect2i(0, 0, 1080, 2400)
+	var canvas: Vector2 = Vector2(540.0, 1200.0)
+	print("simulated phone 1080x2400 (canvas 540x1200), cutout 118 px, gesture bar 63 px:")
+	print("   full screen is safe             -> ", SafeArea.from_screen(window, window, canvas, phone))
+	print("   safe area starts 118 px down    -> ", SafeArea.from_screen(Rect2i(0, 118, 1080, 2282), window, canvas, phone))
+	print("   + gesture bar 63 px at the foot -> ", SafeArea.from_screen(Rect2i(0, 118, 1080, 2219), window, canvas, phone))
+	print("   + landscape-style side cutout 88 px left -> ", SafeArea.from_screen(Rect2i(88, 118, 992, 2219), window, canvas, phone))
+	print("   absurd 900 px top inset         -> ", SafeArea.from_screen(Rect2i(0, 900, 1080, 1500), window, canvas, phone), " (limited to max_inset)")
+	print("   empty / zero window readings    -> ", SafeArea.from_screen(Rect2i(), window, canvas, phone), SafeArea.from_screen(window, Rect2i(), canvas, phone))
+	phone.preview_insets = Vector4(0.0, 59.0, 0.0, 31.5)
+	print("preview insets (0, 59, 0, 31.5) as a phone with a camera cutout and gesture bar -> ", SafeArea.get_insets(root))
+	_flow.level_select.apply_safe_area()
+	_flow.garage.apply_safe_area()
+	var box: MarginContainer = _flow.level_select.get("_margin_box") as MarginContainer
+	print("level select margins l/t/r/b: ", box.get_theme_constant("margin_left"), "/", box.get_theme_constant("margin_top"), "/", box.get_theme_constant("margin_right"), "/", box.get_theme_constant("margin_bottom"))
+	var gbox: MarginContainer = _flow.garage.get("_margin_box") as MarginContainer
+	print("garage margins l/t/r/b:       ", gbox.get_theme_constant("margin_left"), "/", gbox.get_theme_constant("margin_top"), "/", gbox.get_theme_constant("margin_right"), "/", gbox.get_theme_constant("margin_bottom"))
+	_flow.show_room_select()
+	await _wait(0.8)
+	await _shot("room-cards-with-preview-insets.png")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.8)
+	var hud: Hud = _flow.current_level.hud
+	var pad: SteeringPad = hud.get("_pad") as SteeringPad
+	var pause_button: Control = hud.get("_pause_button") as Control
+	var cleaned: Control = hud.get("_cleaned") as Control
+	print("HUD with preview insets: safe shift=%.1f  pause button top=%.1f  cleaned pill top=%.1f  maze top=%.1f  bottom reserve=%.1f  pad bottom edge=%.1f (canvas height %.0f, gesture bar clearance %.1f)" % [
+			hud.get_safe_shift(), pause_button.position.y, cleaned.position.y, _flow.current_level.position.y, hud.get_bottom_reserve(),
+			pad.position.y + pad.size.y, root.get_visible_rect().size.y, root.get_visible_rect().size.y - (pad.position.y + pad.size.y)])
+	await _shot("hud-with-preview-insets.png")
+	phone.preview_insets = Vector4.ZERO
+	_flow.show_room_select()
+	await _wait(0.3)
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.6)
+	hud = _flow.current_level.hud
+	pad = hud.get("_pad") as SteeringPad
+	pause_button = hud.get("_pause_button") as Control
+	print("HUD with zero insets (as on desktop/web): safe shift=%.1f  pause button top=%.1f  maze top=%.1f  bottom reserve=%.1f  pad bottom edge=%.1f" % [
+			hud.get_safe_shift(), pause_button.position.y, _flow.current_level.position.y, hud.get_bottom_reserve(), pad.position.y + pad.size.y])
+	_flow.show_room_select()
+	_flow.level_select.apply_safe_area()
+	_flow.garage.apply_safe_area()
+	print("level select margins back to l/t/r/b: ", box.get_theme_constant("margin_left"), "/", box.get_theme_constant("margin_top"), "/", box.get_theme_constant("margin_right"), "/", box.get_theme_constant("margin_bottom"))
+
+	print("\n=== 3b. INSETS ARRIVING LATE (re-applied on the first frame and on app resume / focus in) ===")
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.6)
+	_flow.show_room_select()
+	await _wait(0.2)
+	var late_box: MarginContainer = _flow.level_select.get("_margin_box") as MarginContainer
+	_flow.start_level(_flow.rooms[0].levels[0])
+	await _wait(0.6)
+	var late_hud: Hud = _flow.current_level.hud
+	var late_pad: SteeringPad = late_hud.get("_pad") as SteeringPad
+	var late_pause: Control = late_hud.get("_pause_button") as Control
+	var report: Callable = func(label: String) -> void:
+		print("%-52s pause button top=%5.1f  maze top=%5.1f  pad bottom edge=%5.1f  level list top margin=%d" % [label,
+				late_pause.position.y, _flow.current_level.position.y, late_pad.position.y + late_pad.size.y,
+				late_box.get_theme_constant("margin_top")])
+	report.call("screens built, insets still zero")
+	phone.preview_insets = Vector4(0.0, 59.0, 0.0, 31.5)
+	await _wait(0.3)
+	report.call("insets arrive (59 top / 31.5 bottom), no trigger yet")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	report.call("window focus IN on desktop (ignored: not a phone)")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	report.call("app RESUMED -> re-applied")
+	phone.preview_insets = Vector4(0.0, 30.0, 0.0, 0.0)
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	report.call("bars change (30 top / 0 bottom), app RESUMED again")
+	phone.preview_insets = Vector4.ZERO
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	report.call("insets back to zero, app RESUMED (as the start)")
+	_flow.show_room_select()
+	await _wait(0.2)
+	print("first-frame trigger: a fresh GameFlow whose insets arrive right after it is built")
+	var fresh: GameFlow = (load("res://src/gameplay/level/game_flow.tscn") as PackedScene).instantiate() as GameFlow
+	fresh.set("save_path", "")
+	root.add_child(fresh)
+	var fresh_box: MarginContainer = fresh.level_select.get("_margin_box") as MarginContainer
+	print("   right after _ready:      level list top margin=%d" % fresh_box.get_theme_constant("margin_top"))
+	phone.preview_insets = Vector4(0.0, 59.0, 0.0, 31.5)
+	await process_frame
+	await process_frame
+	print("   after the first frame:   level list top margin=%d" % fresh_box.get_theme_constant("margin_top"))
+	phone.preview_insets = Vector4.ZERO
+	root.remove_child(fresh)
+	fresh.queue_free()
+	_flow.refresh_safe_area()
+	await _wait(0.3)
+	_say("back to the main flow")
+
+	print("\n=== 4. REAL TOUCH EVENTS (InputEventScreenTouch / ScreenDrag; emulated mouse is also on, as on a phone) ===")
+	_flow.show_room_select()
+	await _wait(0.6)
+	await _tap(_center(_flow.level_select.garage_button))
+	_say("finger tap on the Garage button")
+	await _tap(_center(_flow.garage.back_button))
+	_say("finger tap on the Garage Back button")
+	var card: Control = _flow.level_select.find_children("*", "RoomCard", true, false)[0] as Control
+	await _tap(_center(card))
+	_say("finger tap on the Kitchen room card")
+	var scroll: ScrollContainer = _flow.level_select.get("_scroll") as ScrollContainer
+	var level_started: Array[int] = [0]
+	_flow.level_started.connect(func(_d: LevelData) -> void: level_started[0] += 1)
+	var start: Vector2 = Vector2(270.0, 640.0)
+	_touch(start, true)
+	for i: int in 10:
+		await _wait(0.02)
+		_drag(start + Vector2(0.0, -40.0 * float(i + 1)), Vector2(0.0, -40.0))
+	_touch(start + Vector2(0.0, -400.0), false)
+	await _wait(0.4)
+	print("finger drag up 400 px over the level cards: scroll_vertical=%d (was 0)  level started by the drag=%d  screen=%s" % [scroll.scroll_vertical, level_started[0], _screen()])
+	scroll.scroll_vertical = 0
+	await _wait(0.2)
+	var cards: Array[Node] = _flow.level_select.get("_cards").get_children()
+	await _tap(_center(cards[0] as Control))
+	_say("finger tap on the first level card (level started=%d)" % level_started[0])
+	await _wait(0.5)
+	var level: Level = _flow.current_level
+	var headings: Array = []
+	level.steering.heading_held.connect(func(h: Vector2i) -> void: headings.append(h))
+	var swipes: Array = []
+	level.steering.heading_requested.connect(func(h: Vector2i) -> void: swipes.append(h))
+	hud = level.hud
+	pad = hud.get("_pad") as SteeringPad
+	var pad_at: Vector2 = _center(pad)
+	_touch(pad_at + Vector2(0.0, 50.0), true)
+	await _wait(0.1)
+	_drag(pad_at + Vector2(50.0, 0.0), Vector2(50.0, -50.0))
+	await _wait(0.1)
+	_touch(pad_at + Vector2(50.0, 0.0), false)
+	await _wait(0.2)
+	print("finger on the steering pad (down, then right, then up): held headings=%s  swipe-requests from the pad=%s" % [headings, swipes])
+	headings.clear()
+	swipes.clear()
+	var swipe_from: Vector2 = Vector2(150.0, 330.0)
+	_touch(swipe_from, true)
+	for i: int in 6:
+		await _wait(0.02)
+		_drag(swipe_from + Vector2(25.0 * float(i + 1), 0.0), Vector2(25.0, 0.0))
+	_touch(swipe_from + Vector2(150.0, 0.0), false)
+	await _wait(0.2)
+	print("finger swipe right over the maze: heading requests=%s  pad held=%s" % [swipes, headings])
+	var pause_at: Vector2 = _center(hud.get("_pause_button") as Control)
+	await _tap(pause_at)
+	print("finger tap on the Pause button: tree paused=%s pause menu visible=%s" % [paused, (hud.get("_pause_menu") as Control).visible])
+	var resume: Control = (hud.get("_pause_menu") as Control).find_children("*", "BigButton", true, false)[0] as Control
+	await _tap(_center(resume))
+	print("finger tap on Resume: tree paused=%s pause menu visible=%s" % [paused, (hud.get("_pause_menu") as Control).visible])
+	level.level_won.emit(_result(3))
+	await _wait(1.0)
+	await _tap(Vector2(270.0, 20.0))
+	await _wait(0.8)
+	var select_button: Control = null
+	for b: Node in _flow.level_end.find_children("*", "BigButton", true, false):
+		if str(b.get("icon_kind")) == "home":
+			select_button = b as Control
+	await _tap(_center(select_button))
+	_say("finger tap on the end card's Levels button")
+	await _tap(_center(_flow.level_select.sound_button))
+	print("finger tap on the sound button: sound_on=%s" % _flow.sound_on)
+	_flow.show_room_select()
+	await _wait(0.4)
+
+	print("\n=== 5. QUIT ===")
+	await _android_back("Back on the room cards (asks to quit)")
+	var quit_button: Control = _flow.quit_confirm.find_children("*", "BigButton", true, false)[1] as Control
+	print("tapping Quit with a finger; the game should end now")
+	_touch(_center(quit_button), true)
+	await _wait(0.08)
+	_touch(_center(quit_button), false)
+	await _wait(2.0)
+	print("STILL RUNNING 2 s after Quit (FAIL)")
+	quit(1)

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PhoneConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/config/phone_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+safe_area_padding = 8.0
+max_inset = 200.0
+preview_insets = Vector4(0, 0, 0, 0)
