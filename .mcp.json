@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tauric": {
+      "type": "http",
+      "url": "https://mcp.tauric.ai/mcp"
+    }
+  }
+}
