@@ -51,7 +51,7 @@ def record(fn):
     for s,n in((a,"Model"),(b,"S&P 500 (SPY)")): ax.annotate(f"{n}\n${s.iloc[-1]:,.0f}",(ix[-1],s.iloc[-1]),xytext=(6,6 if n=="Model" else -6),textcoords="offset points",va="center",fontsize=8)
     ax.set_title("Backtest, not real results: $10,000 from Dec 2013, after costs",loc="left",fontsize=10,fontweight="bold"); fig.savefig(O+fn,dpi=150); plt.close(fig)
 for f in os.listdir(O): os.remove(O+f)
-o={"BUY":0,"WATCH":1,"Not checked":2,"Check expired":2,"NO":3}; top=sorted([r for r in R if not r["hit"]],key=lambda r:(o[r["v"]],r["rank"]))[:5]      # five charts keep the attachment numbers fixed
+o={"BUY":0,"WATCH":1,"Not checked":2,"Check expired":2,"NO":3}; top=sorted([r for r in R if not r["hit"]],key=lambda r:(o[r["v"]],"quick check" in C.get(r["s"],{}).get("deciding_factors",""),r["rank"]))[:5]      # five charts keep the attachment numbers fixed
 for i,r in enumerate(top): chart(r,f"chart_{i}_{r['s']}.png")
 record("chart_5_record.png")
 m=lambda v,k="{:,.2f}":"n/a" if v is None or v!=v else k.format(v); pc=lambda v:"n/a" if v is None else f"{100*v:.1f}%"
