@@ -1,4 +1,4 @@
-"""Paper-trading prototype: SPY 0DTE iron fly on days the model expects to be calm. Places no trades."""
+"""UNPROVEN paper-trading prototype: buys a SPY 0DTE straddle on days the model expects a big move. Places no trades."""
 import argparse, csv, datetime as DT, json, math, os, subprocess, time, warnings
 from collections import defaultdict
 from pathlib import Path
@@ -11,10 +11,10 @@ HERE = Path(__file__).resolve().parent
 DATA, LOG = HERE / "data", HERE / "paper_log.csv"
 NY = ZoneInfo("America/New_York")
 # Locked settings from the test. Changing them invalidates the README results.
-DECAY, ATM_RATIO, QUANTILE, WARMUP, CUT = 0.98, 0.87, 0.4, 60, DT.date(2025, 7, 1)
+DECAY, ATM_RATIO, TOP, WARMUP, CUT = 0.98, 0.87, 0.2, 60, DT.date(2025, 7, 1)
 HIST_START = "2017-01-03"
-FIELDS = ["date", "logged_at", "signal", "late", "score", "threshold", "spot", "put_wing", "strike", "call_wing",
-          "model_credit", "last_trade_credit", "real_credit", "spy_close", "pnl_model", "pnl_real"]
+FIELDS = ["date", "logged_at", "signal", "late", "score", "rank", "spot", "strike", "model_cost", "last_trade_cost",
+          "real_cost", "spy_close", "pnl_model", "pnl_real"]
 
 
 def curl(url, *extra):
@@ -105,6 +105,9 @@ class Model:
         self.today = DT.datetime.now(NY).date()
         vix, v9, v1 = ({DT.date.fromisoformat(d): x for d, x in json.loads((DATA / f"{n}.json").read_text()).items()}
                        for n in ("vix", "vix9d", "vix1d"))
+        # Yahoo sometimes reports the previous close as today's VIX1D open. Those days cannot be priced.
+        k1 = sorted(v1)
+        self.stale = {b for a, b in zip(k1, k1[1:]) if v1[b][0] == v1[a][1]}
         self.live = len(days.get(self.today, [])) >= 3 and self.today in v1
         # Today only ever uses its first three bars, so the signal cannot see later prices.
         ds = [d for d in sorted(days) if d != self.today and len(days[d]) == 26]
@@ -150,13 +153,14 @@ class Model:
         return pred * self.sd0 / self.iv
 
     def signals(self):
-        R, seen, out = self.scores(), [], []
-        for k, r in enumerate(R):
-            if np.isnan(r):
+        """Yields (index, score, share of earlier scores below it, trade?)."""
+        seen, out = [], []
+        for k, r in enumerate(self.scores()):
+            if np.isnan(r) or self.days[k] in self.stale:
                 continue
             if len(seen) >= WARMUP:
-                th = np.quantile(seen, QUANTILE)
-                out.append((k, r, th, r < th))
+                rank = float(np.mean(np.array(seen) < r))
+                out.append((k, r, rank, rank > 1 - TOP))
             seen.append(r)
         return out
 
@@ -167,27 +171,30 @@ def option(S, K, s, sg):
     return x * .5 * (1 + math.erf(d / 2 ** .5)) + s * math.exp(-d * d / 2) / math.sqrt(2 * math.pi)
 
 
-def fly(S, sd):
-    """Strikes and model credit per share, after 1 cent of slippage per leg."""
-    K, w = round(S), max(1, round(1.5 * sd))
-    credit = (option(S, K, sd, 1) + option(S, K, sd, -1) - option(S, K + w, sd * .95, 1)
-              - option(S, K - w, sd * 1.15, -1) - .04)
-    return K, w, credit
+def straddle(S, sd):
+    """Strike and estimated cost per share, including 1 cent of slippage per leg."""
+    K = round(S)
+    return K, option(S, K, sd, 1) + option(S, K, sd, -1) + .02
 
 
-def result(credit, K, w, close):
-    return (credit - min(abs(close - K), w)) * 100 - 5.2  # $5.20 = estimated fees
+def result(cost, K, close):
+    return (abs(close - K) - cost) * 100 - 2.6  # $2.60 = estimated fees
 
 
 def backtest(_):
     m = Model()
-    rows = [(m.days[k], result(*[(c, K, w) for K, w, c in [fly(m.S[m.idx[k]], m.S[m.idx[k]] * m.iv[k] * ATM_RATIO)]][0],
-                               m.C[m.idx[k]]))
-            for k, _, _, go in m.signals() if go and not (m.live and k == len(m.days) - 1)]
-    for name, v in (("Development", [p for d, p in rows if d < CUT]), ("Final test", [p for d, p in rows if d >= CUT])):
-        v = np.array(v)
-        print(f"{name}: {len(v)} trades, {100 * (v > 0).mean():.0f}% wins, average ${v.mean():.2f}, "
-              f"total ${v.sum():.0f}, worst ${v.min():.0f}")
+    picks = [k for k, _, _, go in m.signals() if go and not (m.live and k == len(m.days) - 1)]
+    print("Option prices are ESTIMATES. Real end-of-day straddles ran about 2-6% above them (15 days, Nov-Dec 2026).")
+    for h in (1, 1.05, 1.1):
+        print(f"Options priced at {h:.0%} of the estimate")
+        rows = []
+        for k in picks:
+            S = m.S[m.idx[k]]
+            rows.append((m.days[k], result(straddle(S, S * m.iv[k] * ATM_RATIO * h)[1], round(S), m.C[m.idx[k]])))
+        for name, v in (("Development", [p for d, p in rows if d < CUT]), ("Final test", [p for d, p in rows if d >= CUT])):
+            v = np.array(v)
+            print(f"  {name}: {len(v)} trades, {100 * (v > 0).mean():.0f}% wins, average ${v.mean():.2f}, "
+                  f"total ${v.sum():.0f}, worst ${v.min():.0f}")
 
 
 def read_log():
@@ -201,18 +208,16 @@ def write_log(rows):
         w.writerows(rows)
 
 
-def last_trades(day, K, w):
+def last_trades(day, K):
     total, now = 0, DT.datetime.now(NY)
-    for sg, right, strike in ((1, "C", K), (1, "P", K), (-1, "C", K + w), (-1, "P", K - w)):
-        sym = f"SPY{day:%y%m%d}{right}{strike * 1000:08d}"
-        meta = yahoo(sym, "5m", "1d")[1]
+    for right in "CP":
+        meta = yahoo(f"SPY{day:%y%m%d}{right}{K * 1000:08d}", "5m", "1d")[1]
         t = DT.datetime.fromtimestamp(meta["regularMarketTime"], NY)
-        print(f"  {'SELL' if sg > 0 else 'BUY '} {strike} {'call' if right == 'C' else 'put '}  "
-              f"last ${meta['regularMarketPrice']:.2f} at {t:%H:%M}")
+        print(f"  BUY {K} {'call' if right == 'C' else 'put '}  last ${meta['regularMarketPrice']:.2f} at {t:%H:%M}")
         if t.date() != day or (now - t).total_seconds() > 1800:
             total = None
         elif total is not None:
-            total += sg * meta["regularMarketPrice"]
+            total += meta["regularMarketPrice"]
     return total
 
 
@@ -226,39 +231,41 @@ def signal(a):
     m = Model()
     if not m.live:
         raise SystemExit("No complete 9:30-10:15 data for today. Is the market open?")
-    k, score, th, go = m.signals()[-1]
+    if m.today in m.stale:
+        raise SystemExit("Today's VIX1D open is just yesterday's close, so today cannot be scored. No trade.")
+    k, score, rank, go = m.signals()[-1]
     if m.days[k] != m.today:
         raise SystemExit("Could not score today: VIX data for the previous session is missing.")
     late = now.hour * 60 + now.minute > 630
     S = float(m.S[-1])
-    K, w, credit = fly(S, S * m.iv[k] * ATM_RATIO)
-    print(f"{m.today}: {'PAPER TRADE' if go else 'NO TRADE'} (score {score:.3f}, trades when below {th:.3f})")
+    K, cost = straddle(S, S * m.iv[k] * ATM_RATIO)
+    print(f"{m.today}: {'PAPER TRADE' if go else 'NO TRADE'} (score higher than {rank:.0%} of past days, needs over {1 - TOP:.0%})")
     if late:
         print("Late run: the signal uses 10:15 data, but option prices are from now. Excluded from the report.")
-    print(f"SPY at 10:15: {S:.2f}. Iron fly {K - w}/{K}/{K + w}, model credit ${credit:.2f}")
-    traded = last_trades(m.today, K, w)
-    print(f"Credit from last trades: {'unavailable or stale' if traded is None else f'${traded:.2f}'}")
+    print(f"SPY at 10:15: {S:.2f}. Buy the {K} call and {K} put, estimated cost ${cost:.2f}")
+    traded = last_trades(m.today, K)
+    print(f"Cost from last trades: {'unavailable or stale' if traded is None else f'${traded:.2f}'}")
     if a.dry_run:
         return print("Dry run: nothing logged.")
     row = dict.fromkeys(FIELDS, "")
     row.update(date=m.today, logged_at=f"{now:%H:%M}", signal="trade" if go else "none", late=int(late),
-               score=f"{score:.4f}", threshold=f"{th:.4f}", spot=f"{S:.2f}", put_wing=K - w, strike=K, call_wing=K + w,
-               model_credit=f"{credit:.2f}", last_trade_credit="" if traded is None else f"{traded:.2f}")
+               score=f"{score:.4f}", rank=f"{rank:.4f}", spot=f"{S:.2f}", strike=K, model_cost=f"{cost:.2f}",
+               last_trade_cost="" if traded is None else f"{traded:.2f}")
     write_log(read_log() + [row])
-    print("Logged. Now add the real credit from your broker: python3 model.py credit AMOUNT")
+    print("Logged. Now add the real cost (call ask + put ask): python3 model.py cost AMOUNT")
 
 
-def credit(a):
+def cost(a):
     rows, day = read_log(), a.date or DT.datetime.now(NY).date().isoformat()
     hit = [r for r in rows if r["date"] == day]
     if not hit:
         raise SystemExit(f"No log entry for {day}.")
-    width = int(hit[0]["call_wing"]) - int(hit[0]["strike"])
-    if not 0 < a.amount < width:
-        raise SystemExit(f"Enter the credit per share, between 0 and {width} (for example 2.35).")
-    hit[0]["real_credit"] = f"{a.amount:.2f}"
+    est = float(hit[0]["model_cost"])
+    if not est / 3 < a.amount < est * 3:
+        raise SystemExit(f"Enter the cost per share, for example {est:.2f}. {a.amount} looks like a typo.")
+    hit[0]["real_cost"] = f"{a.amount:.2f}"
     write_log(rows)
-    print(f"Saved a real credit of ${a.amount:.2f} for {day}.")
+    print(f"Saved a real cost of ${a.amount:.2f} for {day}.")
 
 
 def settle(_):
@@ -268,11 +275,11 @@ def settle(_):
         done = r["date"] < now.date().isoformat() or now.hour * 60 + now.minute >= 975
         if not done or r["date"] not in closes:
             continue
-        K, w = int(r["strike"]), int(r["call_wing"]) - int(r["strike"])
+        K = int(r["strike"])
         r["spy_close"] = f"{closes[r['date']]:.2f}"
-        r["pnl_model"] = f"{result(float(r['model_credit']), K, w, closes[r['date']]):.2f}"
-        if r["real_credit"]:
-            r["pnl_real"] = f"{result(float(r['real_credit']), K, w, closes[r['date']]):.2f}"
+        r["pnl_model"] = f"{result(float(r['model_cost']), K, closes[r['date']]):.2f}"
+        if r["real_cost"]:
+            r["pnl_real"] = f"{result(float(r['real_cost']), K, closes[r['date']]):.2f}"
         n += 1
     write_log(rows)
     print(f"Settled {n} day(s).")
@@ -282,9 +289,9 @@ def report(_):
     rows = [r for r in read_log() if r["late"] == "0"]
     trades = [r for r in rows if r["signal"] == "trade"]
     print(f"{len(rows)} on-time days logged, {len(trades)} trade signals")
-    ratio = [float(r["real_credit"]) / float(r["model_credit"]) for r in rows if r["real_credit"]]
+    ratio = [float(r["real_cost"]) / float(r["model_cost"]) for r in rows if r["real_cost"]]
     if ratio:
-        print(f"Real credit / model credit: {np.mean(ratio):.2f} over {len(ratio)} days (below 1.00 is worse than tested)")
+        print(f"Real cost / estimated cost: {np.mean(ratio):.2f} over {len(ratio)} days (above 1.00 is worse than tested)")
     for name, col in (("Model prices", "pnl_model"), ("Real prices", "pnl_real")):
         v = np.array([float(r[col]) for r in trades if r[col]])
         if len(v):
@@ -297,7 +304,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     s = p.add_subparsers(required=True)
     x = s.add_parser("signal"); x.add_argument("--dry-run", action="store_true"); x.set_defaults(f=signal)
-    x = s.add_parser("credit"); x.add_argument("amount", type=float); x.add_argument("--date"); x.set_defaults(f=credit)
+    x = s.add_parser("cost"); x.add_argument("amount", type=float); x.add_argument("--date"); x.set_defaults(f=cost)
     for n, f in (("settle", settle), ("report", report), ("backtest", backtest), ("update", lambda _: update())):
         s.add_parser(n).set_defaults(f=f)
     a = p.parse_args()
