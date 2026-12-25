@@ -1,2 +1,31 @@
 date,ticker,flag_date,flag_price,verdict,confidence,deciding_factors,price_5d,return_5d_vs_spy,price_20d,return_20d_vs_spy,status
 2026-12-25,LAD,2026-12-24,288.92,WATCH,70,"[ml] Price is below its 50- and 200-day averages | Quality gate passes even on adjusted earnings (P/E 8.4) | Adjusted net income fell 5% and same-store sales fell 1.4%; EPS growth came from buybacks | Upgrade needs a good February report and then a close at or above $306.30 on 460,000+ shares | Downgrade to NO on a close below $272.49",,,,,open
+2026-12-25,MMM,2026-12-24,186.99,NO,62,"[ml] A $5.8B legal charge in Q4 would wipe out trailing reported earnings | Growth is thin and part of Q3 earnings was a one-time gain | Chart does not support buying yet | Upgrade needs reported earnings to pass again after the charge, then a close above $194.50 on 3.4M+ shares",,,,,open
+2026-12-25,DLTR,2026-12-24,147.31,WATCH,56,[ml] Adjusted earnings per share fell about 4% and operating income fell 10% | Lagging SPY by 8 points over 21 sessions | Upgrade needs higher operating income and adjusted earnings in March and a close above $152.04 on 2.2M+ shares | Downgrade on a close below $140.53,,,,,open
+2026-12-25,MSCI,2026-12-24,654.05,WATCH,56,"[ml] Passes quality and the chart modestly supports buying | Free cash flow fell 9% and payouts are well above cash generated | 2.7% to resistance against 5.3% to the stop | Upgrade needs higher free cash flow and 12%+ run-rate growth on Jan 26, then a close above $671.46 on 560,000+ shares from Jan 29 | Downgrade on a close below $619.54",,,,,open
+2026-12-25,TPR,2026-12-24,129.87,WATCH,58,"[ml] Clean adjusted earnings growth at 17 times earnings | Still below a falling 200-day average | Upgrade needs a close above $134.64 on 2.7M+ shares with guidance intact, not within 2 trading days of earnings | Downgrade on a close below $115.17",,,,,open
+2026-12-25,PAYC,2026-12-24,245.56,WATCH,60,"[ml] Strong earnings growth at 23.5 times earnings | Guidance implies Q4 revenue growth of only 4 to 5% | Below its 20- and 50-day averages | Upgrade needs Q4 revenue growth above 4.9%, 2027 guidance no lower, and a close above $251.00 on 820,000+ shares | Downgrade on a close below $233.91",,,,,open
+2026-12-25,MORN,2026-12-24,225.97,WATCH,61,"[ml] Strong profit growth at 19.8 times earnings | Debt doubled and the Dec 15 drop is unexplained | Below its 20- and 50-day averages | Upgrade on a close above $232.30 on 250,000+ shares, not within 2 trading days of earnings | Downgrade on a close below $213.51",,,,,open
+2026-12-25,ROP,2026-12-24,452.13,WATCH,55,"[ml] P/E is about 29 without one-time gains, not 17.8 | Free cash flow fell 4% and buybacks are paused | Below its 20- and 50-day averages | Upgrade needs higher free cash flow and underlying profit in the next report, then a close above $460.00 on 890,000+ shares | Downgrade on a close below $437.41",,,,,open
+2026-12-25,WDAY,2026-12-24,167.04,NO,68,"[ml] P/E is about 44 to 49 without a one-time tax benefit, above the limit of 40 | Quarterly profit fell 6% | Weakest chart of the eight reviewed | Upgrade needs a P/E below 40 without tax benefits and a close above $185.98 on 2.3M+ shares",,,,,open
+2026-12-25,TGTX,2026-12-24,65.91,NO,,[ml quick check] Quarterly earnings per share fell and P/E is 98,,,,,open
+2026-12-25,GH,2026-12-24,176.51,NO,,[ml quick check] Losing money,,,,,open
+2026-12-25,RBLX,2026-12-24,77.61,NO,,[ml quick check] Losing money,,,,,open
+2026-12-25,LLY,2026-12-24,1349.81,NO,,[ml quick check] P/E of 43.8 is above the limit of 40,,,,,open
+2026-12-25,ZM,2026-12-24,88.43,NO,,[ml quick check] Quarterly earnings per share fell,,,,,open
+2026-12-25,ZLAB,2026-12-24,24.80,NO,,[ml quick check] Losing money,,,,,open
+2026-12-25,CRWD,2026-12-24,259.64,NO,,[ml quick check] P/E is far above the limit of 40,,,,,open
+2026-12-25,AN,2026-12-24,179.11,NO,,[ml quick check] Quarterly earnings per share fell 14%,,,,,open
+2026-12-25,DINO,2026-12-24,88.26,NO,,[ml quick check] 12-month profit jump is over 500% so it does not count as growth,,,,,open
+2026-12-25,GWRE,2026-12-24,133.02,NO,,[ml quick check] P/E of 79 is above the limit of 40,,,,,open
+2026-12-25,TYL,2026-12-24,409.25,NO,,[ml quick check] P/E of 51.5 is above the limit of 40,,,,,open
+2026-12-25,AMRX,2026-12-24,22.50,NO,,[ml quick check] Lost money last quarter and P/E is 54,,,,,open
+2026-12-25,ETSY,2026-12-24,74.37,NO,,[ml quick check] Profit jump is over 500% so it does not count as growth,,,,,open
+2026-12-25,CHH,2026-12-24,117.03,NO,,[ml quick check] Quarterly earnings per share fell,,,,,open
+2026-12-25,BG,2026-12-24,87.81,WATCH,,[ml quick check] Below its 50- and 200-day averages | Full review if it closes above its 200-day average ($112.38 on Dec 24),,,,,open
+2026-12-25,AVT,2026-12-24,76.00,WATCH,,[ml quick check] Below its 50- and 200-day averages | Full review if it closes above its 200-day average ($84.31 on Dec 24),,,,,open
+2026-12-25,LYB,2026-12-24,47.13,WATCH,,[ml quick check] Below its 50- and 200-day averages | Full review if it closes above its 200-day average ($63.71 on Dec 24),,,,,open
+2026-12-25,CRM,2026-12-24,156.67,WATCH,,[ml quick check] Below its 50- and 200-day averages | Full review if it closes above its 200-day average ($195.79 on Dec 24),,,,,open
+2026-12-25,DKS,2026-12-24,127.23,WATCH,,[ml quick check] Below its 50- and 200-day averages | Full review if it closes above its 200-day average ($180.44 on Dec 24),,,,,open
+2026-12-25,TAP,2026-12-24,36.72,WATCH,,[ml quick check] Below its 50- and 200-day averages | Full review if it closes above its 200-day average ($40.51 on Dec 24),,,,,open
+2026-12-25,BWA,2026-12-24,50.01,WATCH,,[ml quick check] Below its 50- and 200-day averages | Full review if it closes above its 200-day average ($59.87 on Dec 24),,,,,open
