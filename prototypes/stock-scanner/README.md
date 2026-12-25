@@ -18,7 +18,7 @@ time, picks a portfolio that beats the S&P 500 after costs.
 
 - About 0.5 points a year of any lead is probably data bias: the rebuilt index itself beats SPY by that much.
 - No chart signal reliably improved entry timing among good-quality, reasonably priced stocks.
-- About 25 versions have been tried on this history, so it can no longer give a clean test. **Do not tune further on it.**
+- More than 40 versions have been tried on this history, so it can no longer give a clean test. **Do not tune further on it.**
 
 ## Earnings-surprise test (July 2012 to Dec 24, 2026, `earnings_test.py`)
 Rules were fixed first. Buy the close of the session after the signal is known, hold 60 sessions, 15 bp cost per side.
@@ -31,6 +31,47 @@ Rules were fixed first. Buy the close of the session after the signal is known, 
 | SPY | 14.4% | |
 
 All failed. Adding earnings to the tilted version cut it from 14.5% to 14.3% a year.
+
+## Machine-learning model (`ml_model.py`, frozen; 2014 to Dec 24, 2026, 15 bp cost per side)
+Trees trained on all past years, retrained yearly, average of five random 80% company subsets, 30 stocks, kept while ranked in the top 90.
+
+| Version | Return a year | SPY, same period | Test |
+|---|---|---|---|
+| **Frozen original** | **15.2%** | 13.1% | Not proven (t 0.9). Its five parts range from -0.8 to +2.5 points against SPY |
+| Trained on the last 5 / 3 years | 11.9% / 10.9% | 13.1% | `ml_windows.py`, failed |
+| With sector-rotation inputs | 5.7% | 13.1% | `ml_sectors.py`, failed |
+| Leading industries only | 9.7% | 13.1% | `ml_sectors.py`, failed |
+
+Prices only, 1993 to 2026 (`ml_long_history.py`): looked strong, but if 5 to 8% of picks a year had collapsed the lead is gone
+(`ml_long_stress.py`). Sector-fund rotation alone (`sector_rotation.py`) has trailed SPY since 2013.
+
+### Buy and sell points (`entry_exit.py`, 1,965 past picks)
+| Buy rule | Average lead over SPY after 63 sessions |
+|---|---|
+| **Next close after the ranking** | **+0.80%** |
+| Only if above the 200-day average | +0.71% |
+| Limit order 3%, 5% or 10% below | +0.47% to +0.48% |
+| RSI under 35 | +0.33% |
+| New 20-day high | +0.16% |
+
+| Sell rule | Return a year |
+|---|---|
+| **When the monthly ranking drops it** | **15.2%** |
+| Plus a 25% stop | 14.7% |
+| Plus a 20% / 15% stop | 14.2% / 10.8% |
+| 15% stop and 20% target | 7.5% |
+
+So: buy at the next close, sell on the ranking, with a 25% safety stop. The committee check below is extra and untested.
+
+## Other tests that failed
+- **Exit rules on random picks** (`exit_rules.py`, `exit_search.py`): 92 rules, none beat SPY since 2019. +20% / -15% trailed by about 3 points a year.
+- **Insider buying** (`insider_test.py`, `insider_exits.py`, `insider_vs_spy.py`; 14 months, 2,031 companies): 0.6 to 1.0% better than
+  similar-sized stocks over 60 sessions, which could be luck. These three need `data/ins.json`, an insider-trade download that isn't included.
+
+## Morning email
+`daily.py` turns `ml_picks.json` and `committee.csv` into `out/email.html` and charts. It sends nothing itself: a Claude scheduled task sends it
+on weekdays. A stock is only marked as a buy after a five-agent committee returns BUY. Verdicts expire after 30 days. `committee.csv` compares with
+SPY because these are US stocks.
 
 ## Limits
 - Failed and acquired companies are mostly missing, which flatters every result.
@@ -51,12 +92,17 @@ F-score. After the fixes the rebuilt index has a 0.997 monthly correlation with 
 | `python3 scan.py` | Saves today's ranked list in `data/` |
 | `python3 backtest.py`, `tilt.py`, `entry_timing.py`, `earnings_test.py` | Repeat the tests |
 | `python3 machine_learning.py`, `ml_robustness.py` | Repeat the learning tests (set `OMP_NUM_THREADS=1` for the second) |
+| `python3 ml_model.py preview` | Current machine-learning ranking, nothing logged |
+| `python3 ml_model.py pick` | Before the first session of a month: logs the official 30 paper picks to `ml_log.csv` |
+| `python3 daily.py` | Builds the morning email in `out/` |
+| `python3 long_prices.py` | Long price history, needed by `ml_long_history.py` and `ml_long_stress.py` |
 | `python3 track.py pick` | After the last trading day of a month, logs the tilted version's holdings |
 | `python3 track.py report` | Compares the paper picks with SPY |
 
 `data/` is not committed. Commit `paper_log.csv` to keep your record. `universe.json` holds the company list as of Dec 2026.
 
 ## Decision rule
+- The machine-learning model is frozen. Drop it if it trails SPY by more than 10 points over any 12 months.
 - The tilted version (`tilt.py`: TILT, QVM) is frozen. Do not change it during the paper test.
 - The first 12 months only check that the process works. A lead this small would take decades to prove.
 - Stop if it trails SPY by more than 5 points over any 12 months.

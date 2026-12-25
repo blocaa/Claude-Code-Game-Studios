@@ -1,0 +1,2 @@
+date,ticker,flag_date,flag_price,verdict,confidence,deciding_factors,price_5d,return_5d_vs_spy,price_20d,return_20d_vs_spy,status
+2026-12-25,LAD,2026-12-24,288.92,WATCH,70,"[ml] Price is below its 50- and 200-day averages | Quality gate passes even on adjusted earnings (P/E 8.4) | Adjusted net income fell 5% and same-store sales fell 1.4%; EPS growth came from buybacks | Upgrade needs a good February report and then a close at or above $306.30 on 460,000+ shares | Downgrade to NO on a close below $272.49",,,,,open
