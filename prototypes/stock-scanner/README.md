@@ -18,7 +18,19 @@ time, picks a portfolio that beats the S&P 500 after costs.
 
 - About 0.5 points a year of any lead is probably data bias: the rebuilt index itself beats SPY by that much.
 - No chart signal reliably improved entry timing among good-quality, reasonably priced stocks.
-- About 20 versions have been tried on this history, so it can no longer give a clean test. **Do not tune further on it.**
+- About 25 versions have been tried on this history, so it can no longer give a clean test. **Do not tune further on it.**
+
+## Earnings-surprise test (July 2012 to Dec 24, 2026, `earnings_test.py`)
+Rules were fixed first. Buy the close of the session after the signal is known, hold 60 sessions, 15 bp cost per side.
+
+| Version | Return a year | t against SPY |
+|---|---|---|
+| Top 10% price reaction to earnings news | 12.2% | -0.4 |
+| Top 10% improvement in reported earnings | 14.4% | 0.3 |
+| Strong on both | 14.4% | 0.3 |
+| SPY | 14.4% | |
+
+All failed. Adding earnings to the tilted version cut it from 14.5% to 14.3% a year.
 
 ## Limits
 - Failed and acquired companies are mostly missing, which flatters every result.
@@ -37,7 +49,7 @@ F-score. After the fixes the rebuilt index has a 0.997 monthly correlation with 
 | `python3 data.py --refresh` | Downloads filings and prices (about 10 minutes, no key needed) |
 | `python3 features.py` | Builds the monthly dataset. Run before anything below |
 | `python3 scan.py` | Saves today's ranked list in `data/` |
-| `python3 backtest.py`, `tilt.py`, `entry_timing.py` | Repeat the tests |
+| `python3 backtest.py`, `tilt.py`, `entry_timing.py`, `earnings_test.py` | Repeat the tests |
 | `python3 machine_learning.py`, `ml_robustness.py` | Repeat the learning tests (set `OMP_NUM_THREADS=1` for the second) |
 | `python3 track.py pick` | After the last trading day of a month, logs the tilted version's holdings |
 | `python3 track.py report` | Compares the paper picks with SPY |
