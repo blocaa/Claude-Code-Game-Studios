@@ -63,6 +63,22 @@ Prices only, 1993 to 2026 (`ml_long_history.py`): looked strong, but if 5 to 8% 
 
 So: buy at the next close, sell on the ranking, with a 25% safety stop. 1,965 counts new additions (about 13 a month); 30 are always held.
 
+### Printed price levels (`price_levels.py`)
+| Level | Result on past picks |
+|---|---|
+| **Buy up to 3% above the ranking-day close**, skip if higher | +0.86% over SPY after 63 sessions against +0.80%; better in both halves, t 1.0 |
+| Limit 2 to 5% below, then buy at the close anyway | +0.60 to +0.70%; no better |
+| 25% stop, plus a target of +75% / +50% / +30% | 14.8% / 14.6% / 13.5% a year against 14.7% with the stop alone |
+
+So the email prints a buy limit (3% above), the 25% stop and an optional +75% profit point. The paper record ignores the limit and the profit point.
+Over 63 sessions 58% of new picks rose and 13% fell 25% or more at some point.
+
+### Why a stock is on the list (`explain.py`, `why.py`)
+`explain.py` refits the frozen model, checks it reproduces every rank, and measures how much each group of inputs lifts each pick. `why.py` turns that
+and the filed figures into a case for and against. `companies.json` has one plain sentence per company; `review_notes.json` holds risks the
+committee found (used for 45 days). The model often likes loss-making companies that pay nothing out: those picks beat the average company
+by a lot in 2020 but trailed it by about 1 point a year since 2021, while its other picks led by about 5.
+
 ### Committee rules on past picks (`committee_test.py`)
 | Version, 2014 to 2026 | Return a year | SPY |
 |---|---|---|
@@ -118,6 +134,7 @@ F-score. After the fixes the rebuilt index has a 0.997 monthly correlation with 
 | `python3 machine_learning.py`, `ml_robustness.py` | Repeat the learning tests (set `OMP_NUM_THREADS=1` for the second) |
 | `python3 ml_model.py preview` | Current machine-learning ranking, nothing logged |
 | `python3 ml_model.py pick` | Before the first session of a month: logs the official 30 paper picks to `ml_log.csv` |
+| `python3 explain.py` | Why the model ranks each current pick where it does. Run after `ml_model.py` |
 | `python3 fund_score.py` | Scores the current picks. Run after `ml_model.py`; add `test` to repeat the test |
 | `python3 ml_track.py` | Updates and prints the three-way paper record |
 | `python3 committee_test.py` | Tests the committee's hard rules on past picks. Run `ml_windows.py` first |
