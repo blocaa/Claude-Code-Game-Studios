@@ -87,6 +87,11 @@ on weekdays. The model's list leads: buy at the first close after it, sell on th
 `[ml quick check]` failed a hard rule (earnings growth, P/E, or price below both averages) and did not get the full committee. `committee.csv` compares with
 SPY because these are US stocks.
 
+## Fundamentals score (`fund_score.py`)
+0 to 100 for each pick: equal thirds value, quality and earnings change, as a percentile of about 1,000 large US companies. Extra information; the
+frozen model doesn't use it. On the model's past picks (2014 to 2026, before costs) the best 10 of 30 made 13.9% a year, the middle 10 12.3% and the
+worst 10 29.4% (best minus worst t -2.2; missing failed companies flatter the worst group). **Not a buy signal.**
+
 ## Three-way paper record (`ml_track.py`)
 Starts at the first close after the Dec 31, 2026 list: all 30 picks, committee BUYs only (spare money in cash) and SPY. The rules are fixed in
 the file's header. `ml_prices.csv` is append-only so a stock that is later delisted stays in the record. Commit it with `ml_log.csv`.
@@ -113,6 +118,7 @@ F-score. After the fixes the rebuilt index has a 0.997 monthly correlation with 
 | `python3 machine_learning.py`, `ml_robustness.py` | Repeat the learning tests (set `OMP_NUM_THREADS=1` for the second) |
 | `python3 ml_model.py preview` | Current machine-learning ranking, nothing logged |
 | `python3 ml_model.py pick` | Before the first session of a month: logs the official 30 paper picks to `ml_log.csv` |
+| `python3 fund_score.py` | Scores the current picks. Run after `ml_model.py`; add `test` to repeat the test |
 | `python3 ml_track.py` | Updates and prints the three-way paper record |
 | `python3 committee_test.py` | Tests the committee's hard rules on past picks. Run `ml_windows.py` first |
 | `python3 daily.py` | Builds the morning email in `out/` |

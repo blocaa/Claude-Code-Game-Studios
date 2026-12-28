@@ -1,0 +1,277 @@
+{
+"as_of": "2026-12-24",
+"repaired": [
+"LYB",
+"MORN",
+"GWRE"
+],
+"scores": {
+"LAD": {
+"score": 60,
+"value": 83,
+"quality": 4,
+"earnings": 80,
+"measures": 10,
+"pe": 8.3
+},
+"TGTX": {
+"score": 3,
+"value": 20,
+"quality": 26,
+"earnings": 3,
+"measures": 10,
+"pe": 98.0
+},
+"GH": {
+"score": 6,
+"value": 4,
+"quality": 47,
+"earnings": 10,
+"measures": 9,
+"pe": "loss"
+},
+"BG": {
+"score": 27,
+"value": 66,
+"quality": 4,
+"earnings": 50,
+"measures": 10,
+"pe": 14.8
+},
+"RBLX": {
+"score": 44,
+"value": 6,
+"quality": 87,
+"earnings": 53,
+"measures": 9,
+"pe": "loss"
+},
+"LLY": {
+"score": 52,
+"value": 31,
+"quality": 73,
+"earnings": 53,
+"measures": 10,
+"pe": 43.8
+},
+"MMM": {
+"score": 35,
+"value": 49,
+"quality": 44,
+"earnings": 40,
+"measures": 10,
+"pe": 27.8
+},
+"AVT": {
+"score": 62,
+"value": 73,
+"quality": 1,
+"earnings": 96,
+"measures": 10,
+"pe": 11.6
+},
+"LYB": {
+"score": 93,
+"value": 99,
+"quality": 44,
+"earnings": 89,
+"measures": 10,
+"pe": 11.7,
+"net_income": [
+4262000000.0,
+2289000000.0,
+2155000000.0,
+-1201000000.0,
+1302000000.0
+],
+"fcf_yield": 0.1584569799419909,
+"roe": 0.11572304684028087
+},
+"ZM": {
+"score": 37,
+"value": 92,
+"quality": 31,
+"earnings": 13,
+"measures": 10,
+"pe": 9.0
+},
+"ZLAB": {
+"score": 4,
+"value": 11,
+"quality": 24,
+"earnings": 17,
+"measures": 10,
+"pe": "loss"
+},
+"MORN": {
+"score": 91,
+"value": 80,
+"quality": 74,
+"earnings": 67,
+"measures": 10,
+"pe": 19.5,
+"net_income": [
+123700000.0,
+70900000.0,
+326500000.0,
+376000000.0,
+445500000.0
+],
+"fcf_yield": 0.05679219955451314,
+"roe": 0.4343798751950078
+},
+"DLTR": {
+"score": 79,
+"value": 73,
+"quality": 91,
+"earnings": 30,
+"measures": 10,
+"pe": 17.7
+},
+"CRWD": {
+"score": 16,
+"value": 4,
+"quality": 46,
+"earnings": 48,
+"measures": 10,
+"pe": 2802.0
+},
+"PAYC": {
+"score": 68,
+"value": 72,
+"quality": 44,
+"earnings": 62,
+"measures": 10,
+"pe": 22.7
+},
+"TPR": {
+"score": 91,
+"value": 61,
+"quality": 98,
+"earnings": 64,
+"measures": 10,
+"pe": 16.5
+},
+"CRM": {
+"score": 77,
+"value": 96,
+"quality": 50,
+"earnings": 47,
+"measures": 10,
+"pe": 13.7
+},
+"AN": {
+"score": 22,
+"value": 80,
+"quality": 12,
+"earnings": 18,
+"measures": 10,
+"pe": 8.5
+},
+"DINO": {
+"score": 96,
+"value": 100,
+"quality": 52,
+"earnings": 92,
+"measures": 9,
+"pe": 4.5
+},
+"GWRE": {
+"score": 45,
+"value": 36,
+"quality": 76,
+"earnings": 35,
+"measures": 10,
+"pe": 77.1,
+"net_income": [
+-198473000.0,
+-69608000.0,
+30107000.0,
+91973000.0,
+143209000.0
+],
+"fcf_yield": 0.03370844350070428,
+"roe": 0.11229832464879573
+},
+"WDAY": {
+"score": 67,
+"value": 66,
+"quality": 81,
+"earnings": 31,
+"measures": 9,
+"pe": 33.6
+},
+"TYL": {
+"score": 70,
+"value": 55,
+"quality": 45,
+"earnings": 81,
+"measures": 10,
+"pe": 50.6
+},
+"MSCI": {
+"score": 53,
+"value": 14,
+"quality": 76,
+"earnings": 68,
+"measures": 8,
+"pe": 34.4
+},
+"AMRX": {
+"score": 8,
+"value": 34,
+"quality": 17,
+"earnings": 18,
+"measures": 10,
+"pe": 56.6
+},
+"ROP": {
+"score": 44,
+"value": 72,
+"quality": 25,
+"earnings": 49,
+"measures": 10,
+"pe": 17.7
+},
+"DKS": {
+"score": 74,
+"value": 84,
+"quality": 39,
+"earnings": 64,
+"measures": 10,
+"pe": 12.2
+},
+"ETSY": {
+"score": 84,
+"value": 57,
+"quality": 47,
+"earnings": 100,
+"measures": 9,
+"pe": 9.1
+},
+"CHH": {
+"score": 8,
+"value": 36,
+"quality": 34,
+"earnings": 1,
+"measures": 9,
+"pe": 25.8
+},
+"TAP": {
+"score": 98,
+"value": 99,
+"quality": 63,
+"earnings": 91,
+"measures": 10,
+"pe": 7.7
+},
+"BWA": {
+"score": 91,
+"value": 89,
+"quality": 73,
+"earnings": 61,
+"measures": 10,
+"pe": 21.6
+}
+}
+}

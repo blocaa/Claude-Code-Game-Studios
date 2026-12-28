@@ -14,6 +14,7 @@ def px(s):
     return f[~f.index.duplicated()]
 import ml_track; LS=ml_track.lists()
 C={}
+fp=os.path.join(HERE,"fund_scores.json"); FS=json.load(open(fp)) if os.path.exists(fp) else {}; FS=FS["scores"] if FS.get("as_of")==J["as_of"] else {}      # fundamentals score, 0 to 100, from fund_score.py
 p=os.path.join(HERE,"committee.csv")
 if os.path.exists(p):
     for r in csv.DictReader(open(p)): C[r["ticker"]]=r           # latest row wins
@@ -33,11 +34,13 @@ def first(s):      # month end when the current unbroken run on the official lis
     return t
 def row(x):
     s=x["symbol"]; f=X[s]; c=f.close.iloc[-1]; h=f[f.index>first(s)] if J["official"] else f[:0]; base=f.close.asof(asof); ent=h.close.iloc[0] if len(h) else None; stop=(ent or c)*(1-STOP)
-    hit=bool(ent and len(h)>1 and (h.low.iloc[1:]<=stop).any()); v=verdict(s); f_=x["fin"]
+    hit=bool(ent and len(h)>1 and (h.low.iloc[1:]<=stop).any()); v=verdict(s); f_={**x["fin"],**{k:q for k,q in FS.get(s,{}).items() if k in("net_income","fcf_yield","roe") and q is not None}}
     act=("STOPPED OUT" if hit else "Paper-held" if ent else "Waiting for entry") if J["official"] else "Preview only"
     ma=lambda n:f.close.rolling(n).mean().iloc[-1]; ch=f.close.diff(); u=ch.clip(lower=0).ewm(alpha=1/14).mean().iloc[-1]; w=(-ch.clip(upper=0)).ewm(alpha=1/14).mean().iloc[-1]
-    return dict(s=s,name=x["name"],rank=x["rank"],c=c,chg=100*(c/f.close.iloc[-2]-1),base=base,ent=ent,stop=stop,hit=hit,hitnow=hit and h.index[1:][h.low.iloc[1:]<=stop][0]==f.index[-1],v=v,act=act,m50=ma(50),m200=ma(200),rsi=100*u/(u+w),hi=f.high.iloc[-252:].max(),pe=f_["pe"],fcf=f_["fcf_yield"],roe=f_["roe"],rev=f_["revenue"],ni=f_["net_income"],cap=f_["cap"],ind=x["industry"])
+    return dict(s=s,name=x["name"],rank=x["rank"],c=c,chg=100*(c/f.close.iloc[-2]-1),base=base,ent=ent,stop=stop,hit=hit,hitnow=hit and h.index[1:][h.low.iloc[1:]<=stop][0]==f.index[-1],v=v,act=act,m50=ma(50),m200=ma(200),rsi=100*u/(u+w),hi=f.high.iloc[-252:].max(),pe=FS.get(s,{}).get("pe") or f_["pe"],fs=FS.get(s,{}),sc=FS.get(s,{}).get("score"),fcf=f_["fcf_yield"],roe=f_["roe"],rev=f_["revenue"],ni=f_["net_income"],cap=f_["cap"],ind=x["industry"])
 R=[row(x) for x in P]
+R.sort(key=lambda r:(-(r['sc'] if r['sc'] is not None else -1),r['rank']))      # best fundamentals first
+for i,r in enumerate(R,1): r['fr']=i if r['sc'] is not None else None
 def bars(ax,v,t):
     z=[(i,q) for i,q in enumerate(v) if q is not None]; u=1e9 if max([abs(q) for _,q in z] or [0])>=1e9 else 1e6
     ax.bar([i for i,_ in z],[q/u for _,q in z],width=.62,color=[BLUE if q>=0 else ORG for _,q in z]); ax.axhline(0,color=MUT,lw=.8); ax.set_title(f"{t} (${'bn' if u==1e9 else 'M'})",loc="left",fontsize=9,color=INK); ax.set_xticks(range(5),["4y ago","3y","2y","1y","Now"]); ax.set_yticks([]); ax.spines["left"].set_visible(False); ax.margins(y=.18)
@@ -56,10 +59,10 @@ def record(fn):
     for s,n in((a,"Model"),(b,"S&P 500 (SPY)")): ax.annotate(f"{n}\n${s.iloc[-1]:,.0f}",(ix[-1],s.iloc[-1]),xytext=(6,6 if n=="Model" else -6),textcoords="offset points",va="center",fontsize=8)
     ax.set_title("Backtest, not real results: $10,000 from Dec 2013, after costs",loc="left",fontsize=10,fontweight="bold"); fig.savefig(O+fn,dpi=150); plt.close(fig)
 for f in os.listdir(O): os.remove(O+f)
-top=sorted([r for r in R if not r["hit"]],key=lambda r:r["rank"])[:5]      # the model's five highest-ranked; five charts keep the attachment numbers fixed
+top=[r for r in R if not r["hit"]][:5]      # best fundamentals; five charts keep the attachment numbers fixed
 for i,r in enumerate(top): chart(r,f"chart_{i}_{r['s']}.png")
 record("chart_5_record.png")
-m=lambda v,k="{:,.2f}":"n/a" if v is None or v!=v else k.format(v); pc=lambda v:"n/a" if v is None else f"{100*v:.1f}%"
+m=lambda v,k="{:,.2f}":"n/a" if v is None or v!=v else v if isinstance(v,str) else k.format(v); pc=lambda v:"n/a" if v is None else f"{100*v:.1f}%"
 hit=[r for r in R if r["hit"]]
 e=SP[SP.index>asof]
 T=ml_track.report() if LS else None      # three-way paper record, rules in ml_track.py
@@ -73,21 +76,28 @@ fresh=[x["symbol"] for x in P if x["new"]]; today=J["official"] and not len(e)
 lead=(f"<b>New list: buy at today's close (paper).</b> {len(fresh)} new: {', '.join(fresh) or 'none'}." if today else f"<b>Paper-holding {sum(bool(r['ent']) and not r['hit'] for r in R)} of {len(R)} picks.</b> No new buys until next month's list." if J["official"] else f"<b>Preview: the model's {len(R)} picks are below.</b> The first official list is set after the close on Dec 31, and the paper buys follow at the next close.")
 sell=[f"{r['s']} (hit its safety stop)" for r in hit if r['hitnow']]+([f"{s} (dropped from the ranking)" for s in J["dropped"]] if J["official"] and len(e)<=1 else [])
 def table(fn):
-    n=len(R); fig=plt.figure(figsize=(7,.62+.255*n)); ax=fig.add_axes([0,0,1,1]); ax.axis("off"); ax.set_xlim(0,100); ax.set_ylim(n+1.4,-1)
-    H=[(1,"left","Stock"),(47,"right","Close"),(55,"right","Day"),(67,"right","Safety stop"),(75,"right","P/E"),(77,"left","Status"),(88,"left","2nd opinion")]
+    n=len(R); fig=plt.figure(figsize=(8,.62+.255*n)); ax=fig.add_axes([0,0,1,1]); ax.axis("off"); ax.set_xlim(0,100); ax.set_ylim(n+1.4,-1)
+    H=[(1,"left","Stock"),(26,"left","Fundamentals"),(46,"right","Value"),(53.5,"right","Quality"),(62,"right","Earnings"),(68.5,"right","P/E"),(77,"right","Close"),(85.5,"right","Stop"),(92,"right","Model"),(93.2,"left","Status")]
     for x,a,t in H: ax.text(x,0,t,ha=a,va="center",fontsize=8,fontweight="bold")
+    z=lambda v:"n/a" if v is None else str(v)
     for i,r in enumerate(R,1):
-        ax.axhline(i-.5,color=GRID,lw=.7); short={"Waiting for entry":"Buy today","Preview only":"Preview","Paper-held":"Held","STOPPED OUT":"STOPPED"}[r["act"]]
-        ax.text(1,i,r["s"],va="center",fontsize=8.5,fontweight="bold"); ax.text(9,i,r["name"][:30],va="center",fontsize=8,color=MUT)
-        for (x,a,_),v in zip(H[1:],(f"${m(r['c'])}",f"{r['chg']:+.1f}%",f"${m(r['stop'])}",m(r["pe"],"{:,.1f}"),short,r["v"])): ax.text(x,i,v,ha=a,va="center",fontsize=8)
+        ax.axhline(i-.5,color=GRID,lw=.7); short={"Waiting for entry":"Buy today","Preview only":"Preview","Paper-held":"Held","STOPPED OUT":"STOPPED"}[r["act"]]; f=r["fs"]
+        ax.text(1,i,r["s"],va="center",fontsize=8.5,fontweight="bold"); ax.text(7.5,i,(r["name"] if len(r["name"])<=20 else r["name"][:19].rstrip(" ,")+"…"),va="center",fontsize=7.5,color=MUT)
+        if r["sc"] is not None: ax.barh(i,r["sc"]*.11,left=30,height=.5,color=BLUE)
+        ax.text(26,i,z(r["sc"]),va="center",fontsize=8.5,fontweight="bold")
+        for (x,a,_),v in zip(H[2:],(z(f.get("value")),z(f.get("quality")),z(f.get("earnings")),m(r["pe"],"{:,.1f}"),f"${m(r['c'])}",f"${m(r['stop'])}",f"#{r['rank']}",short)): ax.text(x,i,v,ha=a,va="center",fontsize=8)
     fig.savefig(O+fn,dpi=150); plt.close(fig)
 table("chart_6_all.png")
 sec=""
+fnote=lambda r:"" if r["sc"] is None else f"<p><b>Fundamentals score: {r['sc']}/100</b> (#{r['fr']} of {len(R)}). Value {r['fs']['value']}, quality {r['fs']['quality']}, earnings {r['fs']['earnings']}. The model ranks it #{r['rank']}.</p>"
+best=f"<p><b>Best fundamentals:</b> {', '.join(f'{r["s"]} {r["sc"]}' for r in R[:5])}. <b>Weakest:</b> {', '.join(f'{r["s"]} {r["sc"]}' for r in [r for r in R if r['sc'] is not None][-5:][::-1])}.</p>" if FS else "<p>Fundamentals scores aren't available for this list yet.</p>"
+about="""<h3>About the fundamentals score</h3><p>0 to 100: the share of about 1,000 large US companies it beats. One third is <b>value</b> (price against cash flow, earnings and assets), one third <b>quality</b> (profitability and how much of profit is cash) and one third <b>earnings</b> (latest quarter against a year ago). Value and quality are compared within the same industry group. A one-time gain, or a write-off a year earlier, can flatter the earnings part.</p><p><b>A high score isn't a buy signal.</b> Among the model's past picks, the 10 with the best scores made 13.9% a year and the 10 with the worst made 29.4%, before costs. Missing failed companies probably flatter the weak group, so treat the score as a guide to business strength, not to returns.</p>""" if FS else ""
 for i,r in enumerate(top):
     q=C.get(r["s"]); quick="quick check" in q["deciding_factors"] if q else False; note=f"<p style='color:#666;font-size:13px'>Second opinion ({'quick check' if quick else 'committee'}, {q['date']}): {r['v']}. {q['deciding_factors'].split('] ',1)[-1].replace(' | ','; ')}.</p>" if q else ""
-    b=r["ent"] or r["c"]; sec+=f"<h3>{r['s']}: {r['name']}</h3><img src='cid:att{i}' width='640' alt='{r['s']} chart'><p><b>Buy:</b> "+(("today's close" if J["official"] else "the first close after the official list, if it's still ranked") if not r["ent"] else f"paper entry was ${r['ent']:,.2f}")+f". <b>Sell:</b> when the monthly ranking drops it, or at ${r['stop']:,.2f} (25% below {'entry' if r['ent'] else 'the last close; reset to 25% below your actual entry'}).<br>Chart: {'above' if r['c']>r['m50'] else 'below'} its 50-day average (${m(r['m50'])}) and {'above' if r['c']>r['m200'] else 'below'} its 200-day (${m(r['m200'])}); RSI {r['rsi']:.0f}; {100*(1-r['c']/r['hi']):.0f}% below its 52-week high.<br>Financials: P/E {m(r['pe'],'{:.1f}')}, free cash flow yield {pc(r['fcf'])}, return on equity {pc(r['roe'])}, market value ${r['cap']/1e9:,.1f}bn.</p>{note}"
-html=f"""<div style="font-family:Arial;max-width:680px"><h2>Stock model: {day:%A, %B %d, %Y} close</h2><p>Paper test. Unproven model. No orders are placed.</p><p>{lead}</p><p><b>Sell alerts:</b> {'; '.join(sell) if sell else 'none'}.</p>{pl}
-{sec}<h3>All {len(R)} picks</h3><img src="cid:att6" width="640" alt="Table of all picks">
+    b=r["ent"] or r["c"]; sec+=f"<h3>{r['s']}: {r['name']}</h3>{fnote(r)}<img src='cid:att{i}' width='640' alt='{r['s']} chart'><p><b>Buy:</b> "+(("today's close" if J["official"] else "the first close after the official list, if it's still ranked") if not r["ent"] else f"paper entry was ${r['ent']:,.2f}")+f". <b>Sell:</b> when the monthly ranking drops it, or at ${r['stop']:,.2f} (25% below {'entry' if r['ent'] else 'the last close; reset to 25% below your actual entry'}).<br>Chart: {'above' if r['c']>r['m50'] else 'below'} its 50-day average (${m(r['m50'])}) and {'above' if r['c']>r['m200'] else 'below'} its 200-day (${m(r['m200'])}); RSI {r['rsi']:.0f}; {100*(1-r['c']/r['hi']):.0f}% below its 52-week high.<br>Financials: P/E {m(r['pe'],'{:.1f}')}, free cash flow yield {pc(r['fcf'])}, return on equity {pc(r['roe'])}, market value ${r['cap']/1e9:,.1f}bn.</p>{note}"
+html=f"""<div style="font-family:Arial;max-width:680px"><h2>Stock model: {day:%A, %B %d, %Y} close</h2><p>Paper test. Unproven model. No orders are placed.</p><p>{lead}</p>{best}<p><b>Sell alerts:</b> {'; '.join(sell) if sell else 'none'}.</p>{pl}
+{sec}<h3>All {len(R)} picks, best fundamentals first</h3><img src="cid:att6" width="640" alt="Table of all picks">
+{about}
 {rules}
 <h3>How the model has done</h3><img src="cid:att5" width="640" alt="Backtest against the S&amp;P 500"><p>In testing it made 15.2% a year against 13.1% for the S&amp;P 500 (2014 to 2026), but fell 34% at worst and trailed by 22 points in 2021. Without 2020 it trails the S&amp;P 500 (12.3% against 12.7%). The gap is small enough to be luck, and failed companies are mostly missing from the data.</p>
 <p><b>Why these buy and sell points:</b> on 1,965 past picks, waiting for a dip, a breakout or a moving-average signal never clearly beat buying at the next close. A 15% stop cut the return from 15.2% to 10.8% a year; a 25% stop cut it to 14.7%.</p><p>Rankings from {asof:%b %d, %Y}. Prices: Yahoo Finance. Financials: SEC filings. Research only, not investment advice. To stop these emails, tell Claude or turn off the scheduled task.</p></div>"""
