@@ -61,7 +61,20 @@ Prices only, 1993 to 2026 (`ml_long_history.py`): looked strong, but if 5 to 8% 
 | Plus a 20% / 15% stop | 14.2% / 10.8% |
 | 15% stop and 20% target | 7.5% |
 
-So: buy at the next close, sell on the ranking, with a 25% safety stop. The committee check below is extra and untested.
+So: buy at the next close, sell on the ranking, with a 25% safety stop. 1,965 counts new additions (about 13 a month); 30 are always held.
+
+### Committee rules on past picks (`committee_test.py`)
+| Version, 2014 to 2026 | Return a year | SPY |
+|---|---|---|
+| All 30 picks | 15.2% | 13.1% |
+| Picks passing the hard rules, 1/30 each, rest in SPY | 12.1% | 13.1% |
+| Passing picks only, fully invested | 5.2% | 13.1% |
+| Passing picks, 1/30 each, rest in cash earning nothing | 0.5% | 13.1% |
+
+- A median of 4 picks a month pass, and none in 13 of 156 months. Passed minus rejected is -9.8 points a year (t -1.8): not proven, and
+  missing failed companies flatter the rejected ones. 21% of picks couldn't be fully checked and count as fails. The analysts' judgement can't be replayed.
+- The 15.2% trades at the same close it ranks on. At the next close it is 15.5%, against 13.2% for SPY.
+- Without 2020 the model made 12.3% against 12.7% for SPY. Turnover is 44% a month; at double the cost the return is 13.4%.
 
 ## Other tests that failed
 - **Exit rules on random picks** (`exit_rules.py`, `exit_search.py`): 92 rules, none beat SPY since 2019. +20% / -15% trailed by about 3 points a year.
@@ -73,6 +86,11 @@ So: buy at the next close, sell on the ranking, with a 25% safety stop. The comm
 on weekdays. A stock is only marked as a buy after a five-agent committee returns BUY. Verdicts expire after 30 days. Rows tagged
 `[ml quick check]` failed a hard rule (earnings growth, P/E, or price below both averages) and did not get the full committee. `committee.csv` compares with
 SPY because these are US stocks.
+
+## Three-way paper record (`ml_track.py`)
+Starts at the first close after the Dec 31, 2026 list: all 30 picks, committee BUYs only (spare money in cash) and SPY. The rules are fixed in
+the file's header. `ml_prices.csv` is append-only so a stock that is later delisted stays in the record. Commit it with `ml_log.csv`.
+The committee is a second opinion under test, not a proven filter; don't loosen its rules to get more BUYs.
 
 ## Limits
 - Failed and acquired companies are mostly missing, which flatters every result.
@@ -95,6 +113,8 @@ F-score. After the fixes the rebuilt index has a 0.997 monthly correlation with 
 | `python3 machine_learning.py`, `ml_robustness.py` | Repeat the learning tests (set `OMP_NUM_THREADS=1` for the second) |
 | `python3 ml_model.py preview` | Current machine-learning ranking, nothing logged |
 | `python3 ml_model.py pick` | Before the first session of a month: logs the official 30 paper picks to `ml_log.csv` |
+| `python3 ml_track.py` | Updates and prints the three-way paper record |
+| `python3 committee_test.py` | Tests the committee's hard rules on past picks. Run `ml_windows.py` first |
 | `python3 daily.py` | Builds the morning email in `out/` |
 | `python3 long_prices.py` | Long price history, needed by `ml_long_history.py` and `ml_long_stress.py` |
 | `python3 track.py pick` | After the last trading day of a month, logs the tilted version's holdings |
@@ -103,7 +123,8 @@ F-score. After the fixes the rebuilt index has a 0.997 monthly correlation with 
 `data/` is not committed. Commit `paper_log.csv` to keep your record. `universe.json` holds the company list as of Dec 2026.
 
 ## Decision rule
-- The machine-learning model is frozen. Drop it if it trails SPY by more than 10 points over any 12 months.
+- The machine-learning model is frozen. Drop it if it trails SPY by more than 10 points over any 12 months. Good
+  paper results alone don't move it to real money: tracking error is about 12 points a year, so even 36 months can't prove a small lead.
 - The tilted version (`tilt.py`: TILT, QVM) is frozen. Do not change it during the paper test.
 - The first 12 months only check that the process works. A lead this small would take decades to prove.
 - Stop if it trails SPY by more than 5 points over any 12 months.
