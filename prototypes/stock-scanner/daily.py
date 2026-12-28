@@ -1,5 +1,5 @@
 """Builds the morning email from ml_picks.json and committee.csv: out/email.html, out/chart_*.png, out/summary.txt. Sends nothing and places no orders.
-Rules, from entry_exit.py: buy at the next close once the committee says BUY (waiting for dips or breakouts did not help);
+Rules, from entry_exit.py: buy at the next close after the monthly list (waiting for dips or breakouts did not help). The committee is a second opinion and blocks nothing;
 sell when the monthly ranking drops the stock; safety stop 25% below entry (tighter stops cost a lot; no profit target)."""
 import os,sys,json,csv,time,subprocess,datetime as D
 import numpy as np,pandas as pd
@@ -35,10 +35,8 @@ def row(x):
     s=x["symbol"]; f=X[s]; c=f.close.iloc[-1]; h=f[f.index>first(s)] if J["official"] else f[:0]; base=f.close.asof(asof); ent=h.close.iloc[0] if len(h) else None; stop=(ent or c)*(1-STOP)
     hit=bool(ent and len(h)>1 and (h.low.iloc[1:]<=stop).any()); v=verdict(s); f_=x["fin"]
     act=("STOPPED OUT" if hit else "Paper-held" if ent else "Waiting for entry") if J["official"] else "Preview only"
-    if v=="BUY" and J["official"] and not hit: act="Cleared: buy" if pd.Timestamp(C[s]["date"])>=day or not ent else "Cleared earlier"
-    if v=="NO": act="Don't buy (committee)"
     ma=lambda n:f.close.rolling(n).mean().iloc[-1]; ch=f.close.diff(); u=ch.clip(lower=0).ewm(alpha=1/14).mean().iloc[-1]; w=(-ch.clip(upper=0)).ewm(alpha=1/14).mean().iloc[-1]
-    return dict(s=s,name=x["name"],rank=x["rank"],c=c,chg=100*(c/f.close.iloc[-2]-1),base=base,ent=ent,stop=stop,hit=hit,v=v,act=act,m50=ma(50),m200=ma(200),rsi=100*u/(u+w),hi=f.high.iloc[-252:].max(),pe=f_["pe"],fcf=f_["fcf_yield"],roe=f_["roe"],rev=f_["revenue"],ni=f_["net_income"],cap=f_["cap"],ind=x["industry"])
+    return dict(s=s,name=x["name"],rank=x["rank"],c=c,chg=100*(c/f.close.iloc[-2]-1),base=base,ent=ent,stop=stop,hit=hit,hitnow=hit and h.index[1:][h.low.iloc[1:]<=stop][0]==f.index[-1],v=v,act=act,m50=ma(50),m200=ma(200),rsi=100*u/(u+w),hi=f.high.iloc[-252:].max(),pe=f_["pe"],fcf=f_["fcf_yield"],roe=f_["roe"],rev=f_["revenue"],ni=f_["net_income"],cap=f_["cap"],ind=x["industry"])
 R=[row(x) for x in P]
 def bars(ax,v,t):
     z=[(i,q) for i,q in enumerate(v) if q is not None]; u=1e9 if max([abs(q) for _,q in z] or [0])>=1e9 else 1e6
@@ -58,11 +56,11 @@ def record(fn):
     for s,n in((a,"Model"),(b,"S&P 500 (SPY)")): ax.annotate(f"{n}\n${s.iloc[-1]:,.0f}",(ix[-1],s.iloc[-1]),xytext=(6,6 if n=="Model" else -6),textcoords="offset points",va="center",fontsize=8)
     ax.set_title("Backtest, not real results: $10,000 from Dec 2013, after costs",loc="left",fontsize=10,fontweight="bold"); fig.savefig(O+fn,dpi=150); plt.close(fig)
 for f in os.listdir(O): os.remove(O+f)
-o={"BUY":0,"WATCH":1,"Not checked":2,"Check expired":2,"NO":3}; top=sorted([r for r in R if not r["hit"]],key=lambda r:(o[r["v"]],"quick check" in C.get(r["s"],{}).get("deciding_factors",""),r["rank"]))[:5]      # five charts keep the attachment numbers fixed
+top=sorted([r for r in R if not r["hit"]],key=lambda r:r["rank"])[:5]      # the model's five highest-ranked; five charts keep the attachment numbers fixed
 for i,r in enumerate(top): chart(r,f"chart_{i}_{r['s']}.png")
 record("chart_5_record.png")
 m=lambda v,k="{:,.2f}":"n/a" if v is None or v!=v else k.format(v); pc=lambda v:"n/a" if v is None else f"{100*v:.1f}%"
-clear=[r for r in R if r["act"]=="Cleared: buy"]; hit=[r for r in R if r["hit"]]
+hit=[r for r in R if r["hit"]]
 e=SP[SP.index>asof]
 T=ml_track.report() if LS else None      # three-way paper record, rules in ml_track.py
 n_=lambda v,q:sum(r["v"]==v and ("quick check" in C.get(r["s"],{}).get("deciding_factors",""))==q for r in R)
@@ -70,27 +68,28 @@ if T:
     pl=f"<h3>Paper record since {T['start']:%b %d, %Y}</h3>"+("<p style='color:#c62828'><b>STOP RULE REACHED: the picks fell more than 10 points behind the S&amp;P 500 over 12 months. Drop the model.</b></p>" if T["stopped"] else "")
     pl+=f"<p>All 30 picks: <b>{T['model']:+.1f}%</b><br>Committee BUYs only: <b>{T['committee']:+.1f}%</b> ({T['held']} stock{'' if T['held']==1 else 's'}, {T['invested']:.0f}% invested, the rest in cash)<br>S&amp;P 500: <b>{T['spy']:+.1f}%</b></p>"+(f"<p>Missing prices, so these stocks are frozen at their last value: {', '.join(T['missing'])}.</p>" if T["missing"] else "")
 else: pl="<p><b>Paper record:</b> starts at the first close after the Dec 31 list. It will compare all 30 picks, committee BUYs only and the S&amp;P 500.</p>"
-rules=f"""<h3>How the committee decides</h3><p>A stock must have rising earnings per share, 12-month profit growth of no more than 500%, a P/E under 40, and a price that isn't below both its 50- and 200-day averages. One that fails gets a <b>quick check</b> only: NO for earnings or P/E, WATCH for the chart. The rest get a <b>full review</b>. Only BUY counts as a buy; WATCH and NO both mean don't buy.<br>Today: {n_('BUY',False)} BUY; full reviews {n_('WATCH',False)} WATCH, {n_('NO',False)} NO; quick checks {n_('WATCH',True)} WATCH, {n_('NO',True)} NO.</p><p>The committee is a second opinion, not a proven filter. On past picks its hard rules passed about 4 of 30 a month and would have cut the return from 15.2% to 0.5% a year with the spare money in cash, or 12.1% with it in the S&amp;P 500. Its judgement calls can't be tested on the past.</p>"""
-lead=(f"<b>Buy point today:</b> {', '.join(r['s'] for r in clear)}, near today's close." if clear else "<b>Nothing to buy today.</b> "+("No stock on the list has been cleared by your committee." if J["official"] else "This is a preview. The first official list is set after the close on Dec 31."))
-sell=[f"{r['s']} (hit its safety stop)" for r in hit]+([f"{s} (dropped from the ranking)" for s in J["dropped"]] if J["official"] and len(e)<=1 else [])
+rules=f"""<h3>About the second opinion</h3><p>The committee doesn't decide what is on the list or when to buy or sell. It is extra information: WATCH or NO means it sees a reason for caution, such as falling earnings, a P/E of 40 or more, or a weak chart. Now: {n_('BUY',False)+n_('BUY',True)} BUY, {n_('WATCH',False)+n_('WATCH',True)} WATCH, {n_('NO',False)+n_('NO',True)} NO.</p><p>It isn't in charge because its hard rules would have cut past returns from 15.2% to 12.1% a year with the spare money in the S&amp;P 500, or to 0.5% in cash. The paper record tracks both versions.</p>"""
+fresh=[x["symbol"] for x in P if x["new"]]; today=J["official"] and not len(e)
+lead=(f"<b>New list: buy at today's close (paper).</b> {len(fresh)} new: {', '.join(fresh) or 'none'}." if today else f"<b>Paper-holding {sum(bool(r['ent']) and not r['hit'] for r in R)} of {len(R)} picks.</b> No new buys until next month's list." if J["official"] else f"<b>Preview: the model's {len(R)} picks are below.</b> The first official list is set after the close on Dec 31, and the paper buys follow at the next close.")
+sell=[f"{r['s']} (hit its safety stop)" for r in hit if r['hitnow']]+([f"{s} (dropped from the ranking)" for s in J["dropped"]] if J["official"] and len(e)<=1 else [])
 def table(fn):
     n=len(R); fig=plt.figure(figsize=(7,.62+.255*n)); ax=fig.add_axes([0,0,1,1]); ax.axis("off"); ax.set_xlim(0,100); ax.set_ylim(n+1.4,-1)
-    H=[(1,"left","Stock"),(47,"right","Close"),(55,"right","Day"),(67,"right","Safety stop"),(75,"right","P/E"),(77,"left","Committee"),(89,"left","Status")]
+    H=[(1,"left","Stock"),(47,"right","Close"),(55,"right","Day"),(67,"right","Safety stop"),(75,"right","P/E"),(77,"left","Status"),(88,"left","2nd opinion")]
     for x,a,t in H: ax.text(x,0,t,ha=a,va="center",fontsize=8,fontweight="bold")
     for i,r in enumerate(R,1):
-        ax.axhline(i-.5,color=GRID,lw=.7); short={"Waiting for entry":"Waiting","Preview only":"Preview","Paper-held":"Paper","STOPPED OUT":"STOPPED","Cleared: buy":"BUY","Cleared earlier":"Cleared","Don't buy (committee)":"Don't buy"}[r["act"]]
+        ax.axhline(i-.5,color=GRID,lw=.7); short={"Waiting for entry":"Buy today","Preview only":"Preview","Paper-held":"Held","STOPPED OUT":"STOPPED"}[r["act"]]
         ax.text(1,i,r["s"],va="center",fontsize=8.5,fontweight="bold"); ax.text(9,i,r["name"][:30],va="center",fontsize=8,color=MUT)
-        for (x,a,_),v in zip(H[1:],(f"${m(r['c'])}",f"{r['chg']:+.1f}%",f"${m(r['stop'])}",m(r["pe"],"{:,.1f}"),r["v"],short)): ax.text(x,i,v,ha=a,va="center",fontsize=8)
+        for (x,a,_),v in zip(H[1:],(f"${m(r['c'])}",f"{r['chg']:+.1f}%",f"${m(r['stop'])}",m(r["pe"],"{:,.1f}"),short,r["v"])): ax.text(x,i,v,ha=a,va="center",fontsize=8)
     fig.savefig(O+fn,dpi=150); plt.close(fig)
 table("chart_6_all.png")
 sec=""
 for i,r in enumerate(top):
-    q=C.get(r["s"]); quick="quick check" in q["deciding_factors"] if q else False; note=f"<p><b>{'Quick check' if quick else 'Committee'}: {r['v']}</b> ({q['date']}{', not a full review' if quick else ', confidence '+q['confidence']}). {q['deciding_factors'].split('] ',1)[-1].replace(' | ','; ')}.</p>" if q else "<p><b>Committee:</b> not checked yet, so it isn't a buy.</p>"
-    b=r["ent"] or r["c"]; sec+=f"<h3>{r['s']}: {r['name']}</h3>{note}<img src='cid:att{i}' width='640' alt='{r['s']} chart'><p><b>Buy:</b> "+("next close, only if the committee says BUY" if not r["ent"] else f"paper entry was ${r['ent']:,.2f}")+f". <b>Sell:</b> when the monthly ranking drops it, or at ${r['stop']:,.2f} (25% below {'entry' if r['ent'] else 'the last close; reset to 25% below your actual entry'}).<br>Chart: {'above' if r['c']>r['m50'] else 'below'} its 50-day average (${m(r['m50'])}) and {'above' if r['c']>r['m200'] else 'below'} its 200-day (${m(r['m200'])}); RSI {r['rsi']:.0f}; {100*(1-r['c']/r['hi']):.0f}% below its 52-week high.<br>Financials: P/E {m(r['pe'],'{:.1f}')}, free cash flow yield {pc(r['fcf'])}, return on equity {pc(r['roe'])}, market value ${r['cap']/1e9:,.1f}bn.</p>"
+    q=C.get(r["s"]); quick="quick check" in q["deciding_factors"] if q else False; note=f"<p style='color:#666;font-size:13px'>Second opinion ({'quick check' if quick else 'committee'}, {q['date']}): {r['v']}. {q['deciding_factors'].split('] ',1)[-1].replace(' | ','; ')}.</p>" if q else ""
+    b=r["ent"] or r["c"]; sec+=f"<h3>{r['s']}: {r['name']}</h3><img src='cid:att{i}' width='640' alt='{r['s']} chart'><p><b>Buy:</b> "+(("today's close" if J["official"] else "the first close after the official list, if it's still ranked") if not r["ent"] else f"paper entry was ${r['ent']:,.2f}")+f". <b>Sell:</b> when the monthly ranking drops it, or at ${r['stop']:,.2f} (25% below {'entry' if r['ent'] else 'the last close; reset to 25% below your actual entry'}).<br>Chart: {'above' if r['c']>r['m50'] else 'below'} its 50-day average (${m(r['m50'])}) and {'above' if r['c']>r['m200'] else 'below'} its 200-day (${m(r['m200'])}); RSI {r['rsi']:.0f}; {100*(1-r['c']/r['hi']):.0f}% below its 52-week high.<br>Financials: P/E {m(r['pe'],'{:.1f}')}, free cash flow yield {pc(r['fcf'])}, return on equity {pc(r['roe'])}, market value ${r['cap']/1e9:,.1f}bn.</p>{note}"
 html=f"""<div style="font-family:Arial;max-width:680px"><h2>Stock model: {day:%A, %B %d, %Y} close</h2><p>Paper test. Unproven model. No orders are placed.</p><p>{lead}</p><p><b>Sell alerts:</b> {'; '.join(sell) if sell else 'none'}.</p>{pl}
 {sec}<h3>All {len(R)} picks</h3><img src="cid:att6" width="640" alt="Table of all picks">
 {rules}
 <h3>How the model has done</h3><img src="cid:att5" width="640" alt="Backtest against the S&amp;P 500"><p>In testing it made 15.2% a year against 13.1% for the S&amp;P 500 (2014 to 2026), but fell 34% at worst and trailed by 22 points in 2021. Without 2020 it trails the S&amp;P 500 (12.3% against 12.7%). The gap is small enough to be luck, and failed companies are mostly missing from the data.</p>
 <p><b>Why these buy and sell points:</b> on 1,965 past picks, waiting for a dip, a breakout or a moving-average signal never clearly beat buying at the next close. A 15% stop cut the return from 15.2% to 10.8% a year; a 25% stop cut it to 14.7%.</p><p>Rankings from {asof:%b %d, %Y}. Prices: Yahoo Finance. Financials: SEC filings. Research only, not investment advice. To stop these emails, tell Claude or turn off the scheduled task.</p></div>"""
-open(O+"email.html","w").write(html); open(O+"summary.txt","w").write(f"Stock model {day:%b %d}: "+("buy "+", ".join(r["s"] for r in clear) if clear else "nothing to buy")+("; sell "+", ".join(sell) if sell else "")+"\n")
+open(O+"email.html","w").write(html); open(O+"summary.txt","w").write(f"Stock model {day:%b %d}: "+(f"new list, {len(fresh)} to buy" if today else f"{len(R)} picks" if J["official"] else f"{len(R)} preview picks")+("; sell "+", ".join(sell) if sell else "")+"\n")
 print(open(O+"summary.txt").read(),"session",day.date(),"| next for committee:",next((r["s"] for r in R if r["v"] in("Not checked","Check expired") and not r["hit"]),"none")); print("attachments in order:",sorted(f for f in os.listdir(O) if f.endswith("png")))

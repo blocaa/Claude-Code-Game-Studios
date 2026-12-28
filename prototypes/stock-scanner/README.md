@@ -83,7 +83,7 @@ So: buy at the next close, sell on the ranking, with a 25% safety stop. 1,965 co
 
 ## Morning email
 `daily.py` turns `ml_picks.json` and `committee.csv` into `out/email.html` and charts. It sends nothing itself: a Claude scheduled task sends it
-on weekdays. A stock is only marked as a buy after a five-agent committee returns BUY. Verdicts expire after 30 days. Rows tagged
+on weekdays. The model's list leads: buy at the first close after it, sell on the ranking or the stop. The five-agent committee is a second opinion and blocks nothing. Verdicts expire after 30 days. Rows tagged
 `[ml quick check]` failed a hard rule (earnings growth, P/E, or price below both averages) and did not get the full committee. `committee.csv` compares with
 SPY because these are US stocks.
 
