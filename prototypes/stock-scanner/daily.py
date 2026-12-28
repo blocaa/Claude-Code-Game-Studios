@@ -12,6 +12,7 @@ def px(s):
     f=pd.DataFrame({k:q[k] for k in("close","low","high")},index=pd.to_datetime([t//86400 for t in r["timestamp"]],unit="D"),dtype=float).dropna(); t=pd.Timestamp.now(tz="America/New_York")
     if t.hour<16 and f.index[-1].date()==t.date(): f=f.iloc[:-1]      # completed sessions only
     return f[~f.index.duplicated()]
+import ml_track; LS=ml_track.lists()
 C={}
 p=os.path.join(HERE,"committee.csv")
 if os.path.exists(p):
@@ -24,8 +25,14 @@ def verdict(s):
     r=C.get(s)
     if not r: return "Not checked"
     return r["verdict"] if (day-pd.Timestamp(r["date"])).days<=30 else "Check expired"
+def first(s):      # month end when the current unbroken run on the official list began, so the entry and its stop don't move each month
+    t=asof
+    for x in sorted(LS,reverse=True):
+        if s not in LS[x]: break
+        t=x
+    return t
 def row(x):
-    s=x["symbol"]; f=X[s]; c=f.close.iloc[-1]; h=f[f.index>asof]; base=f.close.asof(asof); ent=h.close.iloc[0] if len(h) else None; stop=(ent or c)*(1-STOP)
+    s=x["symbol"]; f=X[s]; c=f.close.iloc[-1]; h=f[f.index>first(s)] if J["official"] else f[:0]; base=f.close.asof(asof); ent=h.close.iloc[0] if len(h) else None; stop=(ent or c)*(1-STOP)
     hit=bool(ent and len(h)>1 and (h.low.iloc[1:]<=stop).any()); v=verdict(s); f_=x["fin"]
     act=("STOPPED OUT" if hit else "Paper-held" if ent else "Waiting for entry") if J["official"] else "Preview only"
     if v=="BUY" and J["official"] and not hit: act="Cleared: buy" if pd.Timestamp(C[s]["date"])>=day or not ent else "Cleared earlier"
@@ -57,7 +64,7 @@ record("chart_5_record.png")
 m=lambda v,k="{:,.2f}":"n/a" if v is None or v!=v else k.format(v); pc=lambda v:"n/a" if v is None else f"{100*v:.1f}%"
 clear=[r for r in R if r["act"]=="Cleared: buy"]; hit=[r for r in R if r["hit"]]
 e=SP[SP.index>asof]
-import ml_track; T=ml_track.report() if ml_track.lists() else None      # three-way paper record, rules in ml_track.py
+T=ml_track.report() if LS else None      # three-way paper record, rules in ml_track.py
 n_=lambda v,q:sum(r["v"]==v and ("quick check" in C.get(r["s"],{}).get("deciding_factors",""))==q for r in R)
 if T:
     pl=f"<h3>Paper record since {T['start']:%b %d, %Y}</h3>"+("<p style='color:#c62828'><b>STOP RULE REACHED: the picks fell more than 10 points behind the S&amp;P 500 over 12 months. Drop the model.</b></p>" if T["stopped"] else "")
