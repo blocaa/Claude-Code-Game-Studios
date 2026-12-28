@@ -109,11 +109,20 @@ for i,r in enumerate(top):
 def line(r):
     a,b=words(r,2,2); return f"<p><b>{r['s']}</b>. {CO.get(r['s'],r['name'])}<br><b>For:</b> {a} <b>Against:</b> {b}</p>"
 rest="<h3>Why the other "+str(len(R)-len(top))+" are on the list</h3>"+"".join(line(r) for r in R if r not in top)
-html=f"""<div style="font-family:Arial;max-width:680px"><h2>Stock model: {day:%A, %B %d, %Y} close</h2><p>Paper test. Unproven model. No orders are placed.</p><p>{lead}</p>{best}<p><b>Sell alerts:</b> {'; '.join(sell) if sell else 'none'}.</p>{pl}
+html=f"""<div style="font-family:Arial;max-width:680px"><h2>Stock model: {day:%A, %B %d, %Y} close</h2><p>Paper test. Unproven model. No orders are placed.</p><p style='color:#666;font-size:13px'>Charts not showing? They're all in the attached PDF.</p><p>{lead}</p>{best}<p><b>Sell alerts:</b> {'; '.join(sell) if sell else 'none'}.</p>{pl}
 {sec}<h3>All {len(R)} picks, best fundamentals first</h3><img src="cid:att6" width="640" alt="Table of all picks">{rest}
 {about}
 {rules}
 <h3>How the model has done</h3><img src="cid:att5" width="640" alt="Backtest against the S&amp;P 500"><p>In testing it made 15.2% a year against 13.1% for the S&amp;P 500 (2014 to 2026), but fell 34% at worst and trailed by 22 points in 2021. Without 2020 it trails the S&amp;P 500 (12.3% against 12.7%). The gap is small enough to be luck, and failed companies are mostly missing from the data.</p>
 <h3>Where the prices come from</h3><p>Tested on 1,965 past picks:</p><ul><li><b>Buy:</b> the next close after the list. Waiting for a dip, a breakout or a moving average never clearly beat it. Skipping a stock that had already jumped more than 3% did slightly better (0.2 points per pick, which could be luck).</li><li><b>Sell:</b> when the monthly list drops it, or 25% below entry. A 15% stop cut the return from 15.2% to 10.8% a year; a 25% stop cut it to 14.7%.</li><li><b>Profit point:</b> selling at +75% made almost no difference (14.8%), so it's optional. Selling at +30% cut it to 13.5%.</li><li><b>What to expect:</b> over the next three months, 58% of past picks rose, and 13% fell 25% or more at some point.</li></ul><p>The paper record keeps to the simple rule: it buys every pick at the first close and ignores the 3% limit and the profit point.</p><p>Rankings from {asof:%b %d, %Y}. Prices: Yahoo Finance. Financials: SEC filings. Research only, not investment advice. To stop these emails, tell Claude or turn off the scheduled task.</p></div>"""
+def pdf(fn):      # the same pictures as an ordinary attachment, for mail apps that hide pictures inside the text
+    from PIL import Image
+    f=sorted(x for x in os.listdir(O) if x.endswith("png")); G=[f[-1:]]+[f[i:i+2] for i in range(0,len(f)-1,2)]; P_=[]
+    for g in G:
+        pg=Image.new("RGB",(1240,1754),"white"); y=60
+        for x in g: im=Image.open(O+x).convert("RGBA"); im=im.resize((1120,round(im.height*1120/im.width)),Image.LANCZOS); pg.paste(im,(60,y),im); y+=im.height+50
+        P_.append(pg)
+    P_[0].save(O+fn,save_all=True,append_images=P_[1:],resolution=150)
+pdf("stock_charts.pdf")
 open(O+"email.html","w").write(html); open(O+"summary.txt","w").write(f"Stock model {day:%b %d}: "+(f"new list, {len(fresh)} to buy" if today else f"{len(R)} picks" if J["official"] else f"{len(R)} preview picks")+("; sell "+", ".join(sell) if sell else "")+"\n")
-print(open(O+"summary.txt").read(),"session",day.date(),"| next for committee:",next((r["s"] for r in R if r["v"] in("Not checked","Check expired") and not r["hit"]),"none")); print("attachments in order:",sorted(f for f in os.listdir(O) if f.endswith("png")))
+print(open(O+"summary.txt").read(),"session",day.date(),"| next for committee:",next((r["s"] for r in R if r["v"] in("Not checked","Check expired") and not r["hit"]),"none")); print("attachments in order:",sorted(f for f in os.listdir(O) if f.endswith("png")),"then stock_charts.pdf as a normal attachment")
