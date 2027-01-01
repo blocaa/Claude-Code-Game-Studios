@@ -84,7 +84,8 @@ cat, and chain sparkly combos to earn stars and unlock new bot parts."
 
 ## 4. Monetization & compliance (critical for a kids audience)
 - **Ad network:** Google AdMob via the Godot AdMob plugin (or AppLovin MAX) configured **child-directed / under-age treatment** for under-13 users.
-- **Neutral age gate** on first launch (birth year picker, not "are you over 13?"). Under-13 → non-personalized, family-safe ad creatives only, no IDFA, no ATT prompt; 13+ → may request ATT.
+- **Age signal:** Apple's **Declared Age Range API** first (required in practice by the Texas/Utah app-store age laws). Fall back to a **neutral age gate** (birth year picker, not "are you over 13?") when the API gives nothing. Store only the age bucket. Under-13 → AdMob `ageRestrictedTreatment = Child`, G-rated, non-personalized ads, no IDFA, no ATT prompt; 13+ → may request ATT.
+- **Store listing:** general Games › Family, **not** the Kids Category (keeps ads viable under Guideline 1.3), while applying kid-safe rules to every under-13 player. Full details: `production/release/app-store-readiness.md`.
 - **Rewarded only:** ads are always player-initiated, never mid-gameplay; max e.g. 5/day.
 - **Parental gate** (simple math question) before any link-out, settings, or future IAP.
 - App Store: age rating 4+, Privacy Nutrition Label, privacy policy URL, COPPA-compliant SDK settings. Optional future: one-time "Remove Ads / Supporter Pack" IAP behind the parental gate.
@@ -97,6 +98,9 @@ cat, and chain sparkly combos to earn stars and unlock new bot parts."
 - Autoloads kept thin (`SaveService`, `AdService` interface with a mock implementation for tests/editor).
 - Vacuum customization = layered sprites (body, bumper, sensor, decal) recolored via a palette shader.
 - iOS export: Xcode on a Mac is required for the final build/signing; Apple Developer account ($99/yr). Target iPhone + iPad, 60 fps on iPhone 11-class devices.
+- Toolchain: uploads need Xcode 26+ today; plan on **Xcode 27 / iOS 27 SDK**, expected to be mandatory around April 2027 (before launch).
+- Native bridges needed: **Declared Age Range** (small Swift iOS plugin) and AdMob (community `godot-admob` plugin; verify it supports Google Mobile Ads 13 `ageRestrictedTreatment`, or write a thin bridge). `AgeService` and `AdService` are interfaces with mocks, so tests run off-device.
+- Do a **device + TestFlight pipeline spike at the vertical slice**, not in launch week. There are community reports of Godot + Xcode 26/27 signing issues.
 
 ## 6. Studio workflow (skills in this repo, in order)
 1. `/start` → record concept and set rigor (recommend `standard`).
